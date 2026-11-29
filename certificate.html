@@ -8,68 +8,45 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     
     <style>
-        :root {
-            --primary-green: #3b4d3a;
-            --primary-gold: #c5a059;
-            --bg-color: #e0e0e0;
-        }
+        :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #e0e0e0; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
 
-        /* تصميم الشهادة A4 */
-        .certificate-container {
-            width: 297mm; /* عرض A4 */
-            height: 210mm; /* طول A4 */
-            background-color: #fff;
-            position: relative;
-            box-shadow: 0 0 20px rgba(0,0,0,0.2);
-            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png'); /* نسيج ورقي خفيف */
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-        }
-
-        /* الإطار الذهبي المزدوج */
+        .certificate-container { width: 297mm; height: 210mm; background-color: #fff; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png'); display: flex; flex-direction: column; padding: 20px; }
         .border-outer { border: 12px solid var(--primary-green); height: 100%; padding: 5px; position: relative;}
         .border-inner { border: 3px solid var(--primary-gold); height: 100%; padding: 30px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;}
-
-        /* زوايا ذهبية للزينة */
         .corner { position: absolute; width: 50px; height: 50px; border: 4px solid var(--primary-gold); }
         .corner-tl { top: -3px; left: -3px; border-right: none; border-bottom: none; }
         .corner-tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
         .corner-bl { bottom: -3px; left: -3px; border-right: none; border-top: none; }
         .corner-br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
 
-        /* الهيدر */
         .header { text-align: center; width: 100%; }
-        .header img { height: 120px; margin-bottom: 10px; }
+        .header img { height: 120px; margin-bottom: 10px; object-fit: contain; }
         .header h1 { color: var(--primary-green); font-size: 28px; font-weight: 800; margin-bottom: 5px;}
         .header h2 { color: var(--primary-gold); font-size: 20px; font-weight: 700;}
 
-        /* المحتوى */
         .content { text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%;}
         .content h3 { font-family: 'Amiri', serif; font-size: 40px; color: var(--primary-green); margin-bottom: 30px; letter-spacing: 2px;}
-        
         .cert-text { font-size: 22px; color: #333; line-height: 1.8; }
         .cert-text strong { font-size: 32px; color: var(--primary-green); border-bottom: 2px dashed var(--primary-gold); padding: 0 15px; display: inline-block; margin: 0 10px;}
         .cert-text .course-name { font-size: 26px; color: var(--primary-gold); font-weight: 800; display: block; margin: 15px 0;}
 
-        /* التذييل */
         .footer { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; }
         .qr-section { text-align: center; }
         .qr-section p { font-size: 12px; color: #666; margin-top: 5px; }
-        .signature { text-align: center; }
-        .signature p { font-size: 18px; font-weight: bold; color: var(--primary-green); margin-bottom: 40px;}
-        .signature .line { width: 200px; border-bottom: 2px solid #333; margin: 0 auto;}
-        .signature span { font-size: 14px; color: #666; display: block; margin-top: 5px;}
+        
+        /* التوقيع والختم */
+        .signature { text-align: center; position: relative; width: 250px; height: 120px;}
+        .signature .stamp-img { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); height: 100px; opacity: 0.8; z-index: 1;}
+        .signature .line { width: 200px; border-bottom: 2px solid #333; margin: 40px auto 0; position: relative; z-index: 2;}
+        .signature span { font-size: 14px; color: #666; display: block; margin-top: 5px; position: relative; z-index: 2;}
 
-        /* أزرار التحكم (تختفي عند الطباعة) */
         .controls { position: fixed; top: 20px; left: 20px; display: flex; gap: 10px; z-index: 1000; }
         .btn { padding: 12px 25px; border: none; border-radius: 8px; font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: 0.3s; }
         .btn-print { background-color: var(--primary-green); color: white; }
         .btn-back { background-color: white; color: var(--primary-green); border: 2px solid var(--primary-green); }
 
-        /* إعدادات الطباعة */
         @media print {
             body { background-color: white; padding: 0; display: block; }
             .certificate-container { box-shadow: none; width: 100%; height: 100vh; margin: 0; padding: 0; }
@@ -79,7 +56,6 @@
     </style>
 </head>
 <body>
-
     <div class="controls">
         <button class="btn btn-print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
         <button class="btn btn-back" onclick="window.location.href='employee.html'">العودة للملف</button>
@@ -88,20 +64,14 @@
     <div class="certificate-container">
         <div class="border-outer">
             <div class="border-inner">
-                <!-- زوايا الزينة -->
-                <div class="corner corner-tl"></div>
-                <div class="corner corner-tr"></div>
-                <div class="corner corner-bl"></div>
-                <div class="corner corner-br"></div>
+                <div class="corner corner-tl"></div><div class="corner corner-tr"></div><div class="corner corner-bl"></div><div class="corner corner-br"></div>
 
-                <!-- الهيدر -->
                 <div class="header">
                     <img src="logo.png" alt="شعار الهيئة" id="certLogo">
                     <h1>هيئة الدفاع المدني والإسعاف</h1>
                     <h2>إدارة التدريب والتأهيل</h2>
                 </div>
 
-                <!-- المحتوى -->
                 <div class="content">
                     <h3>شــهــادة تــدريــب</h3>
                     <div class="cert-text">
@@ -118,7 +88,6 @@
                     </div>
                 </div>
 
-                <!-- التذييل -->
                 <div class="footer">
                     <div class="qr-section">
                         <div id="qrcode"></div>
@@ -126,7 +95,9 @@
                     </div>
                     
                     <div class="signature">
-                        <p>تاريخ الإصدار: <span id="issueDate" style="font-weight:bold; color:#333;"></span></p>
+                        <!-- الختم الديناميكي -->
+                        <img id="stampImage" class="stamp-img" src="" alt="" style="display:none;">
+                        <p style="font-weight:bold; color:#333; margin-bottom:5px;">تاريخ الإصدار: <span id="issueDate"></span></p>
                         <div class="line"></div>
                         <span>مدير إدارة التدريب</span>
                     </div>
@@ -139,66 +110,48 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
-            authDomain: "ems-courses-3f90d.firebaseapp.com",
-            projectId: "ems-courses-3f90d",
-            storageBucket: "ems-courses-3f90d.firebasestorage.app",
-            messagingSenderId: "164619640421",
-            appId: "1:164619640421:web:94342aa932d996e415308c"
-        };
+        const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
-        // قراءة معرف الشهادة من الرابط
         const urlParams = new URLSearchParams(window.location.search);
         const certId = urlParams.get('id');
 
-        if (certId) {
-            loadCertificate(certId);
-        } else {
-            alert("خطأ: لم يتم العثور على رقم الشهادة.");
-        }
+        if (certId) { loadCertificate(certId); } else { alert("خطأ: لم يتم العثور على رقم الشهادة."); }
 
         async function loadCertificate(id) {
             try {
-                // 1. جلب بيانات الشهادة
-                const certDoc = await getDoc(doc(db, "certificates", id));
-                if (!certDoc.exists()) {
-                    alert("الشهادة غير موجودة!");
-                    return;
+                // 1. جلب الإعدادات (الشعار والختم)
+                const settingsDoc = await getDoc(doc(db, "settings", "systemConfig"));
+                if(settingsDoc.exists()) {
+                    const settings = settingsDoc.data();
+                    if(settings.logoUrl) document.getElementById('certLogo').src = settings.logoUrl;
+                    if(settings.stampUrl) {
+                        const stampImg = document.getElementById('stampImage');
+                        stampImg.src = settings.stampUrl;
+                        stampImg.style.display = 'block';
+                    }
                 }
+
+                // 2. جلب بيانات الشهادة
+                const certDoc = await getDoc(doc(db, "certificates", id));
+                if (!certDoc.exists()) { alert("الشهادة غير موجودة!"); return; }
                 const certData = certDoc.data();
 
-                // 2. جلب بيانات المسعف
+                // 3. جلب بيانات المسعف
                 const userDoc = await getDoc(doc(db, "users", certData.userId));
                 const userData = userDoc.exists() ? userDoc.data() : { fullName: 'غير معروف', employeeId: '-', rank: '-' };
 
-                // 3. تعبئة البيانات في الشهادة
                 document.getElementById('empName').innerText = userData.fullName;
                 document.getElementById('empId').innerText = userData.employeeId;
                 document.getElementById('empRank').innerText = userData.rank;
                 document.getElementById('courseType').innerText = certData.type;
                 document.getElementById('issueDate').innerText = certData.issueDate;
 
-                // 4. توليد رمز QR للتحقق (يحتوي على رابط الشهادة)
+                // 4. توليد رمز QR
                 const qrContainer = document.getElementById('qrcode');
-                const qrText = `شهادة صادرة لهيئة الدفاع المدني\nالاسم: ${userData.fullName}\nالدورة: ${certData.type}\nتاريخ الانتهاء: ${certData.expiryDate}`;
-                
-                new QRCode(qrContainer, {
-                    text: qrText,
-                    width: 100,
-                    height: 100,
-                    colorDark : "#3b4d3a",
-                    colorLight : "#ffffff",
-                    correctLevel : QRCode.CorrectLevel.H
-                });
+                new QRCode(qrContainer, { text: `الاسم: ${userData.fullName}\nالدورة: ${certData.type}\nالانتهاء: ${certData.expiryDate}`, width: 100, height: 100, colorDark : "#3b4d3a", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
 
-            } catch (error) {
-                console.error("Error loading certificate: ", error);
-                alert("حدث خطأ أثناء تحميل الشهادة.");
-            }
+            } catch (error) { console.error(error); }
         }
     </script>
 </body>
