@@ -6,17 +6,29 @@
     <title>بوابة المسعف - نظام التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #f4f6f5; --card-bg: #ffffff; --text-dark: #2c3e50; --danger: #d32f2f; }
+        :root { 
+            --primary-green: #3b4d3a; 
+            --primary-gold: #c5a059; 
+            --bg-color: #f4f6f5; 
+            --card-bg: #ffffff; 
+            --text-dark: #2c3e50; 
+            --danger: #d32f2f; 
+            --success: #2e7d32;
+            --warning: #ef6c00;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); padding-bottom: 50px; }
+        
         .navbar { background-color: var(--primary-green); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;}
         .navbar-brand { display: flex; align-items: center; gap: 15px; }
         .navbar-brand img { height: 50px; border-radius: 5px; }
         .navbar-brand h1 { font-size: 20px; font-weight: 700; margin: 0; }
         .logout-btn { background-color: transparent; color: var(--primary-gold); border: 2px solid var(--primary-gold); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; transition: all 0.3s ease; }
         .logout-btn:hover { background-color: var(--primary-gold); color: var(--primary-green); }
-        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
         
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        
+        /* الملف الشخصي */
         #profileSetup { display: none; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 6px solid var(--primary-gold); margin-top: 20px; }
         #profileSetup h2 { color: var(--primary-green); margin-bottom: 20px; text-align: center; }
         .form-group { margin-bottom: 15px; }
@@ -27,11 +39,29 @@
         .row .form-group { flex: 1; }
         .btn-primary { width: 100%; padding: 14px; background-color: var(--primary-green); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.3s; }
         
-        #coursesInterface { display: none; }
-        .welcome-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; border-right: 6px solid var(--primary-gold); }
+        /* الواجهة الرئيسية */
+        #mainInterface { display: none; }
+        
+        .welcome-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; border-right: 6px solid var(--primary-gold); display: flex; justify-content: space-between; align-items: center;}
         .welcome-card h2 { color: var(--primary-green); margin-bottom: 5px; }
-        .welcome-card p { color: #666; }
+        .welcome-card p { color: #666; font-weight: 500;}
+        
         .section-title { color: var(--primary-green); font-size: 22px; margin-bottom: 15px; border-bottom: 2px solid var(--primary-gold); display: inline-block; padding-bottom: 5px; }
+
+        /* التصاريح */
+        .certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .cert-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-top: 4px solid var(--success); position: relative; }
+        .cert-card.warning { border-top-color: var(--warning); }
+        .cert-card.danger { border-top-color: var(--danger); }
+        .cert-title { font-size: 20px; font-weight: 800; color: var(--primary-green); margin-bottom: 10px; display: flex; justify-content: space-between;}
+        .cert-badge { font-size: 12px; padding: 4px 8px; border-radius: 20px; color: white; }
+        .bg-success { background: var(--success); }
+        .bg-warning { background: var(--warning); }
+        .bg-danger { background: var(--danger); }
+        .cert-details { font-size: 14px; color: #555; margin-bottom: 5px; display: flex; justify-content: space-between;}
+        .cert-days { font-weight: bold; margin-top: 10px; text-align: center; padding: 8px; border-radius: 6px; background: #f9f9f9;}
+
+        /* الدورات */
         .course-list { display: flex; flex-direction: column; gap: 20px; }
         .course-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
         .course-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
@@ -45,6 +75,8 @@
         .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; margin-top: 10px; width: 100%; text-align: center;}
         .status-confirmed { background: #e8f5e9; color: #2e7d32; }
         .status-declined { background: #ffebee; color: var(--danger); }
+        
+        /* Modal */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
         .modal-content { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; text-align: center; }
         .modal-content select, .modal-content textarea { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 8px; font-family: inherit; }
@@ -52,8 +84,14 @@
         .modal-actions button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
         .btn-cancel { background: #eee; color: #333; }
         .btn-submit { background: var(--danger); color: white; }
+        
         #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: 700; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
         #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        @media (max-width: 600px) {
+            .row { flex-direction: column; gap: 0; }
+            .course-details { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -66,6 +104,7 @@
     </nav>
 
     <div class="container">
+        <!-- إكمال الملف -->
         <div id="profileSetup">
             <h2>إكمال الملف الشخصي</h2>
             <form id="profileForm">
@@ -128,16 +167,31 @@
             </form>
         </div>
 
-        <div id="coursesInterface">
+        <!-- الواجهة الرئيسية -->
+        <div id="mainInterface">
             <div class="welcome-card">
-                <h2>مرحباً، <span id="displayName"></span></h2>
-                <p id="displayJob"></p>
+                <div>
+                    <h2>مرحباً، <span id="displayName"></span></h2>
+                    <p id="displayJob"></p>
+                </div>
+                <div style="font-size: 40px;">👨‍⚕️</div>
             </div>
+
+            <!-- التصاريح -->
+            <h3 class="section-title">تصاريحي وشهاداتي</h3>
+            <div class="certs-grid" id="certsContainer">
+                <p style="color: #666;">لا توجد تصاريح صادرة لك حتى الآن.</p>
+            </div>
+
+            <!-- الدورات -->
             <h3 class="section-title">الدورات المتاحة والمجدولة</h3>
-            <div class="course-list" id="coursesContainer"></div>
+            <div class="course-list" id="coursesContainer">
+                <p style="text-align:center;">جاري تحميل الدورات...</p>
+            </div>
         </div>
     </div>
 
+    <!-- Modal للاعتذار -->
     <div class="modal-overlay" id="declineModal">
         <div class="modal-content">
             <h3 style="color: var(--danger); margin-bottom: 15px;">الاعتذار عن الدورة</h3>
@@ -160,7 +214,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, query, orderBy, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy, doc, setDoc, getDoc, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
@@ -191,13 +245,15 @@
                 const userDoc = await getDoc(doc(db, "users", user.uid));
                 if (userDoc.exists()) {
                     document.getElementById('profileSetup').style.display = 'none';
-                    document.getElementById('coursesInterface').style.display = 'block';
+                    document.getElementById('mainInterface').style.display = 'block';
                     document.getElementById('displayName').innerText = userDoc.data().fullName;
                     document.getElementById('displayJob').innerText = `${userDoc.data().rank} - ${userDoc.data().jobTitle}`;
-                    loadCourses();
+                    
+                    loadCertificates(); // تحميل التصاريح
+                    loadCourses();      // تحميل الدورات
                 } else {
                     document.getElementById('profileSetup').style.display = 'block';
-                    document.getElementById('coursesInterface').style.display = 'none';
+                    document.getElementById('mainInterface').style.display = 'none';
                 }
             } else { window.location.href = 'index.html'; }
         });
@@ -224,9 +280,10 @@
                 await setDoc(doc(db, "users", currentUser.uid), userData);
                 showToast('تم حفظ بياناتك بنجاح!');
                 document.getElementById('profileSetup').style.display = 'none';
-                document.getElementById('coursesInterface').style.display = 'block';
+                document.getElementById('mainInterface').style.display = 'block';
                 document.getElementById('displayName').innerText = userData.fullName;
                 document.getElementById('displayJob').innerText = `${userData.rank} - ${userData.jobTitle}`;
+                loadCertificates();
                 loadCourses();
             } catch (error) {
                 showToast('حدث خطأ: ' + error.message, true);
@@ -239,12 +296,73 @@
             signOut(auth).then(() => window.location.href = 'index.html');
         });
 
+        // 1. تحميل تصاريح المسعف
+        function loadCertificates() {
+            const q = query(collection(db, "certificates"), where("userId", "==", currentUser.uid));
+            onSnapshot(q, (snapshot) => {
+                const container = document.getElementById('certsContainer');
+                container.innerHTML = '';
+                
+                if (snapshot.empty) {
+                    container.innerHTML = '<p style="color: #666;">لا توجد تصاريح صادرة لك حتى الآن.</p>';
+                    return;
+                }
+
+                const today = new Date();
+
+                snapshot.forEach((docSnap) => {
+                    const cert = docSnap.data();
+                    const expiryDate = new Date(cert.expiryDate);
+                    const diffTime = expiryDate - today;
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    let cardClass = '';
+                    let badgeClass = 'bg-success';
+                    let statusText = 'سارية';
+                    let daysText = `متبقي ${diffDays} يوم`;
+
+                    if (diffDays < 0) {
+                        cardClass = 'danger';
+                        badgeClass = 'bg-danger';
+                        statusText = 'منتهية';
+                        daysText = `انتهت منذ ${Math.abs(diffDays)} يوم`;
+                    } else if (diffDays <= 90) {
+                        cardClass = 'warning';
+                        badgeClass = 'bg-warning';
+                        statusText = 'تنتهي قريباً';
+                    }
+
+                    container.innerHTML += `
+                        <div class="cert-card ${cardClass}">
+                            <div class="cert-title">
+                                ${cert.type}
+                                <span class="cert-badge ${badgeClass}">${statusText}</span>
+                            </div>
+                            <div class="cert-details">
+                                <span>تاريخ الإصدار:</span>
+                                <span>${cert.issueDate}</span>
+                            </div>
+                            <div class="cert-details">
+                                <span>تاريخ الانتهاء:</span>
+                                <span>${cert.expiryDate}</span>
+                            </div>
+                            <div class="cert-days" style="color: ${diffDays < 0 ? 'var(--danger)' : (diffDays <= 90 ? 'var(--warning)' : 'var(--success)')}">
+                                ${daysText}
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        // 2. تحميل الدورات
         function loadCourses() {
             const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
             onSnapshot(q, (snapshot) => {
                 const container = document.getElementById('coursesContainer');
                 container.innerHTML = '';
                 if (snapshot.empty) { container.innerHTML = '<p style="text-align:center;">لا توجد دورات متاحة حالياً.</p>'; return; }
+                
                 snapshot.forEach((courseDoc) => {
                     const course = courseDoc.data();
                     const courseId = courseDoc.id;
