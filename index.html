@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول - إدارة التدريب</title>
+    <title>تسجيل الدخول - نظام التدريب</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
         .login-box { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 300px; text-align: center; }
         h2 { color: #333; margin-bottom: 20px; }
-        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; text-align: right;}
         button { width: 100%; padding: 10px; background-color: #d32f2f; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
         button:hover { background-color: #b71c1c; }
         #message { color: red; margin-top: 15px; font-size: 14px; }
@@ -52,7 +52,11 @@
             signInWithEmailAndPassword(auth, email, password)
                 .then((userCredential) => {
                     messageEl.style.color = "green";
-                    messageEl.innerText = "تم تسجيل الدخول بنجاح!";
+                    messageEl.innerText = "تم تسجيل الدخول بنجاح! جاري تحويلك...";
+                    // التوجيه إلى صفحة الإدارة
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 1000);
                 })
                 .catch((error) => {
                     messageEl.style.color = "red";
