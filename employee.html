@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة المسعف - نظام التدريب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #3b4d3a;
+            --primary-gold: #c5a059;
+            --bg-color: #f4f6f5;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --danger: #d32f2f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); padding-bottom: 50px; }
+        
+        .navbar { background-color: var(--primary-green); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .navbar-brand { display: flex; align-items: center; gap: 15px; }
+        .navbar-brand img { height: 50px; border-radius: 5px; }
+        .navbar-brand h1 { font-size: 20px; font-weight: 700; margin: 0; }
+        .logout-btn { background-color: transparent; color: var(--primary-gold); border: 2px solid var(--primary-gold); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; transition: all 0.3s ease; }
+        .logout-btn:hover { background-color: var(--primary-gold); color: var(--primary-green); }
+
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        
+        /* شاشة إكمال الملف */
+        #profileSetup {
+            display: none; /* مخفية افتراضياً */
+            background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 6px solid var(--primary-gold); margin-top: 20px;
+        }
+        #profileSetup h2 { color: var(--primary-green); margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #555; }
+        .form-control { width: 100%; padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; font-size: 16px; }
+        .form-control:focus { outline: none; border-color: var(--primary-gold); }
+        .row { display: flex; gap: 15px; }
+        .row .form-group { flex: 1; }
+        .btn-primary { width: 100%; padding: 14px; background-color: var(--primary-green); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .btn-primary:hover { background-color: #2c3b2b; }
+
+        /* واجهة الدورات */
+        #coursesInterface { display: none; }
+        .welcome-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; border-right: 6px solid var(--primary-gold); }
+        .welcome-card h2 { color: var(--primary-green); margin-bottom: 5px; }
+        .welcome-card p { color: #666; }
+        .section-title { color: var(--primary-green); font-size: 22px; margin-bottom: 15px; border-bottom: 2px solid var(--primary-gold); display: inline-block; padding-bottom: 5px; }
+        
+        .course-list { display: flex; flex-direction: column; gap: 20px; }
+        .course-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .course-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .course-title { font-size: 20px; font-weight: 800; color: var(--primary-green); }
+        .course-badge { background: var(--primary-gold); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .course-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; font-size: 15px; color: #555; }
+        
+        .actions { display: flex; gap: 10px; border-top: 1px solid #eee; padding-top: 15px; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .btn-confirm { background-color: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7; }
+        .btn-decline { background-color: #ffebee; color: var(--danger); border: 2px solid #ffcdd2; }
+        
+        .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; margin-top: 10px; width: 100%; text-align: center;}
+        .status-confirmed { background: #e8f5e9; color: #2e7d32; }
+        .status-declined { background: #ffebee; color: var(--danger); }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; text-align: center; }
+        .modal-content select, .modal-content textarea { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 8px; font-family: inherit; }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+        .btn-cancel { background: #eee; color: #333; }
+        .btn-submit { background: var(--danger); color: white; }
+
+        #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: 700; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
+        #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
+            <h1>بوابة المسعف</h1>
+        </div>
+        <button class="logout-btn" id="logoutBtn">تسجيل خروج</button>
+    </nav>
+
+    <div class="container">
+        <!-- شاشة إكمال البيانات (تظهر لأول مرة) -->
+        <div id="profileSetup">
+            <h2>إكمال الملف الشخصي</h2>
+            <p style="text-align:center; color:#666; margin-bottom:20px;">يرجى تعبئة بياناتك الحقيقية لربط حسابك بسجلات الهيئة.</p>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>الرقم العسكري / الوظيفي</label>
+                    <input type="text" id="empId" class="form-control" placeholder="مثال: 123456" required>
+                </div>
+                <div class="form-group">
+                    <label>الاسم الثلاثي</label>
+                    <input type="text" id="fullName" class="form-control" placeholder="مثال: أحمد محمد علي" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>القبيلة</label>
+                        <input type="text" id="tribe" class="form-control" placeholder="القبيلة" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الرتبة</label>
+                        <select id="rank" class="form-control" required>
+                            <option value="">اختر الرتبة...</option>
+                            <option value="مسعف">مسعف</option>
+                            <option value="مسعف أول">مسعف أول</option>
+                            <option value="فني طوارئ">فني طوارئ</option>
+                            <option value="ضابط">ضابط</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>المحافظة</label>
+                    <select id="governorate" class="form-control" required>
+                        <option value="">اختر المحافظة...</option>
+                        <option value="مسقط">مسقط</option>
+                        <option value="ظفار">ظفار</option>
+                        <option value="مسندم">مسندم</option>
+                        <option value="البريمي">البريمي</option>
+                        <option value="الداخلية">الداخلية</option>
+                        <option value="شمال الباطنة">شمال الباطنة</option>
+                        <option value="جنوب الباطنة">جنوب الباطنة</option>
+                        <option value="شمال الشرقية">شمال الشرقية</option>
+                        <option value="جنوب الشرقية">جنوب الشرقية</option>
+                        <option value="الظاهرة">الظاهرة</option>
+                        <option value="الوسطى">الوسطى</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" id="saveProfileBtn">حفظ البيانات والدخول</button>
+            </form>
+        </div>
+
+        <!-- واجهة الدورات (تظهر بعد إكمال البيانات) -->
+        <div id="coursesInterface">
+            <div class="welcome-card">
+                <h2>مرحباً، <span id="displayName"></span></h2>
+                <p>يمكنك من هنا تأكيد حضورك للدورات القادمة أو الاعتذار.</p>
+            </div>
+            <h3 class="section-title">الدورات المتاحة والمجدولة</h3>
+            <div class="course-list" id="coursesContainer">
+                <p style="text-align:center;">جاري تحميل الدورات...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal للاعتذار -->
+    <div class="modal-overlay" id="declineModal">
+        <div class="modal-content">
+            <h3 style="color: var(--danger); margin-bottom: 15px;">الاعتذار عن الدورة</h3>
+            <select id="declineReason">
+                <option value="إجازة">إجازة رسمية</option>
+                <option value="مناوبة">تعارض مع مناوبة عمل</option>
+                <option value="ظرف طارئ">ظرف طارئ</option>
+                <option value="أخرى">أخرى</option>
+            </select>
+            <textarea id="declineNote" placeholder="ملاحظات إضافية (اختياري)" rows="2"></textarea>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelDecline">إلغاء</button>
+                <button class="btn-submit" id="confirmDecline">تأكيد الاعتذار</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
+            authDomain: "ems-courses-3f90d.firebaseapp.com",
+            projectId: "ems-courses-3f90d",
+            storageBucket: "ems-courses-3f90d.firebasestorage.app",
+            messagingSenderId: "164619640421",
+            appId: "1:164619640421:web:94342aa932d996e415308c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let currentUser = null;
+        let currentCourseToDecline = null;
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.style.background = isError ? 'var(--danger)' : 'var(--primary-green)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // التحقق من الدخول والملف الشخصي
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                // البحث عن ملف المستخدم في قاعدة البيانات
+                const userDocRef = doc(db, "users", user.uid);
+                const userDoc = await getDoc(userDocRef);
+
+                if (userDoc.exists()) {
+                    // الملف موجود، نعرض الدورات
+                    document.getElementById('profileSetup').style.display = 'none';
+                    document.getElementById('coursesInterface').style.display = 'block';
+                    document.getElementById('displayName').innerText = userDoc.data().fullName;
+                    loadCourses();
+                } else {
+                    // الملف غير موجود، نعرض شاشة إكمال البيانات
+                    document.getElementById('profileSetup').style.display = 'block';
+                    document.getElementById('coursesInterface').style.display = 'none';
+                }
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // حفظ الملف الشخصي
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveProfileBtn');
+            btn.disabled = true;
+            btn.innerText = 'جاري الحفظ...';
+
+            const userData = {
+                uid: currentUser.uid,
+                email: currentUser.email,
+                employeeId: document.getElementById('empId').value,
+                fullName: document.getElementById('fullName').value,
+                tribe: document.getElementById('tribe').value,
+                rank: document.getElementById('rank').value,
+                governorate: document.getElementById('governorate').value,
+                createdAt: serverTimestamp()
+            };
+
+            try {
+                await setDoc(doc(db, "users", currentUser.uid), userData);
+                showToast('تم حفظ بياناتك بنجاح!');
+                
+                // إعادة توجيه أو تحديث الواجهة
+                document.getElementById('profileSetup').style.display = 'none';
+                document.getElementById('coursesInterface').style.display = 'block';
+                document.getElementById('displayName').innerText = userData.fullName;
+                loadCourses();
+            } catch (error) {
+                showToast('حدث خطأ: ' + error.message, true);
+                btn.disabled = false;
+                btn.innerText = 'حفظ البيانات والدخول';
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            signOut(auth).then(() => window.location.href = 'index.html');
+        });
+
+        // تحميل الدورات
+        function loadCourses() {
+            const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
+            
+            onSnapshot(q, (coursesSnapshot) => {
+                const container = document.getElementById('coursesContainer');
+                container.innerHTML = '';
+
+                if (coursesSnapshot.empty) {
+                    container.innerHTML = '<p style="text-align:center;">لا توجد دورات متاحة حالياً.</p>';
+                    return;
+                }
+
+                coursesSnapshot.forEach((courseDoc) => {
+                    const course = courseDoc.data();
+                    const courseId = courseDoc.id;
+
+                    const card = document.createElement('div');
+                    card.className = 'course-card';
+                    
+                    const registrationId = `${courseId}_${currentUser.uid}`;
+                    const regDocRef = doc(db, "registrations", registrationId);
+
+                    let actionsHTML = `
+                        <div class="actions" id="actions-${courseId}">
+                            <button class="btn btn-confirm" onclick="confirmCourse('${courseId}')">✔ أؤكد حضوري</button>
+                            <button class="btn btn-decline" onclick="openDeclineModal('${courseId}')">✖ أعتذر</button>
+                        </div>
+                    `;
+
+                    card.innerHTML = `
+                        <div class="course-header">
+                            <div class="course-title">${course.type}</div>
+                            <div class="course-badge">${course.code}</div>
+                        </div>
+                        <div class="course-details">
+                            <div>📅 ${course.date}</div>
+                            <div>📍 ${course.location}</div>
+                            <div>👨‍🏫 ${course.instructor}</div>
+                            <div>👥 السعة: ${course.capacity}</div>
+                        </div>
+                        <div id="status-container-${courseId}">
+                            ${actionsHTML}
+                        </div>
+                    `;
+                    container.appendChild(card);
+
+                    // متابعة حالة التسجيل
+                    onSnapshot(regDocRef, (regDoc) => {
+                        const statusContainer = document.getElementById(`status-container-${courseId}`);
+                        if (regDoc.exists()) {
+                            const data = regDoc.data();
+                            if (data.status === 'confirmed') {
+                                statusContainer.innerHTML = `<div class="status-badge status-confirmed">✔ تم تأكيد الحضور</div>`;
+                            } else if (data.status === 'declined') {
+                                statusContainer.innerHTML = `<div class="status-badge status-declined">✖ معتذر (${data.reason || ''})</div>`;
+                            }
+                        } else {
+                            statusContainer.innerHTML = actionsHTML;
+                        }
+                    });
+                });
+            });
+        }
+
+        window.confirmCourse = async (courseId) => {
+            const regId = `${courseId}_${currentUser.uid}`;
+            try {
+                await setDoc(doc(db, "registrations", regId), {
+                    courseId: courseId,
+                    userEmail: currentUser.email,
+                    userId: currentUser.uid,
+                    status: 'confirmed',
+                    updatedAt: serverTimestamp()
+                });
+                showToast('تم تأكيد الحضور بنجاح!');
+            } catch (error) {
+                showToast('حدث خطأ: ' + error.message, true);
+            }
+        };
+
+        window.openDeclineModal = (courseId) => {
+            currentCourseToDecline = courseId;
+            document.getElementById('declineModal').style.display = 'flex';
+        };
+
+        document.getElementById('cancelDecline').addEventListener('click', () => {
+            document.getElementById('declineModal').style.display = 'none';
+        });
+
+        document.getElementById('confirmDecline').addEventListener('click', async () => {
+            if(!currentCourseToDecline) return;
+            
+            const reason = document.getElementById('declineReason').value;
+            const note = document.getElementById('declineNote').value;
+            const regId = `${currentCourseToDecline}_${currentUser.uid}`;
+
+            try {
+                await setDoc(doc(db, "registrations", regId), {
+                    courseId: currentCourseToDecline,
+                    userEmail: currentUser.email,
+                    userId: currentUser.uid,
+                    status: 'declined',
+                    reason: reason,
+                    note: note,
+                    updatedAt: serverTimestamp()
+                });
+                showToast('تم تسجيل اعتذارك');
+                document.getElementById('declineModal').style.display = 'none';
+            } catch (error) {
+                showToast('حدث خطأ: ' + error.message, true);
+            }
+        });
+    </script>
+</body>
+</html>
