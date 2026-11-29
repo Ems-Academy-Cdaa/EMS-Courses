@@ -49,8 +49,8 @@
         .section-title { color: var(--primary-green); font-size: 22px; margin-bottom: 15px; border-bottom: 2px solid var(--primary-gold); display: inline-block; padding-bottom: 5px; }
 
         /* التصاريح */
-        .certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; margin-bottom: 30px; }
-        .cert-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-top: 4px solid var(--success); position: relative; }
+        .certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .cert-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-top: 4px solid var(--success); position: relative; display: flex; flex-direction: column;}
         .cert-card.warning { border-top-color: var(--warning); }
         .cert-card.danger { border-top-color: var(--danger); }
         .cert-title { font-size: 20px; font-weight: 800; color: var(--primary-green); margin-bottom: 10px; display: flex; justify-content: space-between;}
@@ -60,6 +60,10 @@
         .bg-danger { background: var(--danger); }
         .cert-details { font-size: 14px; color: #555; margin-bottom: 5px; display: flex; justify-content: space-between;}
         .cert-days { font-weight: bold; margin-top: 10px; text-align: center; padding: 8px; border-radius: 6px; background: #f9f9f9;}
+        
+        /* زر الشهادة */
+        .btn-view-cert { display: block; text-align: center; margin-top: 15px; background: var(--primary-green); color: white; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: 0.3s; }
+        .btn-view-cert:hover { background: #2c3b2b; }
 
         /* الدورات */
         .course-list { display: flex; flex-direction: column; gap: 20px; }
@@ -180,7 +184,7 @@
             <!-- التصاريح -->
             <h3 class="section-title">تصاريحي وشهاداتي</h3>
             <div class="certs-grid" id="certsContainer">
-                <p style="color: #666;">لا توجد تصاريح صادرة لك حتى الآن.</p>
+                <p style="color: #666;">جاري تحميل التصاريح...</p>
             </div>
 
             <!-- الدورات -->
@@ -349,6 +353,10 @@
                             <div class="cert-days" style="color: ${diffDays < 0 ? 'var(--danger)' : (diffDays <= 90 ? 'var(--warning)' : 'var(--success)')}">
                                 ${daysText}
                             </div>
+                            <!-- زر عرض الشهادة للطباعة -->
+                            <a href="certificate.html?id=${docSnap.id}" target="_blank" class="btn-view-cert">
+                                🖨️ عرض الشهادة للطباعة
+                            </a>
                         </div>
                     `;
                 });
