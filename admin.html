@@ -12,21 +12,24 @@
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
         .sidebar { width: 260px; background-color: var(--primary-green); color: white; display: flex; flex-direction: column; box-shadow: -4px 0 15px rgba(0,0,0,0.1); z-index: 100; transition: 0.3s; }
         .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .sidebar-header img { height: 70px; margin-bottom: 10px; object-fit: contain; }
+        .sidebar-header img { height: 80px; margin-bottom: 10px; object-fit: contain; background: white; padding: 5px; border-radius: 8px;}
         .sidebar-header h2 { font-size: 18px; color: var(--primary-gold); }
         .sidebar-menu { flex: 1; padding: 20px 0; overflow-y: auto;}
         .menu-item { padding: 15px 25px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; color: #ccc; font-size: 16px; font-weight: 500; border-right: 4px solid transparent; }
         .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.05); color: white; border-right-color: var(--primary-gold); }
-        .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 10px;}
         .btn-logout { width: 100%; padding: 10px; background: transparent; border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; }
         .btn-logout:hover { background: #ff6b6b; color: white; }
+        .btn-pass { border-color: var(--primary-gold); color: var(--primary-gold); }
+        .btn-pass:hover { background: var(--primary-gold); color: white; }
+        
         .mobile-navbar { display: none; background: var(--primary-green); color: white; padding: 15px; justify-content: space-between; align-items: center; }
         .menu-toggle { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
         .main-content { flex: 1; overflow-y: auto; padding: 30px; transition: 0.3s; }
         .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
         .page-title { font-size: 28px; color: var(--primary-green); font-weight: 800; }
         .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); margin-bottom: 30px; border-top: 4px solid var(--primary-gold); }
-        .card h3 { color: var(--primary-green); margin-bottom: 20px; font-size: 20px; }
+        .card h3 { color: var(--primary-green); margin-bottom: 20px; font-size: 20px; display: flex; justify-content: space-between; align-items: center;}
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .form-group { display: flex; flex-direction: column; gap: 8px; }
         .form-group label { font-weight: 500; color: #555; font-size: 14px; }
@@ -44,6 +47,7 @@
         .btn-qr { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
         .btn-profile { background: var(--primary-green); color: white; }
         .btn-view { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
+        .btn-copy { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px;}
         .tab-content { display: none; }
         .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -74,7 +78,6 @@
         #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
         #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
         
-        /* Dashboard */
         .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
         .dash-card { background: white; padding: 25px; border-radius: 12px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-bottom: 4px solid var(--primary-green); }
         .dash-card h3 { font-size: 16px; color: #666; margin-bottom: 10px; }
@@ -102,7 +105,7 @@
 <body>
 
     <div class="mobile-navbar">
-        <div style="display:flex; align-items:center; gap:10px;"><img src="logo.png" style="height:40px;" onerror="this.style.display='none'"><strong>الإدارة</strong></div>
+        <div style="display:flex; align-items:center; gap:10px;"><img src="logo.png" style="height:40px; background:white; border-radius:5px; padding:2px;" onerror="this.style.display='none'"><strong>الإدارة</strong></div>
         <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
     </div>
 
@@ -116,32 +119,31 @@
             <div class="menu-item" onclick="window.location.href='operations.html'"><span>📺</span> غرفة العمليات</div>
         </div>
         <div class="sidebar-footer">
-            <button class="btn-logout" style="margin-bottom:10px; border-color:var(--primary-gold); color:var(--primary-gold);" onclick="changeAdminPassword()">تغيير كلمة المرور</button>
+            <button class="btn-logout btn-pass" onclick="changeAdminPassword()">تغيير كلمة المرور</button>
             <button class="btn-logout" id="logoutBtn">تسجيل خروج</button>
         </div>
     </aside>
 
     <main class="main-content">
-        <!-- الرئيسية -->
         <div id="dashboard" class="tab-content active">
             <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة التحكم</h1></div>
             <div class="dash-grid">
-                <div class="dash-card">
-                    <h3>إجمالي المسعفين</h3>
-                    <div class="number" id="statEmployees">0</div>
-                </div>
-                <div class="dash-card">
-                    <h3>الدورات المضافة</h3>
-                    <div class="number" id="statCourses">0</div>
-                </div>
-                <div class="dash-card">
-                    <h3>الشهادات المنتهية</h3>
-                    <div class="number" id="statExpired" style="color: var(--danger);">0</div>
+                <div class="dash-card"><h3>إجمالي المسعفين</h3><div class="number" id="statEmployees">0</div></div>
+                <div class="dash-card"><h3>الدورات المضافة</h3><div class="number" id="statCourses">0</div></div>
+                <div class="dash-card"><h3>الشهادات المنتهية</h3><div class="number" id="statExpired" style="color: var(--danger);">0</div></div>
+            </div>
+            
+            <div class="card" style="margin-top: 30px;">
+                <h3>تنبيهات: شهادات تنتهي قريباً (أقل من 90 يوم)</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>المسعف</th><th>الشهادة</th><th>تاريخ الانتهاء</th><th>الإجراء</th></tr></thead>
+                        <tbody id="expiringSoonTableBody"><tr><td colspan="4" style="text-align:center;">لا توجد تنبيهات.</td></tr></tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
-        <!-- الدورات -->
         <div id="courses" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
             <div class="card">
@@ -170,15 +172,20 @@
             </div>
         </div>
 
-        <!-- المسعفين -->
         <div id="employees" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
             
             <div class="card" id="addEmployeeCard">
                 <h3>إضافة مسعف جديد للنظام</h3>
                 <div class="form-grid">
-                    <div class="form-group"><label>الرقم العسكري (للدخول)</label><input type="text" id="newEmpId" class="form-control" placeholder="مثال: 123456" required></div>
-                    <div class="form-group"><label>الاسم الثلاثي</label><input type="text" id="newEmpName" class="form-control" placeholder="الاسم الكامل" required></div>
+                    <div class="form-group"><label>الرقم العسكري</label><input type="text" id="newEmpId" class="form-control" required></div>
+                    <div class="form-group"><label>الاسم الثلاثي</label><input type="text" id="newEmpName" class="form-control" required></div>
+                    <div class="form-group">
+                        <label>المحافظة / الولاية</label>
+                        <select id="newEmpGov" class="form-control">
+                            <option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="مسندم">مسندم</option><option value="البريمي">البريمي</option><option value="الداخلية">الداخلية</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="الوسطى">الوسطى</option>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label>الرتبة</label>
                         <select id="newEmpRank" class="form-control">
@@ -193,11 +200,17 @@
 
             <div class="card" id="editEmployeeCard" style="display: none;">
                 <h3>تعديل بيانات المسعف</h3>
-                <input type="hidden" id="editEmpUid">
+                <input type="hidden" id="editEmpDocId">
                 <div class="form-grid">
                     <div class="form-group"><label>الاسم</label><input type="text" id="editEmpName" class="form-control" required></div>
                     <div class="form-group"><label>الرقم العسكري</label><input type="text" id="editEmpId" class="form-control" required></div>
                     <div class="form-group"><label>كود الدخول</label><input type="text" id="editEmpCode" class="form-control" required></div>
+                    <div class="form-group">
+                        <label>المحافظة / الولاية</label>
+                        <select id="editEmpGov" class="form-control">
+                            <option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="مسندم">مسندم</option><option value="البريمي">البريمي</option><option value="الداخلية">الداخلية</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="الوسطى">الوسطى</option>
+                        </select>
+                    </div>
                     <div class="form-group"><label>الرتبة</label><select id="editEmpRank" class="form-control"><option value="جندي">جندي</option><option value="عريف">عريف</option><option value="رقيب">رقيب</option><option value="رقيب أول">رقيب أول</option><option value="وكيل">وكيل</option><option value="وكيل أول">وكيل أول</option><option value="ملازم">ملازم</option><option value="ملازم أول">ملازم أول</option><option value="نقيب">نقيب</option><option value="رائد">رائد</option><option value="مقدم">مقدم</option></select></div>
                     <div class="form-group"><label>المسمى الوظيفي</label><select id="editEmpJob" class="form-control"><option value="فني طوارئ طبية">فني طوارئ طبية</option><option value="مساعد صحي">مساعد صحي</option></select></div>
                     <div class="form-group"><label>الحالة</label><select id="editEmpStatus" class="form-control"><option value="active">نشط</option><option value="inactive">موقوف</option></select></div>
@@ -207,55 +220,41 @@
             </div>
 
             <div class="card">
-                <h3>قائمة المسعفين</h3>
-                <input type="text" id="searchEmployee" class="search-bar" placeholder="🔍 ابحث بالاسم أو الرقم...">
+                <h3>قائمة المسعفين <button class="btn-sm btn-profile" style="float:left;" onclick="document.getElementById('addEmployeeCard').style.display='block'">+ إضافة مسعف</button></h3>
+                <input type="text" id="searchEmployee" class="search-bar" placeholder="🔍 ابحث بالاسم، الرقم، أو المحافظة...">
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>الرقم</th><th>الاسم</th><th>الرتبة</th><th>كود الدخول</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                        <thead><tr><th>الرقم</th><th>الاسم</th><th>الرتبة</th><th>المحافظة</th><th>كود الدخول</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
                         <tbody id="employeesTableBody"></tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <!-- الإعدادات -->
         <div id="settings" class="tab-content">
-            <div class="page-header"><h1 class="page-title">الإعدادات العامة للنظام</h1></div>
+            <div class="page-header"><h1 class="page-title">الإعدادات العامة</h1></div>
             <div class="card">
                 <div class="settings-group">
                     <h4>الشعار والختم الرسمي</h4>
-                    <p>قم برفع صورة الشعار وصورة الختم (أو التوقيع) إلى موقع مثل (postimages.org) وضع الرابط المباشر هنا.</p>
-                    <div class="input-group">
-                        <input type="text" id="logoUrlInput" class="form-control" placeholder="رابط صورة الشعار (Logo URL)">
-                    </div>
-                    <div class="input-group">
-                        <input type="text" id="stampUrlInput" class="form-control" placeholder="رابط صورة الختم (Stamp URL)">
-                    </div>
+                    <div class="input-group"><input type="text" id="logoUrlInput" class="form-control" placeholder="رابط الشعار"></div>
+                    <div class="input-group"><input type="text" id="stampUrlInput" class="form-control" placeholder="رابط الختم"></div>
                     <button class="btn-primary" onclick="saveBranding()">حفظ الشعار والختم</button>
                 </div>
-
                 <div class="settings-group">
-                    <h4>إدارة القاعات والمواقع</h4>
-                    <div class="input-group">
-                        <input type="text" id="newLocationInput" class="form-control" placeholder="اسم القاعة">
-                        <button class="btn-primary" onclick="addLocation()">إضافة</button>
-                    </div>
+                    <h4>إدارة القاعات</h4>
+                    <div class="input-group"><input type="text" id="newLocationInput" class="form-control" placeholder="اسم القاعة"><button class="btn-primary" onclick="addLocation()">إضافة</button></div>
                     <div class="settings-list" id="locationsList"></div>
                 </div>
                 <div class="settings-group">
-                    <h4>إدارة أنواع الدورات ومدة الصلاحية</h4>
-                    <div class="input-group">
-                        <input type="text" id="newCourseNameInput" class="form-control" placeholder="اسم الدورة (مثال: PALS)">
-                        <input type="number" id="newCourseValidityInput" class="form-control" placeholder="الصلاحية بالأشهر">
-                        <button class="btn-primary" onclick="addCourseType()">إضافة</button>
-                    </div>
+                    <h4>إدارة أنواع الدورات</h4>
+                    <div class="input-group"><input type="text" id="newCourseNameInput" class="form-control" placeholder="اسم الدورة"><input type="number" id="newCourseValidityInput" class="form-control" placeholder="الصلاحية بالأشهر"><button class="btn-primary" onclick="addCourseType()">إضافة</button></div>
                     <div class="settings-list" id="courseTypesList"></div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- نافذة الباركود -->
+    <!-- Modals -->
     <div class="modal-overlay" id="qrModal">
         <div class="modal-content" style="max-width: 350px; text-align:center;">
             <div class="modal-header"><h3>بطاقة المسعف</h3><button class="close-btn" onclick="document.getElementById('qrModal').style.display='none'">×</button></div>
@@ -265,7 +264,6 @@
         </div>
     </div>
 
-    <!-- نافذة عرض الحضور -->
     <div class="modal-overlay" id="attendanceModal">
         <div class="modal-content">
             <div class="modal-header"><h3>تأكيدات واعتذارات الدورة</h3><button class="close-btn" onclick="document.getElementById('attendanceModal').style.display='none'">×</button></div>
@@ -273,22 +271,22 @@
         </div>
     </div>
 
-    <!-- نافذة ملف المسعف -->
     <div class="modal-overlay" id="profileModal">
         <div class="modal-content">
-            <div class="modal-header"><h3>ملف المسعف</h3><button class="close-btn" onclick="document.getElementById('profileModal').style.display='none'">×</button></div>
+            <div class="modal-header"><h3>ملف المسعف التدريبي</h3><button class="close-btn" onclick="document.getElementById('profileModal').style.display='none'">×</button></div>
             <div class="profile-info" id="profileInfo"></div>
-            <h4 style="color: var(--primary-green); margin-bottom: 15px;">سجل الشهادات</h4>
+            <h4 style="color: var(--primary-green); margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">سجل الشهادات والتصاريح</h4>
             <div class="cert-list" id="profileCertsList"></div>
+            
             <div style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 20px;">
-                <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة</h4>
+                <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة جديدة</h4>
                 <form id="addCertForm">
-                    <input type="hidden" id="certEmpUid">
+                    <input type="hidden" id="certEmpDocId">
                     <div class="form-grid">
-                        <div class="form-group"><label>النوع</label><select id="certType" class="form-control" required></select></div>
+                        <div class="form-group"><label>نوع الشهادة</label><select id="certType" class="form-control" required></select></div>
                         <div class="form-group"><label>تاريخ الإصدار</label><input type="date" id="certIssueDate" class="form-control" required></div>
                         <div class="form-group"><label>مدة الصلاحية (أشهر)</label><input type="number" id="certDuration" class="form-control" value="24" required></div>
-                        <div class="form-group"><label>تاريخ الانتهاء</label><input type="text" id="certExpiryDate" class="form-control" readonly style="background:#f0f0f0; font-weight:bold;"></div>
+                        <div class="form-group"><label>تاريخ الانتهاء (تلقائي)</label><input type="text" id="certExpiryDate" class="form-control" readonly style="background:#f0f0f0; font-weight:bold;"></div>
                     </div>
                     <button type="submit" class="btn-primary" style="margin-top:10px;">حفظ الشهادة</button>
                 </form>
@@ -326,30 +324,16 @@
 
         onAuthStateChanged(auth, (user) => {
             if (!user) window.location.href = 'index.html';
-            else { 
-                loadSettingsFromDB(); 
-                loadUsersAndCerts(); 
-                loadCourses(); 
-                loadRegistrations(); 
-            }
+            else { loadSettingsFromDB(); loadUsersAndCerts(); loadCourses(); loadRegistrations(); }
         });
-        
         document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth).then(() => window.location.href = 'index.html'));
 
-        // تغيير كلمة مرور الإدارة
         window.changeAdminPassword = () => {
             const newPass = prompt("أدخل كلمة المرور الجديدة (6 أحرف على الأقل):");
             if(!newPass || newPass.length < 6) return alert("كلمة المرور قصيرة جداً!");
-            
-            const user = auth.currentUser;
-            updatePassword(user, newPass).then(() => {
-                showToast('تم تغيير كلمة المرور بنجاح!');
-            }).catch((error) => {
-                showToast('خطأ: ' + error.message, true);
-            });
+            updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
         };
 
-        // جلب جميع التسجيلات والدورات
         function loadRegistrations() {
             onSnapshot(collection(db, "registrations"), (snapshot) => {
                 allRegistrationsData = [];
@@ -372,10 +356,31 @@
         function renderDashboardStats() {
             document.getElementById('statEmployees').innerText = allEmployeesData.length;
             document.getElementById('statCourses').innerText = allCoursesData.length;
-            
             const today = new Date();
             const expired = allCertificatesData.filter(c => new Date(c.expiryDate) < today).length;
             document.getElementById('statExpired').innerText = expired;
+
+            // تنبيهات الشهادات القريبة
+            const tbody = document.getElementById('expiringSoonTableBody');
+            tbody.innerHTML = '';
+            const soon = allCertificatesData.filter(c => {
+                const days = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                return days >= 0 && days <= 90;
+            });
+            
+            if(soon.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا توجد تنبيهات.</td></tr>'; return; }
+            
+            soon.forEach(c => {
+                const emp = allUsersDict[c.userId] || { fullName: 'غير معروف' };
+                const days = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${emp.fullName}</strong></td>
+                        <td>${c.type}</td>
+                        <td style="color:var(--warning); font-weight:bold;">${c.expiryDate} (متبقي ${days} يوم)</td>
+                        <td><button class="btn-sm btn-view" onclick="alert('سيتم إرسال رسالة تذكير إلى: ${emp.fullName}')">تذكير</button></td>
+                    </tr>`;
+            });
         }
 
         // ================= الإعدادات =================
@@ -401,7 +406,6 @@
         window.renderSettings = () => {
             document.getElementById('logoUrlInput').value = globalSettings.logoUrl || '';
             document.getElementById('stampUrlInput').value = globalSettings.stampUrl || '';
-            
             const locList = document.getElementById('locationsList');
             if(locList) { locList.innerHTML = ''; globalSettings.locations.forEach((loc, index) => locList.innerHTML += `<div class="settings-item"><span>${loc}</span><button class="delete-icon" onclick="deleteSettingItem('locations', ${index})">حذف</button></div>`); }
             const typeList = document.getElementById('courseTypesList');
@@ -412,11 +416,11 @@
             globalSettings.logoUrl = document.getElementById('logoUrlInput').value.trim();
             globalSettings.stampUrl = document.getElementById('stampUrlInput').value.trim();
             await setDoc(doc(db, "settings", "systemConfig"), globalSettings);
-            showToast('تم حفظ الشعار والختم بنجاح');
+            showToast('تم حفظ الشعار والختم');
         };
 
-        window.addLocation = async () => { const input = document.getElementById('newLocationInput'); const val = input.value.trim(); if(!val) return; globalSettings.locations.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت إضافة القاعة'); };
-        window.addCourseType = async () => { const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); globalSettings.courseTypes.push({ name: name, validity: validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت إضافة النوع'); };
+        window.addLocation = async () => { const input = document.getElementById('newLocationInput'); const val = input.value.trim(); if(!val) return; globalSettings.locations.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
+        window.addCourseType = async () => { const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); globalSettings.courseTypes.push({ name: name, validity: validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
         window.deleteSettingItem = async (key, index) => { if(confirm('هل أنت متأكد من الحذف؟')) { globalSettings[key].splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); } };
 
         // ================= المسعفين =================
@@ -431,7 +435,7 @@
                 allCertificatesData = []; snapshot.forEach((docSnap) => allCertificatesData.push({ id: docSnap.id, ...docSnap.data() }));
                 renderDashboardStats();
                 const profileModal = document.getElementById('profileModal');
-                if(profileModal && profileModal.style.display === 'flex') renderEmployeeCerts(document.getElementById('certEmpUid').value);
+                if(profileModal && profileModal.style.display === 'flex') renderEmployeeCerts(document.getElementById('certEmpDocId').value);
             });
         };
 
@@ -443,14 +447,14 @@
             addEmpBtn.addEventListener('click', async () => {
                 const empId = document.getElementById('newEmpId').value; const code = document.getElementById('newEmpCode').value;
                 const name = document.getElementById('newEmpName').value; const rank = document.getElementById('newEmpRank').value; const job = document.getElementById('newEmpJob').value;
-                if(!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
+                const gov = document.getElementById('newEmpGov').value;
                 
-                // التحقق من وجود الرقم مسبقاً
+                if(!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
                 if(allUsersDict[empId]) return showToast('هذا الرقم العسكري مسجل مسبقاً!', true);
 
                 try {
-                    await setDoc(doc(db, "users", empId), { employeeId: empId, accessCode: code, fullName: name, rank: rank, jobTitle: job, status: 'active', createdAt: serverTimestamp() });
-                    showToast(`تم إضافة المسعف. كود الدخول: ${code}`);
+                    await setDoc(doc(db, "users", empId), { employeeId: empId, accessCode: code, fullName: name, rank: rank, jobTitle: job, governorate: gov, status: 'active', createdAt: serverTimestamp() });
+                    showToast(`تم الإضافة. الكود: ${code}`);
                     document.getElementById('newEmpId').value = ''; document.getElementById('newEmpName').value = ''; document.getElementById('newEmpCode').value = generateAccessCode();
                 } catch(e) { showToast('خطأ: ' + e.message, true); }
             });
@@ -458,116 +462,130 @@
 
         function renderEmployeesTable(dataArray) {
             const tbody = document.getElementById('employeesTableBody'); if(!tbody) return; tbody.innerHTML = '';
-            if(dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد نتائج.</td></tr>'; return; }
+            if(dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج.</td></tr>'; return; }
             dataArray.forEach((u) => {
                 tbody.innerHTML += `
                     <tr>
-                        <td><strong>${u.employeeId}</strong></td>
-                        <td>${u.fullName}</td>
-                        <td>${u.rank}</td>
-                        <td><span style="background:#f0f0f0; padding:4px 8px; border-radius:4px; font-weight:bold; color:var(--primary-green);">${u.accessCode}</span></td>
+                        <td><strong>${u.employeeId || 'غير محدد'}</strong></td>
+                        <td>${u.fullName || 'غير مكتمل'}</td>
+                        <td>${u.rank || '-'}</td>
+                        <td>${u.governorate || '-'}</td>
+                        <td>
+                            <span style="background:#f0f0f0; padding:4px 8px; border-radius:4px; font-weight:bold; color:var(--primary-green);">${u.accessCode || '-'}</span>
+                            <button class="btn-copy" onclick="copyToClipboard('${u.accessCode}')">نسخ</button>
+                        </td>
                         <td>${u.status === 'active' ? '<span style="color:green">نشط</span>' : '<span style="color:red">موقوف</span>'}</td>
                         <td>
-                            <button class="btn-sm btn-profile" onclick='openProfile("${u.employeeId}")'>الملف</button>
-                            <button class="btn-sm btn-edit" onclick='editEmployee("${u.employeeId}")'>تعديل</button>
-                            <button class="btn-sm btn-qr" onclick='showQRCode("${u.employeeId}")'>باركود</button>
-                            <button class="btn-sm btn-delete" onclick='deleteEmployee("${u.employeeId}")'>حذف</button>
+                            <button class="btn-sm btn-profile" onclick='openProfile("${u.id}")'>الملف</button>
+                            <button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>
+                            <button class="btn-sm btn-qr" onclick='showQRCode("${u.id}")'>باركود</button>
+                            <button class="btn-sm btn-delete" onclick='deleteEmployee("${u.id}")'>حذف</button>
                         </td>
                     </tr>`;
             });
         }
 
-        window.deleteEmployee = async (empId) => {
-            if(confirm(`هل أنت متأكد من حذف المسعف (${empId}) نهائياً؟ سيتم حذف ملفه ولكن قد تبقى شهاداته في الأرشيف.`)) {
-                try {
-                    await deleteDoc(doc(db, "users", empId));
-                    showToast('تم حذف المسعف بنجاح');
-                } catch(e) { showToast('خطأ في الحذف', true); }
+        window.copyToClipboard = (text) => {
+            navigator.clipboard.writeText(text).then(() => showToast('تم نسخ الكود!')).catch(() => showToast('فشل النسخ', true));
+        };
+
+        window.deleteEmployee = async (docId) => {
+            if(confirm(`هل أنت متأكد من حذف هذا المسعف نهائياً؟`)) {
+                try { await deleteDoc(doc(db, "users", docId)); showToast('تم الحذف'); } catch(e) { showToast('خطأ في الحذف', true); }
             }
         };
 
         const searchEmpInput = document.getElementById('searchEmployee');
-        if(searchEmpInput) searchEmpInput.addEventListener('input', (e) => { const term = e.target.value.toLowerCase(); renderEmployeesTable(allEmployeesData.filter(u => u.fullName.includes(term) || u.employeeId.includes(term))); });
+        if(searchEmpInput) searchEmpInput.addEventListener('input', (e) => { 
+            const term = e.target.value.toLowerCase(); 
+            renderEmployeesTable(allEmployeesData.filter(u => 
+                (u.fullName && u.fullName.includes(term)) || 
+                (u.employeeId && u.employeeId.includes(term)) ||
+                (u.governorate && u.governorate.includes(term))
+            )); 
+        });
 
-        window.editEmployee = (empId) => {
-            const emp = allUsersDict[empId]; if(!emp) return;
-            document.getElementById('editEmpUid').value = empId; document.getElementById('editEmpName').value = emp.fullName; document.getElementById('editEmpId').value = emp.employeeId;
-            document.getElementById('editEmpCode').value = emp.accessCode; document.getElementById('editEmpRank').value = emp.rank; document.getElementById('editEmpJob').value = emp.jobTitle; document.getElementById('editEmpStatus').value = emp.status;
-            document.getElementById('editEmployeeCard').style.display = 'block'; window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.editEmployee = (docId) => {
+            const emp = allUsersDict[docId]; if(!emp) return;
+            document.getElementById('editEmpDocId').value = docId; 
+            document.getElementById('editEmpName').value = emp.fullName || ''; 
+            document.getElementById('editEmpId').value = emp.employeeId || '';
+            document.getElementById('editEmpCode').value = emp.accessCode || ''; 
+            document.getElementById('editEmpGov').value = emp.governorate || 'مسقط';
+            document.getElementById('editEmpRank').value = emp.rank || 'جندي'; 
+            document.getElementById('editEmpJob').value = emp.jobTitle || 'فني طوارئ طبية'; 
+            document.getElementById('editEmpStatus').value = emp.status || 'active';
+            document.getElementById('editEmployeeCard').style.display = 'block'; 
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         const updateEmpBtn = document.getElementById('updateEmpBtn');
         if(updateEmpBtn) {
             updateEmpBtn.addEventListener('click', async () => {
-                const oldId = document.getElementById('editEmpUid').value; const newId = document.getElementById('editEmpId').value;
+                const docId = document.getElementById('editEmpDocId').value; 
+                const newId = document.getElementById('editEmpId').value;
                 try {
-                    if(oldId !== newId) {
-                        await deleteDoc(doc(db, "users", oldId));
-                        await setDoc(doc(db, "users", newId), { employeeId: newId, accessCode: document.getElementById('editEmpCode').value, fullName: document.getElementById('editEmpName').value, rank: document.getElementById('editEmpRank').value, jobTitle: document.getElementById('editEmpJob').value, status: document.getElementById('editEmpStatus').value });
-                    } else {
-                        await updateDoc(doc(db, "users", oldId), { accessCode: document.getElementById('editEmpCode').value, fullName: document.getElementById('editEmpName').value, rank: document.getElementById('editEmpRank').value, jobTitle: document.getElementById('editEmpJob').value, status: document.getElementById('editEmpStatus').value });
-                    }
+                    await updateDoc(doc(db, "users", docId), { 
+                        employeeId: newId, 
+                        accessCode: document.getElementById('editEmpCode').value, 
+                        fullName: document.getElementById('editEmpName').value, 
+                        governorate: document.getElementById('editEmpGov').value,
+                        rank: document.getElementById('editEmpRank').value, 
+                        jobTitle: document.getElementById('editEmpJob').value, 
+                        status: document.getElementById('editEmpStatus').value 
+                    });
                     showToast('تم التعديل بنجاح'); document.getElementById('editEmployeeCard').style.display = 'none';
                 } catch (error) { showToast('خطأ: ' + error.message, true); }
             });
         }
 
-        window.showQRCode = (empId) => {
-            const emp = allUsersDict[empId]; if(!emp) return;
+        window.showQRCode = (docId) => {
+            const emp = allUsersDict[docId]; if(!emp) return;
             document.getElementById('qrEmployeeName').innerText = `${emp.rank} / ${emp.fullName}`;
             const qrContainer = document.getElementById('qrcode'); qrContainer.innerHTML = '';
             new QRCode(qrContainer, { text: `كود الدخول: ${emp.accessCode}\nالرقم: ${emp.employeeId}`, width: 200, height: 200, colorDark : "#3b4d3a", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
             document.getElementById('qrModal').style.display = 'flex';
         };
 
-        window.openProfile = (empId) => {
-            const emp = allUsersDict[empId]; if(!emp) return;
-            document.getElementById('profileInfo').innerHTML = `<p><strong>الاسم:</strong> ${emp.fullName}</p><p><strong>الرقم:</strong> ${emp.employeeId}</p><p><strong>الرتبة:</strong> ${emp.rank}</p>`;
-            document.getElementById('certEmpUid').value = empId; renderEmployeeCerts(empId); document.getElementById('profileModal').style.display = 'flex';
+        window.openProfile = (docId) => {
+            const emp = allUsersDict[docId]; if(!emp) return;
+            document.getElementById('profileInfo').innerHTML = `<p><strong>الاسم:</strong> ${emp.fullName}</p><p><strong>الرقم:</strong> ${emp.employeeId}</p><p><strong>الرتبة:</strong> ${emp.rank}</p><p><strong>المحافظة:</strong> ${emp.governorate || '-'}</p>`;
+            document.getElementById('certEmpDocId').value = docId; renderEmployeeCerts(docId); document.getElementById('profileModal').style.display = 'flex';
         };
 
-        function renderEmployeeCerts(empId) {
+        function renderEmployeeCerts(docId) {
             const container = document.getElementById('profileCertsList'); container.innerHTML = '';
-            const userCerts = allCertificatesData.filter(c => c.userId === empId); const today = new Date();
+            const userCerts = allCertificatesData.filter(c => c.userId === docId); const today = new Date();
             if (userCerts.length === 0) { container.innerHTML = '<p style="text-align:center;">لا توجد تصاريح.</p>'; return; }
             userCerts.forEach(cert => {
                 const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
                 let statusClass = diffDays < 0 ? 'expired' : (diffDays <= 90 ? 'warning' : '');
                 let color = diffDays < 0 ? 'var(--danger)' : (diffDays <= 90 ? 'var(--warning)' : 'var(--success)');
-                container.innerHTML += `<div class="cert-item ${statusClass}"><div class="cert-details"><h4>${cert.type}</h4><p>انتهاء: ${cert.expiryDate} | <span style="color:${color}; font-weight:bold;">${diffDays < 0 ? 'منتهية' : `متبقي ${diffDays} يوم`}</span></p></div><button class="btn-sm btn-delete" onclick="deleteCert('${cert.id}', '${empId}')">حذف</button></div>`;
+                container.innerHTML += `<div class="cert-item ${statusClass}"><div class="cert-details"><h4>${cert.type}</h4><p>انتهاء: ${cert.expiryDate} | <span style="color:${color}; font-weight:bold;">${diffDays < 0 ? 'منتهية' : `متبقي ${diffDays} يوم`}</span></p></div><button class="btn-sm btn-delete" onclick="deleteCert('${cert.id}', '${docId}')">حذف</button></div>`;
             });
         }
 
-        window.deleteCert = async (certId, empId) => { if(confirm('هل أنت متأكد من الحذف؟')) { await deleteDoc(doc(db, "certificates", certId)); showToast('تم الحذف'); setTimeout(() => renderEmployeeCerts(empId), 500); } };
+        window.deleteCert = async (certId, docId) => { if(confirm('هل أنت متأكد من الحذف؟')) { await deleteDoc(doc(db, "certificates", certId)); showToast('تم الحذف'); setTimeout(() => renderEmployeeCerts(docId), 500); } };
 
         function calculateExpiry() { const issue = document.getElementById('certIssueDate').value; const duration = parseInt(document.getElementById('certDuration').value); if (issue && duration) { const date = new Date(issue); date.setMonth(date.getMonth() + duration); document.getElementById('certExpiryDate').value = date.toISOString().split('T')[0]; } }
         const certIssueDate = document.getElementById('certIssueDate'); const certDuration = document.getElementById('certDuration');
         if(certIssueDate) certIssueDate.addEventListener('input', calculateExpiry); if(certDuration) certDuration.addEventListener('input', calculateExpiry);
 
         const addCertForm = document.getElementById('addCertForm');
-        if(addCertForm) addCertForm.addEventListener('submit', async (e) => { e.preventDefault(); const empId = document.getElementById('certEmpUid').value; try { await addDoc(collection(db, "certificates"), { userId: empId, type: document.getElementById('certType').value, issueDate: document.getElementById('certIssueDate').value, expiryDate: document.getElementById('certExpiryDate').value, durationMonths: parseInt(document.getElementById('certDuration').value), createdAt: serverTimestamp() }); showToast('تم إضافة الشهادة!'); document.getElementById('addCertForm').reset(); document.getElementById('certExpiryDate').value = ''; } catch (error) { showToast('خطأ', true); } });
+        if(addCertForm) addCertForm.addEventListener('submit', async (e) => { e.preventDefault(); const docId = document.getElementById('certEmpDocId').value; try { await addDoc(collection(db, "certificates"), { userId: docId, type: document.getElementById('certType').value, issueDate: document.getElementById('certIssueDate').value, expiryDate: document.getElementById('certExpiryDate').value, durationMonths: parseInt(document.getElementById('certDuration').value), createdAt: serverTimestamp() }); showToast('تم الإضافة!'); document.getElementById('addCertForm').reset(); document.getElementById('certExpiryDate').value = ''; } catch (error) { showToast('خطأ', true); } });
 
         // ================= الدورات =================
         function renderCoursesTable(courses) {
             const tbody = document.getElementById('coursesTableBody'); if(!tbody) return; tbody.innerHTML = '';
             if (courses.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد دورات.</td></tr>'; return; }
-            
             courses.forEach((d) => {
                 const courseRegs = allRegistrationsData.filter(r => r.courseId === d.id);
                 const confirmedCount = courseRegs.filter(r => r.status === 'confirmed').length;
-                
                 tbody.innerHTML += `
                     <tr>
-                        <td><strong>${d.code}</strong></td>
-                        <td>${d.type}</td>
-                        <td>${d.startDate} إلى ${d.endDate}</td>
-                        <td>${d.location}</td>
-                        <td>${d.capacity}</td>
+                        <td><strong>${d.code}</strong></td><td>${d.type}</td><td>${d.startDate} إلى ${d.endDate}</td><td>${d.location}</td><td>${d.capacity}</td>
                         <td><button class="btn-sm btn-view" onclick="viewAttendance('${d.id}')">👁️ عرض (${confirmedCount}/${d.capacity})</button></td>
-                        <td>
-                            <button class="btn-sm btn-edit" onclick='editCourse("${d.id}", ${JSON.stringify(d)})'>تعديل</button>
-                            <button class="btn-sm btn-delete" onclick="deleteCourse('${d.id}')">حذف</button>
-                        </td>
+                        <td><button class="btn-sm btn-edit" onclick='editCourse("${d.id}", ${JSON.stringify(d)})'>تعديل</button><button class="btn-sm btn-delete" onclick="deleteCourse('${d.id}')">حذف</button></td>
                     </tr>`;
             });
         }
@@ -579,11 +597,8 @@
             else {
                 courseRegs.forEach(reg => {
                     const emp = allUsersDict[reg.userId] || { fullName: 'غير معروف', rank: '-' };
-                    if(reg.status === 'confirmed') {
-                        list.innerHTML += `<div class="attendance-item confirmed"><span>✔ ${emp.rank} / ${emp.fullName}</span> <span style="color:green; font-weight:bold;">مؤكد</span></div>`;
-                    } else {
-                        list.innerHTML += `<div class="attendance-item declined"><span>✖ ${emp.rank} / ${emp.fullName}</span> <span style="color:red; font-weight:bold;">معتذر (${reg.reason})</span></div>`;
-                    }
+                    if(reg.status === 'confirmed') list.innerHTML += `<div class="attendance-item confirmed"><span>✔ ${emp.rank} / ${emp.fullName}</span> <span style="color:green; font-weight:bold;">مؤكد</span></div>`;
+                    else list.innerHTML += `<div class="attendance-item declined"><span>✖ ${emp.rank} / ${emp.fullName}</span> <span style="color:red; font-weight:bold;">معتذر (${reg.reason})</span></div>`;
                 });
             }
             document.getElementById('attendanceModal').style.display = 'flex';
@@ -602,10 +617,10 @@
             saveCourseBtn.addEventListener('click', async () => {
                 const editId = document.getElementById('editCourseId').value;
                 const data = { type: document.getElementById('courseType').value, code: document.getElementById('courseCode').value, instructor: document.getElementById('courseInstructor').value, location: document.getElementById('courseLocation').value, startDate: document.getElementById('courseStartDate').value, endDate: document.getElementById('courseEndDate').value, time: document.getElementById('courseTime').value, capacity: parseInt(document.getElementById('courseCapacity').value), createdAt: new Date() };
-                if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
+                if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول', true);
                 try {
-                    if (editId) { await updateDoc(doc(db, "courses", editId), data); showToast('تم تعديل الدورة بنجاح'); document.getElementById('editCourseId').value = ''; }
-                    else { await addDoc(collection(db, "courses"), data); showToast('تم إضافة الدورة بنجاح'); }
+                    if (editId) { await updateDoc(doc(db, "courses", editId), data); showToast('تم التعديل'); document.getElementById('editCourseId').value = ''; }
+                    else { await addDoc(collection(db, "courses"), data); showToast('تم الإضافة'); }
                     document.querySelectorAll('.form-control').forEach(el => el.value = '');
                 } catch (error) { showToast('خطأ: ' + error.message, true); }
             });
@@ -617,7 +632,7 @@
             document.getElementById('courseTime').value = data.time; document.getElementById('courseCapacity').value = data.capacity; window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        window.deleteCourse = async (id) => { if(confirm('هل أنت متأكد من حذف هذه الدورة؟')) { await deleteDoc(doc(db, "courses", id)); showToast('تم الحذف'); } };
+        window.deleteCourse = async (id) => { if(confirm('هل أنت متأكد من الحذف؟')) { await deleteDoc(doc(db, "courses", id)); showToast('تم الحذف'); } };
     </script>
 </body>
 </html>
