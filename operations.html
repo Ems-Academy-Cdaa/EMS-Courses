@@ -6,149 +6,88 @@
     <title>غرفة العمليات - نظام التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-dark: #0f172a;
-            --card-bg: #1e293b;
-            --text-light: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent-gold: #c5a059;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
-            --accent-yellow: #f59e0b;
-            --accent-gray: #475569;
-        }
+        :root { --bg-dark: #0f172a; --card-bg: #1e293b; --text-light: #f8fafc; --text-muted: #94a3b8; --accent-gold: #c5a059; --accent-green: #10b981; --accent-red: #ef4444; --accent-yellow: #f59e0b; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-dark); color: var(--text-light); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-
-        /* Header */
         .header { background-color: #0b1120; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent-gold); box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
         .header-brand { display: flex; align-items: center; gap: 20px; }
-        .header-brand img { height: 50px; }
+        .header-brand img { height: 60px; background: white; padding: 5px; border-radius: 8px;}
         .header-brand h1 { font-size: 24px; font-weight: 800; color: var(--accent-gold); letter-spacing: 1px;}
-        .clock { font-size: 22px; font-weight: 700; color: var(--text-light); font-variant-numeric: tabular-nums; }
-
-        /* Main Content */
+        .clock { font-size: 24px; font-weight: 700; color: var(--text-light); font-variant-numeric: tabular-nums; }
+        .btn-exit { background: var(--accent-red); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; margin-right: 20px; text-decoration: none;}
+        
         .main-content { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
-
-        /* Stats Grid */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-        .stat-card { background-color: var(--card-bg); padding: 20px; border-radius: 12px; border-right: 5px solid var(--accent-gold); box-shadow: 0 4px 6px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 5px; }
+        .stat-card { background-color: var(--card-bg); padding: 20px; border-radius: 12px; border-right: 5px solid var(--accent-gold); box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
         .stat-card h3 { font-size: 14px; color: var(--text-muted); font-weight: 500; }
         .stat-card .value { font-size: 28px; font-weight: 800; color: var(--text-light); }
 
-        /* Tabs */
-        .tabs { display: flex; gap: 10px; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 10px; }
-        .tab-btn { background: transparent; border: none; color: var(--text-muted); font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; padding: 10px 20px; border-radius: 8px; transition: 0.3s; }
+        .tabs { display: flex; gap: 10px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+        .tab-btn { background: transparent; border: none; color: var(--text-muted); font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; padding: 10px 20px; border-radius: 8px; }
         .tab-btn.active { background: var(--card-bg); color: var(--accent-gold); border: 1px solid #334155; }
-
         .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .tab-content.active { display: block; }
 
-        /* Search Bar */
         .search-bar { width: 100%; padding: 12px 20px; border-radius: 8px; border: 1px solid #334155; background: #0b1120; color: white; font-family: inherit; font-size: 15px; margin-bottom: 15px; }
-        .search-bar:focus { outline: none; border-color: var(--accent-gold); }
-
-        /* Tables */
-        .table-responsive { background: var(--card-bg); border-radius: 12px; overflow-x: auto; border: 1px solid #334155; }
+        .table-responsive { background: var(--card-bg); border-radius: 12px; overflow-x: auto; border: 1px solid #334155; max-height: 500px; }
         table { width: 100%; border-collapse: collapse; }
         th, td { padding: 15px; text-align: right; border-bottom: 1px solid #334155; white-space: nowrap; }
         th { background-color: #0b1120; color: var(--accent-gold); font-weight: 700; position: sticky; top: 0; }
-        tr:hover { background-color: rgba(255,255,255,0.02); }
-        
-        /* Badges */
-        .badge { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block; text-align: center; min-width: 80px; }
+        .badge { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block; min-width: 80px; text-align: center; }
         .badge-green { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
         .badge-yellow { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
         .badge-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
         .badge-gray { background: rgba(71, 85, 105, 0.2); color: #94a3b8; border: 1px solid rgba(71, 85, 105, 0.3); }
 
-        /* Courses Grid */
         .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
-        .op-card { background-color: var(--card-bg); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); border: 1px solid #334155; display: flex; flex-direction: column; gap: 15px; }
-        .op-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+        .op-card { background-color: var(--card-bg); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); border: 1px solid #334155; }
+        .op-card-header { display: flex; justify-content: space-between; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 10px;}
         .op-card-title { font-size: 20px; font-weight: 800; color: var(--accent-gold); }
-        .op-card-code { background: #334155; padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 700; }
-        .op-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; color: var(--text-muted); }
-        .progress-container { margin-top: 10px; }
-        .progress-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
-        .progress-bar-bg { background: #334155; height: 10px; border-radius: 10px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+        .progress-bar-bg { background: #334155; height: 10px; border-radius: 10px; overflow: hidden; margin-top:10px;}
+        .progress-bar-fill { height: 100%; border-radius: 10px; }
         .fill-green { background: var(--accent-green); }
-        .fill-yellow { background: var(--accent-yellow); }
         .fill-red { background: var(--accent-red); }
-        
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-dark); }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
 </head>
 <body>
-
     <header class="header">
         <div class="header-brand">
             <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
-            <h1>غرفة العمليات - شاشة المتابعة الحية</h1>
+            <h1>غرفة العمليات</h1>
         </div>
-        <div class="clock" id="liveClock">--:--:--</div>
+        <div style="display:flex; align-items:center;">
+            <div class="clock" id="liveClock" style="margin-left:20px;">--:--:--</div>
+            <button class="btn-exit" onclick="window.location.href='admin.html'">خروج</button>
+        </div>
     </header>
 
     <main class="main-content">
-        <!-- الإحصائيات -->
         <div class="stats-grid">
-            <div class="stat-card">
-                <h3>إجمالي المسعفين المسجلين</h3>
-                <div class="value" id="totalEmployees">0</div>
-            </div>
-            <div class="stat-card">
-                <h3>الشهادات السارية</h3>
-                <div class="value" id="totalValidCerts" style="color: var(--accent-green);">0</div>
-            </div>
-            <div class="stat-card">
-                <h3>شهادات تنتهي قريباً (90 يوم)</h3>
-                <div class="value" id="totalWarningCerts" style="color: var(--accent-yellow);">0</div>
-            </div>
-            <div class="stat-card">
-                <h3>شهادات منتهية</h3>
-                <div class="value" id="totalExpiredCerts" style="color: var(--accent-red);">0</div>
-            </div>
+            <div class="stat-card"><h3>إجمالي المسعفين</h3><div class="value" id="totalEmployees">0</div></div>
+            <div class="stat-card"><h3>الشهادات السارية</h3><div class="value" id="totalValidCerts" style="color: var(--accent-green);">0</div></div>
+            <div class="stat-card"><h3>شهادات تنتهي قريباً</h3><div class="value" id="totalWarningCerts" style="color: var(--accent-yellow);">0</div></div>
+            <div class="stat-card"><h3>شهادات منتهية</h3><div class="value" id="totalExpiredCerts" style="color: var(--accent-red);">0</div></div>
         </div>
 
-        <!-- التبويبات -->
         <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('readinessTab', this)">📊 جاهزية المسعفين والشهادات</button>
-            <button class="tab-btn" onclick="switchTab('coursesTab', this)">📚 الدورات الجارية والقادمة</button>
+            <button class="tab-btn active" onclick="switchTab('readinessTab', this)">📊 جاهزية المسعفين</button>
+            <button class="tab-btn" onclick="switchTab('coursesTab', this)">📚 الدورات</button>
         </div>
 
-        <!-- تبويب الجاهزية -->
         <div id="readinessTab" class="tab-content active">
-            <input type="text" id="searchReadiness" class="search-bar" placeholder="🔍 ابحث عن مسعف بالاسم، الرتبة، أو الرقم العسكري...">
-            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+            <input type="text" id="searchReadiness" class="search-bar" placeholder="🔍 ابحث عن مسعف...">
+            <div class="table-responsive">
                 <table>
-                    <thead>
-                        <tr>
-                            <th>الرقم العسكري</th>
-                            <th>الاسم</th>
-                            <th>الرتبة / المسمى</th>
-                            <th>ACLS</th>
-                            <th>BLS</th>
-                            <th>PHTLS</th>
-                            <th>حالة الجاهزية</th>
-                        </tr>
-                    </thead>
-                    <tbody id="readinessTableBody">
-                        <tr><td colspan="7" style="text-align:center;">جاري تحميل البيانات...</td></tr>
-                    </tbody>
+                    <thead><tr><th>الرقم</th><th>الاسم</th><th>الرتبة</th><th>ACLS</th><th>BLS</th><th>PHTLS</th></tr></thead>
+                    <tbody id="readinessTableBody"><tr><td colspan="6" style="text-align:center;">جاري التحميل...</td></tr></tbody>
                 </table>
             </div>
         </div>
 
-        <!-- تبويب الدورات -->
         <div id="coursesTab" class="tab-content">
-            <div class="courses-grid" id="operationsGrid">
-                <p style="color: var(--text-muted);">جاري تحميل بيانات الدورات...</p>
-            </div>
+            <div class="courses-grid" id="operationsGrid"></div>
         </div>
     </main>
 
@@ -156,187 +95,53 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
-            authDomain: "ems-courses-3f90d.firebaseapp.com",
-            projectId: "ems-courses-3f90d",
-            storageBucket: "ems-courses-3f90d.firebasestorage.app",
-            messagingSenderId: "164619640421",
-            appId: "1:164619640421:web:94342aa932d996e415308c"
-        };
+        const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        setInterval(() => { document.getElementById('liveClock').innerText = new Date().toLocaleTimeString('ar-OM', { hour12: false }); }, 1000);
+        window.switchTab = (tabId, btn) => { document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.getElementById(tabId).classList.add('active'); btn.classList.add('active'); };
 
-        // الساعة الحية
-        setInterval(() => {
-            document.getElementById('liveClock').innerText = new Date().toLocaleTimeString('ar-OM', { hour12: false });
-        }, 1000);
+        let allUsers = {}, allCourses = {}, allRegistrations = {}, allCertificates = [], loadedCount = 0;
 
-        // متغيرات البيانات
-        let allUsers = {};
-        let allCourses = {};
-        let allRegistrations = {};
-        let allCertificates = [];
-        let loadedCount = 0;
-
-        function switchTab(tabId, btn) {
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            btn.classList.add('active');
-        }
-        window.switchTab = switchTab;
-
-        function checkLoad() {
-            if (loadedCount >= 4) renderAll();
-        }
-
-        // جلب البيانات
-        onSnapshot(collection(db, "users"), (snapshot) => {
-            allUsers = {};
-            snapshot.forEach(doc => allUsers[doc.id] = doc.data());
-            document.getElementById('totalEmployees').innerText = snapshot.size;
-            loadedCount = 1; checkLoad();
-        });
-
-        onSnapshot(collection(db, "courses"), (snapshot) => {
-            allCourses = {};
-            snapshot.forEach(doc => allCourses[doc.id] = doc.data());
-            loadedCount = 2; checkLoad();
-        });
-
-        onSnapshot(collection(db, "registrations"), (snapshot) => {
-            allRegistrations = {};
-            snapshot.forEach(doc => {
-                const data = doc.data();
-                if(!allRegistrations[data.courseId]) allRegistrations[data.courseId] = [];
-                allRegistrations[data.courseId].push(data);
-            });
-            loadedCount = 3; checkLoad();
-        });
-
+        onSnapshot(collection(db, "users"), (snapshot) => { allUsers = {}; snapshot.forEach(doc => allUsers[doc.id] = doc.data()); document.getElementById('totalEmployees').innerText = snapshot.size; loadedCount=1; tryRender(); });
+        onSnapshot(collection(db, "courses"), (snapshot) => { allCourses = {}; snapshot.forEach(doc => allCourses[doc.id] = doc.data()); loadedCount=2; tryRender(); });
+        onSnapshot(collection(db, "registrations"), (snapshot) => { allRegistrations = {}; snapshot.forEach(doc => { const d = doc.data(); if(!allRegistrations[d.courseId]) allRegistrations[d.courseId] = []; allRegistrations[d.courseId].push(d); }); loadedCount=3; tryRender(); });
         onSnapshot(collection(db, "certificates"), (snapshot) => {
-            allCertificates = [];
-            let valid = 0, warning = 0, expired = 0;
-            const today = new Date();
-
+            allCertificates = []; let valid = 0, warning = 0, expired = 0; const today = new Date();
             snapshot.forEach(doc => {
-                const cert = doc.data();
-                allCertificates.push(cert);
-                
-                const expiry = new Date(cert.expiryDate);
-                const diffDays = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
-                
-                if (diffDays < 0) expired++;
-                else if (diffDays <= 90) warning++;
-                else valid++;
+                const cert = doc.data(); allCertificates.push(cert);
+                const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                if (diffDays < 0) expired++; else if (diffDays <= 90) warning++; else valid++;
             });
-
-            document.getElementById('totalValidCerts').innerText = valid;
-            document.getElementById('totalWarningCerts').innerText = warning;
-            document.getElementById('totalExpiredCerts').innerText = expired;
-            loadedCount = 4; checkLoad();
+            document.getElementById('totalValidCerts').innerText = valid; document.getElementById('totalWarningCerts').innerText = warning; document.getElementById('totalExpiredCerts').innerText = expired;
+            loadedCount=4; tryRender();
         });
 
-        // دالة رسم الواجهة
-        function renderAll() {
-            renderReadinessTable();
-            renderCourses();
-        }
-
-        // 1. جدول الجاهزية
+        function tryRender() { if(loadedCount >= 4) { renderReadinessTable(); renderCourses(); } }
         function renderReadinessTable(filterText = '') {
-            const tbody = document.getElementById('readinessTableBody');
-            tbody.innerHTML = '';
-            const today = new Date();
-
+            const tbody = document.getElementById('readinessTableBody'); tbody.innerHTML = ''; const today = new Date();
             for (const [uid, user] of Object.entries(allUsers)) {
-                if (filterText && 
-                    !user.fullName?.toLowerCase().includes(filterText) && 
-                    !user.employeeId?.includes(filterText) && 
-                    !user.rank?.includes(filterText)) continue;
-
-                // البحث عن شهادات المسعف
+                if (filterText && !user.fullName?.toLowerCase().includes(filterText) && !user.employeeId?.includes(filterText)) continue;
                 const userCerts = allCertificates.filter(c => c.userId === uid);
-                
                 const getCertStatus = (type) => {
-                    const cert = userCerts.find(c => c.type === type);
-                    if (!cert) return '<span class="badge badge-gray">غير موجودة</span>';
-                    
-                    const expiry = new Date(cert.expiryDate);
-                    const diffDays = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
-                    
+                    const cert = userCerts.find(c => c.type === type); if (!cert) return '<span class="badge badge-gray">غير موجودة</span>';
+                    const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
                     if (diffDays < 0) return `<span class="badge badge-red">منتهية</span>`;
                     if (diffDays <= 90) return `<span class="badge badge-yellow">تنتهي قريباً</span>`;
                     return `<span class="badge badge-green">سارية</span>`;
                 };
-
-                tbody.innerHTML += `
-                    <tr>
-                        <td><strong>${user.employeeId || '-'}</strong></td>
-                        <td>${user.fullName || '-'}</td>
-                        <td>${user.rank || '-'} / ${user.jobTitle || '-'}</td>
-                        <td>${getCertStatus('ACLS')}</td>
-                        <td>${getCertStatus('BLS')}</td>
-                        <td>${getCertStatus('PHTLS')}</td>
-                        <td>
-                            ${userCerts.length > 0 ? '<span style="color:var(--accent-green)">✔ جاهز</span>' : '<span style="color:var(--accent-red)">✖ غير جاهز</span>'}
-                        </td>
-                    </tr>
-                `;
-            }
-
-            if (tbody.innerHTML === '') {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
+                tbody.innerHTML += `<tr><td><strong>${user.employeeId || '-'}</strong></td><td>${user.fullName || '-'}</td><td>${user.rank || '-'}</td><td>${getCertStatus('ACLS')}</td><td>${getCertStatus('BLS')}</td><td>${getCertStatus('PHTLS')}</td></tr>`;
             }
         }
+        document.getElementById('searchReadiness').addEventListener('input', (e) => renderReadinessTable(e.target.value.trim()));
 
-        document.getElementById('searchReadiness').addEventListener('input', (e) => {
-            renderReadinessTable(e.target.value.trim());
-        });
-
-        // 2. عرض الدورات
         function renderCourses() {
-            const grid = document.getElementById('operationsGrid');
-            grid.innerHTML = '';
-
-            if (Object.keys(allCourses).length === 0) {
-                grid.innerHTML = '<p style="color: var(--text-muted);">لا توجد دورات مضافة حالياً.</p>';
-                return;
-            }
-
+            const grid = document.getElementById('operationsGrid'); grid.innerHTML = '';
+            if (Object.keys(allCourses).length === 0) { grid.innerHTML = '<p style="color: var(--text-muted);">لا توجد دورات.</p>'; return; }
             for (const [courseId, course] of Object.entries(allCourses)) {
-                const regs = allRegistrations[courseId] || [];
-                const confirmedCount = regs.filter(r => r.status === 'confirmed').length;
-                const capacity = course.capacity || 1;
-                const percentage = Math.min((confirmedCount / capacity) * 100, 100);
-
-                let fillClass = 'fill-green';
-                if (percentage >= 100) fillClass = 'fill-red';
-                else if (percentage >= 75) fillClass = 'fill-yellow';
-
-                grid.innerHTML += `
-                    <div class="op-card">
-                        <div class="op-card-header">
-                            <span class="op-card-title">${course.type}</span>
-                            <span class="op-card-code">${course.code}</span>
-                        </div>
-                        <div class="op-details">
-                            <div>📅 ${course.startDate} إلى ${course.endDate}</div>
-                            <div>📍 ${course.location}</div>
-                        </div>
-                        <div class="progress-container">
-                            <div class="progress-label">
-                                <span>المقاعد المؤكدة</span>
-                                <span>${confirmedCount} / ${capacity}</span>
-                            </div>
-                            <div class="progress-bar-bg">
-                                <div class="progress-bar-fill ${fillClass}" style="width: ${percentage}%"></div>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                const confirmedCount = (allRegistrations[courseId] || []).filter(r => r.status === 'confirmed').length;
+                const percentage = Math.min((confirmedCount / (course.capacity || 1)) * 100, 100);
+                grid.innerHTML += `<div class="op-card"><div class="op-card-header"><span class="op-card-title">${course.type}</span><span style="color:var(--text-muted);">${course.code}</span></div><div style="font-size:14px; color:var(--text-muted); margin-bottom:10px;">📅 ${course.startDate} | 📍 ${course.location}</div><div style="display:flex; justify-content:space-between; font-size:14px;"><span>المؤكدون:</span><span>${confirmedCount} / ${course.capacity}</span></div><div class="progress-bar-bg"><div class="progress-bar-fill ${percentage >= 100 ? 'fill-red' : 'fill-green'}" style="width: ${percentage}%"></div></div></div>`;
             }
         }
     </script>
