@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة تحكم الإدارة - نظام التدريب</title>
+    <title>لوحة التحكم الشاملة - نظام التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -12,63 +12,116 @@
             --bg-color: #f4f6f5;
             --card-bg: #ffffff;
             --text-dark: #2c3e50;
+            --text-muted: #7f8c8d;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); padding-bottom: 50px; }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--primary-green); color: white; display: flex; flex-direction: column; box-shadow: -4px 0 15px rgba(0,0,0,0.1); z-index: 10; }
+        .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header img { height: 70px; margin-bottom: 10px; }
+        .sidebar-header h2 { font-size: 18px; color: var(--primary-gold); }
+        .sidebar-menu { flex: 1; padding: 20px 0; }
+        .menu-item { padding: 15px 25px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; color: #ccc; font-size: 16px; font-weight: 500; border-right: 4px solid transparent; }
+        .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.05); color: white; border-right-color: var(--primary-gold); }
+        .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .btn-logout { width: 100%; padding: 10px; background: transparent; border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; }
+        .btn-logout:hover { background: #ff6b6b; color: white; }
+
+        /* Main Content */
+        .main-content { flex: 1; overflow-y: auto; padding: 30px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-title { font-size: 28px; color: var(--primary-green); font-weight: 800; }
         
-        .navbar { background-color: var(--primary-green); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        .navbar-brand { display: flex; align-items: center; gap: 15px; }
-        .navbar-brand img { height: 50px; border-radius: 5px; }
-        .navbar-brand h1 { font-size: 20px; font-weight: 700; margin: 0; }
-        .logout-btn { background-color: transparent; color: var(--primary-gold); border: 2px solid var(--primary-gold); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; transition: all 0.3s ease; }
-        .logout-btn:hover { background-color: var(--primary-gold); color: var(--primary-green); }
-
-        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr; gap: 30px; }
-        @media (min-width: 768px) { .container { grid-template-columns: 1.2fr 1fr; } }
-
-        .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); border-top: 4px solid var(--primary-gold); }
-        .card h2 { color: var(--primary-green); font-size: 22px; margin-bottom: 20px; }
-
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #555; font-size: 15px;}
-        .form-control { width: 100%; padding: 12px 15px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; font-size: 16px; transition: border-color 0.3s; background: #fff;}
+        /* Cards & Forms */
+        .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); margin-bottom: 30px; border-top: 4px solid var(--primary-gold); }
+        .card h3 { color: var(--primary-green); margin-bottom: 20px; font-size: 20px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-weight: 500; color: #555; font-size: 14px; }
+        .form-control { padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; font-size: 15px; transition: 0.3s; }
         .form-control:focus { outline: none; border-color: var(--primary-gold); }
-        
-        .row { display: flex; gap: 15px; }
-        .row .form-group { flex: 1; }
-
-        .btn-primary { width: 100%; padding: 14px; background-color: var(--primary-green); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 700; cursor: pointer; transition: background-color 0.3s; margin-top: 10px; font-family: inherit; }
+        .btn-primary { background-color: var(--primary-green); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.3s; width: 100%;}
         .btn-primary:hover { background-color: #2c3b2b; }
 
-        .course-list { display: flex; flex-direction: column; gap: 15px; }
-        .course-item { background: #fafafa; border: 1px solid #eee; border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 10px; transition: 0.2s; border-right: 4px solid var(--primary-green); }
-        .course-item:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-        
-        .course-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 5px;}
-        .course-title { color: var(--primary-green); font-size: 18px; font-weight: 700; }
-        .course-id { background: var(--primary-gold); color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;}
-        
-        .course-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; color: #555; }
-        .btn-delete { background: #ffebee; color: #c62828; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 700; margin-top: 10px; }
-        
-        #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: 700; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
+        /* Tables */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 15px; text-align: right; border-bottom: 1px solid #eee; }
+        th { background-color: #fafafa; color: var(--primary-green); font-weight: 700; }
+        tr:hover { background-color: #f9fbf9; }
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .badge-open { background: #e8f5e9; color: #2e7d32; }
+        .btn-sm { padding: 6px 12px; border-radius: 4px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; font-size: 13px; margin-right: 5px; }
+        .btn-edit { background: #e3f2fd; color: #1565c0; }
+        .btn-delete { background: #ffebee; color: #c62828; }
+
+        /* Tabs Navigation */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Toast */
+        #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
         #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="navbar-brand">
-            <img src="logo.png" alt="شعار الهيئة" onerror="this.style.display='none'">
-            <h1>لوحة تحكم الإدارة</h1>
-        </div>
-        <button class="logout-btn" id="logoutBtn">تسجيل خروج</button>
-    </nav>
 
-    <div class="container">
-        <div class="card">
-            <h2>إنشاء دورة جديدة</h2>
-            <form id="addCourseForm">
-                <div class="row">
+    <!-- القائمة الجانبية -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
+            <h2>الإدارة العليا</h2>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" onclick="switchTab('dashboard', this)">
+                <span>📊</span> الرئيسية
+            </div>
+            <div class="menu-item" onclick="switchTab('courses', this)">
+                <span>📚</span> إدارة الدورات
+            </div>
+            <div class="menu-item" onclick="switchTab('employees', this)">
+                <span>👥</span> إدارة المسعفين
+            </div>
+            <div class="menu-item" onclick="switchTab('settings', this)">
+                <span>⚙️</span> الإعدادات
+            </div>
+            <div class="menu-item" onclick="window.location.href='operations.html'">
+                <span>📺</span> غرفة العمليات
+            </div>
+        </div>
+        <div class="sidebar-footer">
+            <button class="btn-logout" id="logoutBtn">تسجيل خروج</button>
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        
+        <!-- تبويب الرئيسية -->
+        <div id="dashboard" class="tab-content active">
+            <div class="page-header">
+                <h1 class="page-title">مرحباً بك في لوحة التحكم</h1>
+            </div>
+            <div class="card">
+                <h3>إحصائيات سريعة</h3>
+                <p style="color: #666;">هنا سيتم عرض ملخص سريع للأرقام والإحصائيات (عدد المسعفين، الدورات القادمة، التنبيهات).</p>
+            </div>
+        </div>
+
+        <!-- تبويب إدارة الدورات -->
+        <div id="courses" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title">إدارة الدورات التدريبية</h1>
+            </div>
+            
+            <!-- نموذج إضافة دورة -->
+            <div class="card">
+                <h3>إضافة / تعديل دورة</h3>
+                <input type="hidden" id="editCourseId">
+                <div class="form-grid">
                     <div class="form-group">
                         <label>نوع الدورة</label>
                         <select id="courseType" class="form-control" required>
@@ -76,54 +129,93 @@
                             <option value="ACLS">ACLS - دعم الحياة المتقدم</option>
                             <option value="BLS">BLS - دعم الحياة الأساسي</option>
                             <option value="PHTLS">PHTLS - الإسعاف قبل المستشفى</option>
-                            <option value="PALS">PALS - دعم حياة الأطفال</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label>رقم الدورة</label>
-                        <input type="text" id="courseCode" class="form-control" placeholder="تلقائي" readonly style="background:#f0f0f0;">
+                        <input type="text" id="courseCode" class="form-control" placeholder="تلقائي" readonly style="background:#f9f9f9;">
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label>المدرب / الجهة المعتمدة</label>
-                    <input type="text" id="courseInstructor" class="form-control" placeholder="مثال: د. أحمد - هيئة الدفاع المدني" required>
-                </div>
-
-                <div class="row">
+                    <div class="form-group">
+                        <label>المدرب</label>
+                        <input type="text" id="courseInstructor" class="form-control" placeholder="اسم المدرب" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الموقع / القاعة</label>
+                        <input type="text" id="courseLocation" class="form-control" placeholder="مثال: قاعة التدريب الرئيسية" required>
+                    </div>
                     <div class="form-group">
                         <label>تاريخ البدء</label>
-                        <input type="date" id="courseDate" class="form-control" required>
+                        <input type="date" id="courseStartDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ الانتهاء</label>
+                        <input type="date" id="courseEndDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الوقت اليومي (من - إلى)</label>
+                        <input type="text" id="courseTime" class="form-control" placeholder="مثال: 08:00 ص - 12:00 م" required>
                     </div>
                     <div class="form-group">
                         <label>السعة (عدد المقاعد)</label>
                         <input type="number" id="courseCapacity" class="form-control" placeholder="20" required>
                     </div>
                 </div>
+                <button class="btn-primary" id="saveCourseBtn">حفظ الدورة</button>
+            </div>
 
-                <div class="form-group">
-                    <label>المكان / القاعة</label>
-                    <input type="text" id="courseLocation" class="form-control" placeholder="مثال: قاعة التدريب الرئيسية" required>
+            <!-- جدول الدورات -->
+            <div class="card">
+                <h3>الجدول الشامل للدورات</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رقم الدورة</th>
+                                <th>النوع</th>
+                                <th>الفترة</th>
+                                <th>الموقع</th>
+                                <th>السعة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="coursesTableBody">
+                            <tr><td colspan="6" style="text-align:center;">جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
-
-                <button type="submit" class="btn-primary" id="submitBtn">نشر الدورة للمسعفين</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>الدورات المضافة</h2>
-            <div class="course-list" id="coursesContainer">
-                <p style="text-align:center; color:#888;">جاري التحميل...</p>
             </div>
         </div>
-    </div>
 
-    <div id="toast">تمت العملية بنجاح!</div>
+        <!-- تبويب إدارة المسعفين (سيتم تفعيله لاحقاً) -->
+        <div id="employees" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title">إدارة المسعفين</h1>
+            </div>
+            <div class="card">
+                <h3>قائمة المسعفين</h3>
+                <p style="color: #666;">هنا سيتم عرض قائمة المسعفين وإمكانية تعديل بياناتهم وتغيير كلمات المرور.</p>
+            </div>
+        </div>
+
+        <!-- تبويب الإعدادات (سيتم تفعيله لاحقاً) -->
+        <div id="settings" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title">إعدادات النظام</h1>
+            </div>
+            <div class="card">
+                <h3>إدارة المواقع وأنواع الدورات</h3>
+                <p style="color: #666;">هنا يمكنك إضافة قاعات جديدة وتعديل مسميات الدورات.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="toast"></div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
@@ -139,16 +231,13 @@
         const db = getFirestore(app);
         const currentYear = new Date().getFullYear();
 
-        document.getElementById('courseType').addEventListener('change', async (e) => {
-            const type = e.target.value;
-            const codeInput = document.getElementById('courseCode');
-            if(!type) { codeInput.value = ''; return; }
-            const q = query(collection(db, "courses"), where("type", "==", type));
-            const snapshot = await getDocs(q);
-            const count = snapshot.size + 1;
-            const paddedCount = count.toString().padStart(3, '0');
-            codeInput.value = `${type}-${currentYear}-${paddedCount}`;
-        });
+        // إعدادات التنقل بين التبويبات
+        window.switchTab = (tabId, element) => {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        };
 
         function showToast(message, isError = false) {
             const toast = document.getElementById('toast');
@@ -160,80 +249,118 @@
 
         onAuthStateChanged(auth, (user) => {
             if (!user) window.location.href = 'index.html';
+            else loadCourses();
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
             signOut(auth).then(() => window.location.href = 'index.html');
         });
 
-        document.getElementById('addCourseForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitBtn');
-            btn.disabled = true;
-            btn.innerText = 'جاري النشر...';
+        // توليد رقم الدورة
+        document.getElementById('courseType').addEventListener('change', async (e) => {
+            const type = e.target.value;
+            const codeInput = document.getElementById('courseCode');
+            const editId = document.getElementById('editCourseId').value;
+            if(!type || editId) return; // لا تولد رقم جديد إذا كنا في وضع التعديل
 
+            const q = query(collection(db, "courses"), where("type", "==", type));
+            const snapshot = await getDocs(q);
+            const count = snapshot.size + 1;
+            codeInput.value = `${type}-${currentYear}-${count.toString().padStart(3, '0')}`;
+        });
+
+        // حفظ / تعديل دورة
+        document.getElementById('saveCourseBtn').addEventListener('click', async () => {
+            const editId = document.getElementById('editCourseId').value;
             const data = {
                 type: document.getElementById('courseType').value,
                 code: document.getElementById('courseCode').value,
                 instructor: document.getElementById('courseInstructor').value,
-                date: document.getElementById('courseDate').value,
-                capacity: parseInt(document.getElementById('courseCapacity').value),
                 location: document.getElementById('courseLocation').value,
-                status: 'open',
+                startDate: document.getElementById('courseStartDate').value,
+                endDate: document.getElementById('courseEndDate').value,
+                time: document.getElementById('courseTime').value,
+                capacity: parseInt(document.getElementById('courseCapacity').value),
                 createdAt: new Date()
             };
 
+            if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
+
             try {
-                await addDoc(collection(db, "courses"), data);
-                showToast('تم إنشاء ونشر الدورة بنجاح!');
-                document.getElementById('addCourseForm').reset();
+                if (editId) {
+                    // تعديل
+                    await updateDoc(doc(db, "courses", editId), data);
+                    showToast('تم تعديل الدورة بنجاح');
+                    document.getElementById('editCourseId').value = '';
+                } else {
+                    // إضافة
+                    await addDoc(collection(db, "courses"), data);
+                    showToast('تم إضافة الدورة بنجاح');
+                }
+                document.getElementById('courseType').value = '';
                 document.getElementById('courseCode').value = '';
+                document.getElementById('courseInstructor').value = '';
+                document.getElementById('courseLocation').value = '';
+                document.getElementById('courseStartDate').value = '';
+                document.getElementById('courseEndDate').value = '';
+                document.getElementById('courseTime').value = '';
+                document.getElementById('courseCapacity').value = '';
             } catch (error) {
-                showToast('حدث خطأ: ' + error.message, true);
-            } finally {
-                btn.disabled = false;
-                btn.innerText = 'نشر الدورة للمسعفين';
+                showToast('خطأ: ' + error.message, true);
             }
         });
 
-        const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
-        onSnapshot(q, (snapshot) => {
-            const container = document.getElementById('coursesContainer');
-            container.innerHTML = '';
-            if (snapshot.empty) {
-                container.innerHTML = '<p style="text-align:center; color:#888;">لا توجد دورات مضافة حتى الآن.</p>';
-                return;
-            }
-            snapshot.forEach((docSnap) => {
-                const d = docSnap.data();
-                const item = document.createElement('div');
-                item.className = 'course-item';
-                item.innerHTML = `
-                    <div class="course-header">
-                        <span class="course-title">${d.type}</span>
-                        <span class="course-id">${d.code}</span>
-                    </div>
-                    <div class="course-details">
-                        <div>📅 ${d.date}</div>
-                        <div>👥 السعة: ${d.capacity}</div>
-                        <div>📍 ${d.location}</div>
-                        <div>👨‍🏫 ${d.instructor}</div>
-                    </div>
-                    <button class="btn-delete" data-id="${docSnap.id}">حذف الدورة</button>
-                `;
-                container.appendChild(item);
-            });
-
-            document.querySelectorAll('.btn-delete').forEach(btn => {
-                btn.addEventListener('click', async (e) => {
-                    if(confirm('هل أنت متأكد من حذف هذه الدورة؟')) {
-                        const id = e.target.getAttribute('data-id');
-                        await deleteDoc(doc(db, "courses", id));
-                        showToast('تم حذف الدورة');
-                    }
+        // تحميل وعرض الدورات
+        window.loadCourses = () => {
+            const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
+            onSnapshot(q, (snapshot) => {
+                const tbody = document.getElementById('coursesTableBody');
+                tbody.innerHTML = '';
+                if (snapshot.empty) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد دورات.</td></tr>';
+                    return;
+                }
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${d.code}</strong></td>
+                        <td>${d.type}</td>
+                        <td>${d.startDate} إلى ${d.endDate}</td>
+                        <td>${d.location}</td>
+                        <td>${d.capacity}</td>
+                        <td>
+                            <button class="btn-sm btn-edit" onclick='editCourse("${docSnap.id}", ${JSON.stringify(d)})'>تعديل</button>
+                            <button class="btn-sm btn-delete" onclick="deleteCourse('${docSnap.id}')">حذف</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
                 });
             });
-        });
+        };
+
+        // دالة التعديل
+        window.editCourse = (id, data) => {
+            document.getElementById('editCourseId').value = id;
+            document.getElementById('courseType').value = data.type;
+            document.getElementById('courseCode').value = data.code;
+            document.getElementById('courseInstructor').value = data.instructor;
+            document.getElementById('courseLocation').value = data.location;
+            document.getElementById('courseStartDate').value = data.startDate;
+            document.getElementById('courseEndDate').value = data.endDate;
+            document.getElementById('courseTime').value = data.time;
+            document.getElementById('courseCapacity').value = data.capacity;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('وضع التعديل مفعل، قم بتغيير البيانات واضغط حفظ');
+        };
+
+        // دالة الحذف
+        window.deleteCourse = async (id) => {
+            if(confirm('هل أنت متأكد من حذف هذه الدورة نهائياً؟')) {
+                await deleteDoc(doc(db, "courses", id));
+                showToast('تم حذف الدورة');
+            }
+        };
     </script>
 </body>
 </html>
