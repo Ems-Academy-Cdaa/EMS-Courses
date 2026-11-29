@@ -13,80 +13,93 @@
         h2 { color: var(--primary-green); font-size: 26px; margin-bottom: 30px; font-weight: 800; }
         .form-group { margin-bottom: 20px; text-align: right; }
         .form-group label { display: block; margin-bottom: 8px; color: #555; font-weight: 500;}
-        input { width: 100%; padding: 14px; border: 1.5px solid #e0e0e0; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 16px; transition: all 0.3s; }
-        input:focus { outline: none; border-color: var(--primary-gold); box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.1); }
-        button { width: 100%; padding: 14px; background-color: var(--primary-green); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; margin-top: 10px; transition: all 0.3s; font-family: inherit; }
-        button:hover { background-color: #2c3b2b; }
+        input { width: 100%; padding: 14px; border: 1.5px solid #e0e0e0; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 16px; }
+        button { width: 100%; padding: 14px; background-color: var(--primary-green); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; margin-top: 10px; }
         #message { margin-top: 15px; font-weight: 700; font-size: 14px; }
+        .admin-link { margin-top: 20px; display: block; font-size: 14px; color: #666; cursor: pointer; text-decoration: underline; }
     </style>
 </head>
 <body>
     <div class="login-box">
-        <div class="logo-container">
-            <img src="logo.png" alt="شعار الهيئة" onerror="this.style.display='none'">
-        </div>
+        <div class="logo-container"><img src="logo.png" alt="شعار الهيئة" onerror="this.style.display='none'"></div>
         <h2>نظام التدريب</h2>
-        <form id="loginForm">
-            <div class="form-group">
-                <label>البريد الإلكتروني</label>
-                <input type="email" id="email" placeholder="أدخل بريدك الإلكتروني" required>
-            </div>
-            <div class="form-group">
-                <label>كلمة المرور</label>
-                <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
-            </div>
-            <button type="submit" id="loginBtn">تسجيل الدخول</button>
-        </form>
+        
+        <!-- نموذج دخول المسعفين -->
+        <div id="empLoginForm">
+            <div class="form-group"><label>الرقم العسكري</label><input type="text" id="empIdInput" placeholder="أدخل رقمك العسكري" required></div>
+            <div class="form-group"><label>كود الدخول</label><input type="text" id="empCodeInput" placeholder="EMP-XXXXXX" required></div>
+            <button onclick="loginEmployee()">دخول المسعف</button>
+        </div>
+
+        <!-- نموذج دخول الإدارة (مخفي) -->
+        <div id="adminLoginForm" style="display: none;">
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="adminEmail" placeholder="admin@ems.com"></div>
+            <div class="form-group"><label>كلمة المرور</label><input type="password" id="adminPassword" placeholder="********"></div>
+            <button onclick="loginAdmin()">دخول الإدارة</button>
+        </div>
+
         <p id="message"></p>
+        <span class="admin-link" onclick="toggleLogin()">تسجيل دخول الإدارة</span>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
-            authDomain: "ems-courses-3f90d.firebaseapp.com",
-            projectId: "ems-courses-3f90d",
-            storageBucket: "ems-courses-3f90d.firebasestorage.app",
-            messagingSenderId: "164619640421",
-            appId: "1:164619640421:web:94342aa932d996e415308c"
+        const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
+        const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
+
+        window.toggleLogin = () => {
+            const empForm = document.getElementById('empLoginForm');
+            const adminForm = document.getElementById('adminLoginForm');
+            if(empForm.style.display === 'none') { empForm.style.display = 'block'; adminForm.style.display = 'none'; }
+            else { empForm.style.display = 'none'; adminForm.style.display = 'block'; }
         };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
+        // دخول المسعف بالكود
+        window.loginEmployee = async () => {
+            const id = document.getElementById('empIdInput').value.trim();
+            const code = document.getElementById('empCodeInput').value.trim();
+            const msg = document.getElementById('message');
+            
+            msg.style.color = 'blue'; msg.innerText = 'جاري التحقق...';
 
-        document.getElementById('loginForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const messageEl = document.getElementById('message');
-            const btn = document.getElementById('loginBtn');
+            try {
+                // البحث عن المسعف برقمه العسكري
+                const docSnap = await getDoc(doc(db, "users", id));
+                
+                if (!docSnap.exists()) throw new Error("الرقم العسكري غير موجود.");
+                
+                const data = docSnap.data();
+                if (data.accessCode !== code) throw new Error("كود الدخول غير صحيح.");
+                if (data.status === 'inactive') throw new Error("هذا الحساب موقوف. يرجى مراجعة الإدارة.");
 
-            messageEl.style.color = "var(--primary-green)";
-            messageEl.innerText = "جاري التحقق...";
-            btn.disabled = true;
+                // حفظ الجلسة في المتصفح والدخول
+                localStorage.setItem('employeeId', id);
+                localStorage.setItem('accessCode', code);
+                msg.style.color = 'green'; msg.innerText = 'تم الدخول بنجاح!';
+                window.location.href = 'employee.html';
 
-            signInWithEmailAndPassword(auth, email, password)
-                .then(() => {
-                    messageEl.style.color = "green";
-                    messageEl.innerText = "تم الدخول بنجاح!";
-                    
-                    // التوجيه الذكي بناءً على البريد الإلكتروني
-                    setTimeout(() => { 
-                        if (email === 'admin@ems.com') {
-                            window.location.href = 'admin.html'; // صفحة الإدارة
-                        } else {
-                            window.location.href = 'employee.html'; // صفحة المسعف
-                        }
-                    }, 800);
-                })
-                .catch((error) => {
-                    messageEl.style.color = "red";
-                    messageEl.innerText = "خطأ: بيانات الدخول غير صحيحة";
-                    btn.disabled = false;
-                });
-        });
+            } catch (error) {
+                msg.style.color = 'red'; msg.innerText = error.message;
+            }
+        };
+
+        // دخول الإدارة (بالطريقة القديمة)
+        window.loginAdmin = () => {
+            const email = document.getElementById('adminEmail').value;
+            const pass = document.getElementById('adminPassword').value;
+            const msg = document.getElementById('message');
+            msg.style.color = 'blue'; msg.innerText = 'جاري التحقق...';
+
+            signInWithEmailAndPassword(auth, email, pass).then(() => {
+                msg.style.color = 'green'; msg.innerText = 'تم الدخول!';
+                window.location.href = 'admin.html';
+            }).catch(() => {
+                msg.style.color = 'red'; msg.innerText = 'بيانات الإدارة غير صحيحة';
+            });
+        };
     </script>
 </body>
 </html>
