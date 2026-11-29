@@ -22,7 +22,7 @@
         .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .sidebar-header img { height: 70px; margin-bottom: 10px; }
         .sidebar-header h2 { font-size: 18px; color: var(--primary-gold); }
-        .sidebar-menu { flex: 1; padding: 20px 0; }
+        .sidebar-menu { flex: 1; padding: 20px 0; overflow-y: auto;}
         .menu-item { padding: 15px 25px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; color: #ccc; font-size: 16px; font-weight: 500; border-right: 4px solid transparent; }
         .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.05); color: white; border-right-color: var(--primary-gold); }
         .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
@@ -51,16 +51,19 @@
         th, td { padding: 15px; text-align: right; border-bottom: 1px solid #eee; }
         th { background-color: #fafafa; color: var(--primary-green); font-weight: 700; }
         tr:hover { background-color: #f9fbf9; }
-        .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .badge-open { background: #e8f5e9; color: #2e7d32; }
         .btn-sm { padding: 6px 12px; border-radius: 4px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; font-size: 13px; margin-right: 5px; }
         .btn-edit { background: #e3f2fd; color: #1565c0; }
         .btn-delete { background: #ffebee; color: #c62828; }
+        .btn-password { background: #fff3e0; color: #ef6c00; }
 
         /* Tabs Navigation */
         .tab-content { display: none; }
         .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Search Bar */
+        .search-bar { width: 100%; padding: 15px; border-radius: 8px; border: 2px solid #e0e0e0; font-family: inherit; font-size: 16px; margin-bottom: 20px; }
+        .search-bar:focus { border-color: var(--primary-gold); outline: none; }
 
         /* Toast */
         #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
@@ -102,22 +105,14 @@
         
         <!-- تبويب الرئيسية -->
         <div id="dashboard" class="tab-content active">
-            <div class="page-header">
-                <h1 class="page-title">مرحباً بك في لوحة التحكم</h1>
-            </div>
-            <div class="card">
-                <h3>إحصائيات سريعة</h3>
-                <p style="color: #666;">هنا سيتم عرض ملخص سريع للأرقام والإحصائيات (عدد المسعفين، الدورات القادمة، التنبيهات).</p>
-            </div>
+            <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة التحكم</h1></div>
+            <div class="card"><h3>إحصائيات سريعة</h3><p style="color: #666;">هنا سيتم عرض ملخص سريع للأرقام.</p></div>
         </div>
 
         <!-- تبويب إدارة الدورات -->
         <div id="courses" class="tab-content">
-            <div class="page-header">
-                <h1 class="page-title">إدارة الدورات التدريبية</h1>
-            </div>
+            <div class="page-header"><h1 class="page-title">إدارة الدورات التدريبية</h1></div>
             
-            <!-- نموذج إضافة دورة -->
             <div class="card">
                 <h3>إضافة / تعديل دورة</h3>
                 <input type="hidden" id="editCourseId">
@@ -163,7 +158,6 @@
                 <button class="btn-primary" id="saveCourseBtn">حفظ الدورة</button>
             </div>
 
-            <!-- جدول الدورات -->
             <div class="card">
                 <h3>الجدول الشامل للدورات</h3>
                 <div class="table-responsive">
@@ -186,26 +180,80 @@
             </div>
         </div>
 
-        <!-- تبويب إدارة المسعفين (سيتم تفعيله لاحقاً) -->
+        <!-- تبويب إدارة المسعفين -->
         <div id="employees" class="tab-content">
-            <div class="page-header">
-                <h1 class="page-title">إدارة المسعفين</h1>
+            <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
+            
+            <!-- نموذج تعديل المسعف (يظهر عند الضغط على تعديل) -->
+            <div class="card" id="editEmployeeCard" style="display: none;">
+                <h3>تعديل بيانات المسعف</h3>
+                <input type="hidden" id="editEmpUid">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>الاسم الثلاثي</label>
+                        <input type="text" id="editEmpName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الرقم العسكري</label>
+                        <input type="text" id="editEmpId" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الرتبة</label>
+                        <select id="editEmpRank" class="form-control" required>
+                            <option value="مسعف">مسعف</option>
+                            <option value="مسعف أول">مسعف أول</option>
+                            <option value="فني طوارئ">فني طوارئ</option>
+                            <option value="ضابط">ضابط</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المحافظة</label>
+                        <select id="editEmpGov" class="form-control" required>
+                            <option value="مسقط">مسقط</option>
+                            <option value="ظفار">ظفار</option>
+                            <option value="مسندم">مسندم</option>
+                            <option value="البريمي">البريمي</option>
+                            <option value="الداخلية">الداخلية</option>
+                            <option value="شمال الباطنة">شمال الباطنة</option>
+                            <option value="جنوب الباطنة">جنوب الباطنة</option>
+                            <option value="شمال الشرقية">شمال الشرقية</option>
+                            <option value="جنوب الشرقية">جنوب الشرقية</option>
+                            <option value="الظاهرة">الظاهرة</option>
+                            <option value="الوسطى">الوسطى</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-primary" id="updateEmpBtn">تحديث البيانات</button>
+                <button class="btn-sm btn-delete" onclick="document.getElementById('editEmployeeCard').style.display='none'" style="margin-top:10px; width:100%;">إلغاء التعديل</button>
             </div>
+
             <div class="card">
-                <h3>قائمة المسعفين</h3>
-                <p style="color: #666;">هنا سيتم عرض قائمة المسعفين وإمكانية تعديل بياناتهم وتغيير كلمات المرور.</p>
+                <h3>قائمة المسعفين المسجلين</h3>
+                <input type="text" id="searchEmployee" class="search-bar" placeholder="🔍 ابحث بالاسم، الرقم العسكري، أو المحافظة...">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الرقم العسكري</th>
+                                <th>الاسم</th>
+                                <th>الرتبة</th>
+                                <th>المحافظة</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTableBody">
+                            <tr><td colspan="6" style="text-align:center;">جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <!-- تبويب الإعدادات (سيتم تفعيله لاحقاً) -->
+        <!-- تبويب الإعدادات -->
         <div id="settings" class="tab-content">
-            <div class="page-header">
-                <h1 class="page-title">إعدادات النظام</h1>
-            </div>
-            <div class="card">
-                <h3>إدارة المواقع وأنواع الدورات</h3>
-                <p style="color: #666;">هنا يمكنك إضافة قاعات جديدة وتعديل مسميات الدورات.</p>
-            </div>
+            <div class="page-header"><h1 class="page-title">إعدادات النظام</h1></div>
+            <div class="card"><h3>إدارة المواقع وأنواع الدورات</h3><p style="color: #666;">قيد التطوير...</p></div>
         </div>
 
     </main>
@@ -230,13 +278,15 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const currentYear = new Date().getFullYear();
+        let allEmployeesData = []; // لتخزين بيانات المسعفين للبحث
 
-        // إعدادات التنقل بين التبويبات
         window.switchTab = (tabId, element) => {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             element.classList.add('active');
+            
+            if(tabId === 'employees') loadEmployees();
         };
 
         function showToast(message, isError = false) {
@@ -249,27 +299,25 @@
 
         onAuthStateChanged(auth, (user) => {
             if (!user) window.location.href = 'index.html';
-            else loadCourses();
+            else loadCourses(); // تحميل الدورات مبدئياً
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
             signOut(auth).then(() => window.location.href = 'index.html');
         });
 
-        // توليد رقم الدورة
+        // ================= إدارة الدورات =================
         document.getElementById('courseType').addEventListener('change', async (e) => {
             const type = e.target.value;
             const codeInput = document.getElementById('courseCode');
             const editId = document.getElementById('editCourseId').value;
-            if(!type || editId) return; // لا تولد رقم جديد إذا كنا في وضع التعديل
-
+            if(!type || editId) return;
             const q = query(collection(db, "courses"), where("type", "==", type));
             const snapshot = await getDocs(q);
             const count = snapshot.size + 1;
             codeInput.value = `${type}-${currentYear}-${count.toString().padStart(3, '0')}`;
         });
 
-        // حفظ / تعديل دورة
         document.getElementById('saveCourseBtn').addEventListener('click', async () => {
             const editId = document.getElementById('editCourseId').value;
             const data = {
@@ -288,12 +336,10 @@
 
             try {
                 if (editId) {
-                    // تعديل
                     await updateDoc(doc(db, "courses", editId), data);
                     showToast('تم تعديل الدورة بنجاح');
                     document.getElementById('editCourseId').value = '';
                 } else {
-                    // إضافة
                     await addDoc(collection(db, "courses"), data);
                     showToast('تم إضافة الدورة بنجاح');
                 }
@@ -305,12 +351,9 @@
                 document.getElementById('courseEndDate').value = '';
                 document.getElementById('courseTime').value = '';
                 document.getElementById('courseCapacity').value = '';
-            } catch (error) {
-                showToast('خطأ: ' + error.message, true);
-            }
+            } catch (error) { showToast('خطأ: ' + error.message, true); }
         });
 
-        // تحميل وعرض الدورات
         window.loadCourses = () => {
             const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
             onSnapshot(q, (snapshot) => {
@@ -339,7 +382,6 @@
             });
         };
 
-        // دالة التعديل
         window.editCourse = (id, data) => {
             document.getElementById('editCourseId').value = id;
             document.getElementById('courseType').value = data.type;
@@ -351,16 +393,105 @@
             document.getElementById('courseTime').value = data.time;
             document.getElementById('courseCapacity').value = data.capacity;
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast('وضع التعديل مفعل، قم بتغيير البيانات واضغط حفظ');
+            showToast('وضع التعديل مفعل');
         };
 
-        // دالة الحذف
         window.deleteCourse = async (id) => {
             if(confirm('هل أنت متأكد من حذف هذه الدورة نهائياً؟')) {
                 await deleteDoc(doc(db, "courses", id));
                 showToast('تم حذف الدورة');
             }
         };
+
+        // ================= إدارة المسعفين =================
+        window.loadEmployees = () => {
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                allEmployeesData = [];
+                const tbody = document.getElementById('employeesTableBody');
+                tbody.innerHTML = '';
+                
+                if (snapshot.empty) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا يوجد مسعفون مسجلون.</td></tr>';
+                    return;
+                }
+
+                snapshot.forEach((docSnap) => {
+                    const u = docSnap.data();
+                    allEmployeesData.push({ id: docSnap.id, ...u });
+                });
+                renderEmployeesTable(allEmployeesData);
+            });
+        };
+
+        function renderEmployeesTable(dataArray) {
+            const tbody = document.getElementById('employeesTableBody');
+            tbody.innerHTML = '';
+            if(dataArray.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
+                return;
+            }
+            dataArray.forEach((u) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${u.employeeId || 'غير محدد'}</strong></td>
+                    <td>${u.fullName || 'غير مكتمل'}</td>
+                    <td>${u.rank || '-'}</td>
+                    <td>${u.governorate || '-'}</td>
+                    <td>${u.email}</td>
+                    <td>
+                        <button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>
+                        <a href="https://console.firebase.google.com/project/ems-courses-3f90d/authentication/users" target="_blank" class="btn-sm btn-password" style="text-decoration:none;">تغيير كلمة المرور</a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // البحث في المسعفين
+        document.getElementById('searchEmployee').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allEmployeesData.filter(u => 
+                (u.fullName && u.fullName.toLowerCase().includes(term)) ||
+                (u.employeeId && u.employeeId.includes(term)) ||
+                (u.governorate && u.governorate.includes(term)) ||
+                (u.email && u.email.toLowerCase().includes(term))
+            );
+            renderEmployeesTable(filtered);
+        });
+
+        // فتح نموذج تعديل المسعف
+        window.editEmployee = (uid) => {
+            const emp = allEmployeesData.find(u => u.id === uid);
+            if(!emp) return;
+            
+            document.getElementById('editEmpUid').value = emp.id;
+            document.getElementById('editEmpName').value = emp.fullName || '';
+            document.getElementById('editEmpId').value = emp.employeeId || '';
+            document.getElementById('editEmpRank').value = emp.rank || 'مسعف';
+            document.getElementById('editEmpGov').value = emp.governorate || 'مسقط';
+            
+            document.getElementById('editEmployeeCard').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // حفظ تعديل بيانات المسعف
+        document.getElementById('updateEmpBtn').addEventListener('click', async () => {
+            const uid = document.getElementById('editEmpUid').value;
+            const updatedData = {
+                fullName: document.getElementById('editEmpName').value,
+                employeeId: document.getElementById('editEmpId').value,
+                rank: document.getElementById('editEmpRank').value,
+                governorate: document.getElementById('editEmpGov').value
+            };
+
+            try {
+                await updateDoc(doc(db, "users", uid), updatedData);
+                showToast('تم تحديث بيانات المسعف بنجاح');
+                document.getElementById('editEmployeeCard').style.display = 'none';
+            } catch (error) {
+                showToast('خطأ: ' + error.message, true);
+            }
+        });
     </script>
 </body>
 </html>
