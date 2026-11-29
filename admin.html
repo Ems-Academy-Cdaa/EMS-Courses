@@ -38,7 +38,7 @@
         .page-title { font-size: 28px; color: var(--primary-green); font-weight: 800; }
         
         .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); margin-bottom: 30px; border-top: 4px solid var(--primary-gold); }
-        .card h3 { color: var(--primary-green); margin-bottom: 20px; font-size: 20px; }
+        .card h3 { color: var(--primary-green); margin-bottom: 20px; font-size: 20px; display: flex; justify-content: space-between; align-items: center;}
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .form-group { display: flex; flex-direction: column; gap: 8px; }
         .form-group label { font-weight: 500; color: #555; font-size: 14px; }
@@ -57,6 +57,7 @@
         .btn-delete { background: #ffebee; color: #c62828; }
         .btn-qr { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
         .btn-cert { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2;}
+        .btn-print { background: #f3e5f5; color: #6a1b9a; border: 1px solid #e1bee7; }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
@@ -73,7 +74,6 @@
         #qrcode { display: flex; justify-content: center; margin-bottom: 20px; }
         .btn-close-modal { background: var(--primary-green); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; width: 100%; margin-top: 15px;}
 
-        /* Form inside modal */
         .modal-form .form-group { text-align: right; margin-bottom: 15px; }
         .modal-form label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px;}
         .modal-form input, .modal-form select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
@@ -112,6 +112,7 @@
             <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
             <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
             <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
+            <div class="menu-item" onclick="switchTab('certificates', this)"><span>📜</span> سجل التصاريح</div>
             <div class="menu-item" onclick="switchTab('settings', this)"><span>⚙️</span> الإعدادات</div>
             <div class="menu-item" onclick="window.location.href='operations.html'"><span>📺</span> غرفة العمليات</div>
         </div>
@@ -126,6 +127,7 @@
             <div class="card"><h3>إحصائيات سريعة</h3><p style="color: #666;">هنا سيتم عرض ملخص سريع.</p></div>
         </div>
 
+        <!-- إدارة الدورات -->
         <div id="courses" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
             <div class="card">
@@ -162,6 +164,7 @@
             </div>
         </div>
 
+        <!-- إدارة المسعفين -->
         <div id="employees" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
             
@@ -236,13 +239,39 @@
             </div>
         </div>
 
+        <!-- سجل التصاريح -->
+        <div id="certificates" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title">سجل التصاريح والشهادات</h1>
+                <button class="btn-print" onclick="window.print()" style="padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">🖨️ طباعة السجل</button>
+            </div>
+            <div class="card">
+                <h3>جميع الشهادات الصادرة</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم المسعف</th>
+                                <th>الرتبة</th>
+                                <th>نوع الشهادة</th>
+                                <th>تاريخ الإصدار</th>
+                                <th>تاريخ الانتهاء</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="certificatesTableBody"><tr><td colspan="6" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <div id="settings" class="tab-content">
             <div class="page-header"><h1 class="page-title">إعدادات النظام</h1></div>
             <div class="card"><h3>قيد التطوير</h3><p style="color: #666;">قريباً...</p></div>
         </div>
     </main>
 
-    <!-- نافذة عرض الباركود -->
+    <!-- نافذة الباركود -->
     <div class="modal-overlay" id="qrModal">
         <div class="modal-content">
             <h3>بطاقة المسعف الإلكترونية</h3>
@@ -252,12 +281,11 @@
         </div>
     </div>
 
-    <!-- نافذة إضافة تصريح/شهادة -->
+    <!-- نافذة إضافة شهادة -->
     <div class="modal-overlay" id="certModal">
         <div class="modal-content">
             <h3>إصدار شهادة / تصريح</h3>
             <p id="certEmployeeName" style="font-weight: bold; color: var(--primary-gold); margin-bottom: 15px;"></p>
-            
             <form class="modal-form" id="certForm">
                 <input type="hidden" id="certEmpUid">
                 <div class="form-group">
@@ -277,7 +305,7 @@
                     <input type="number" id="certDurationMonths" placeholder="مثال: 24" required>
                 </div>
                 <div class="form-group">
-                    <label>تاريخ الانتهاء (يُحسب تلقائياً)</label>
+                    <label>تاريخ الانتهاء (تلقائي)</label>
                     <input type="text" id="certExpiryDate" readonly style="background: #f0f0f0; font-weight: bold; color: var(--primary-green);">
                 </div>
                 <button type="submit" class="btn-primary">حفظ الشهادة</button>
@@ -306,7 +334,10 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const currentYear = new Date().getFullYear();
+        
         let allEmployeesData = [];
+        let allCertificatesData = [];
+        let allUsersDict = {};
 
         window.switchTab = (tabId, element) => {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
@@ -317,6 +348,7 @@
             if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
             
             if(tabId === 'employees') loadEmployees();
+            if(tabId === 'certificates') loadCertificates();
         };
 
         function showToast(message, isError = false) {
@@ -329,7 +361,10 @@
 
         onAuthStateChanged(auth, (user) => {
             if (!user) window.location.href = 'index.html';
-            else loadCourses();
+            else {
+                loadCourses();
+                loadUsersDict(); // لتحميل أسماء المسعفين للتصاريح
+            }
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -421,12 +456,21 @@
         };
 
         // ================= المسعفين =================
-        window.loadEmployees = () => {
+        window.loadUsersDict = () => {
             onSnapshot(collection(db, "users"), (snapshot) => {
+                allUsersDict = {};
                 allEmployeesData = [];
-                snapshot.forEach((docSnap) => { allEmployeesData.push({ id: docSnap.id, ...docSnap.data() }); });
-                renderEmployeesTable(allEmployeesData);
+                snapshot.forEach((docSnap) => { 
+                    allUsersDict[docSnap.id] = docSnap.data(); 
+                    allEmployeesData.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                if(document.getElementById('employees').classList.contains('active')) renderEmployeesTable(allEmployeesData);
+                if(document.getElementById('certificates').classList.contains('active')) loadCertificates();
             });
+        };
+
+        window.loadEmployees = () => {
+            renderEmployeesTable(allEmployeesData);
         };
 
         function renderEmployeesTable(dataArray) {
@@ -443,7 +487,7 @@
                         <td>${u.governorate || '-'}</td>
                         <td>
                             <button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>
-                            <button class="btn-sm btn-qr" onclick='showQRCode(${JSON.stringify(u)})'>باركود</button>
+                            <button class="btn-sm btn-qr" onclick='showQRCode("${u.id}")'>باركود</button>
                             <button class="btn-sm btn-cert" onclick='openCertModal("${u.id}", "${u.fullName}")'>تصريح</button>
                         </td>
                     </tr>
@@ -492,7 +536,10 @@
         });
 
         // ================= الباركود =================
-        window.showQRCode = (emp) => {
+        window.showQRCode = (uid) => {
+            const emp = allUsersDict[uid];
+            if(!emp) return showToast('بيانات المسعف غير موجودة', true);
+            
             document.getElementById('qrEmployeeName').innerText = `${emp.rank} / ${emp.fullName} - الرقم: ${emp.employeeId}`;
             const qrContainer = document.getElementById('qrcode');
             qrContainer.innerHTML = '';
@@ -514,50 +561,71 @@
             document.getElementById('certModal').style.display = 'flex';
         };
 
-        // حساب تاريخ الانتهاء تلقائياً عند تغيير التاريخ أو المدة
         function calculateExpiry() {
             const issueDate = document.getElementById('certIssueDate').value;
             const duration = parseInt(document.getElementById('certDurationMonths').value);
-            
             if (issueDate && duration) {
                 const date = new Date(issueDate);
                 date.setMonth(date.getMonth() + duration);
-                const yyyy = date.getFullYear();
-                const mm = String(date.getMonth() + 1).padStart(2, '0');
-                const dd = String(date.getDate()).padStart(2, '0');
-                document.getElementById('certExpiryDate').value = `${yyyy}-${mm}-${dd}`;
+                document.getElementById('certExpiryDate').value = date.toISOString().split('T')[0];
             }
         }
-
         document.getElementById('certIssueDate').addEventListener('input', calculateExpiry);
         document.getElementById('certDurationMonths').addEventListener('input', calculateExpiry);
 
-        // حفظ الشهادة في قاعدة البيانات
         document.getElementById('certForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const uid = document.getElementById('certEmpUid').value;
-            const certType = document.getElementById('certType').value;
-            const issueDate = document.getElementById('certIssueDate').value;
-            const expiryDate = document.getElementById('certExpiryDate').value;
-            const duration = parseInt(document.getElementById('certDurationMonths').value);
-
             try {
-                // إضافة سجل الشهادة في مجموعة certificates
                 await addDoc(collection(db, "certificates"), {
                     userId: uid,
-                    type: certType,
-                    issueDate: issueDate,
-                    expiryDate: expiryDate,
-                    durationMonths: duration,
+                    type: document.getElementById('certType').value,
+                    issueDate: document.getElementById('certIssueDate').value,
+                    expiryDate: document.getElementById('certExpiryDate').value,
+                    durationMonths: parseInt(document.getElementById('certDurationMonths').value),
                     createdAt: serverTimestamp()
                 });
-                
                 showToast('تم إصدار الشهادة بنجاح!');
                 document.getElementById('certModal').style.display = 'none';
-            } catch (error) {
-                showToast('خطأ: ' + error.message, true);
-            }
+                if(document.getElementById('certificates').classList.contains('active')) loadCertificates();
+            } catch (error) { showToast('خطأ: ' + error.message, true); }
         });
+
+        // سجل التصاريح والطباعة
+        window.loadCertificates = () => {
+            const q = query(collection(db, "certificates"), orderBy("createdAt", "desc"));
+            onSnapshot(q, (snapshot) => {
+                const tbody = document.getElementById('certificatesTableBody');
+                tbody.innerHTML = '';
+                if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد تصاريح مسجلة.</td></tr>'; return; }
+                
+                const today = new Date();
+                
+                snapshot.forEach((docSnap) => {
+                    const cert = docSnap.data();
+                    const emp = allUsersDict[cert.userId] || { fullName: 'غير معروف', rank: '-' };
+                    
+                    const expiryDate = new Date(cert.expiryDate);
+                    const diffTime = expiryDate - today;
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    let status = '<span style="color: green; font-weight:bold;">سارية</span>';
+                    if (diffDays < 0) status = '<span style="color: red; font-weight:bold;">منتهية</span>';
+                    else if (diffDays <= 90) status = `<span style="color: orange; font-weight:bold;">تنتهي قريباً (${diffDays} يوم)</span>`;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${emp.fullName}</td>
+                            <td>${emp.rank}</td>
+                            <td><strong>${cert.type}</strong></td>
+                            <td>${cert.issueDate}</td>
+                            <td>${cert.expiryDate}</td>
+                            <td>${status}</td>
+                        </tr>
+                    `;
+                });
+            });
+        };
     </script>
 </body>
 </html>
