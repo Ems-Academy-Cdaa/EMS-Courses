@@ -20,8 +20,12 @@
         .navbar-brand { display: flex; align-items: center; gap: 15px; }
         .navbar-brand img { height: 50px; border-radius: 5px; }
         .navbar-brand h1 { font-size: 20px; font-weight: 700; margin: 0; }
-        .logout-btn { background-color: transparent; color: var(--primary-gold); border: 2px solid var(--primary-gold); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; transition: all 0.3s ease; }
-        .logout-btn:hover { background-color: var(--primary-gold); color: var(--primary-green); }
+        
+        .nav-actions { display: flex; gap: 10px; }
+        .btn-nav { background-color: transparent; color: var(--primary-gold); border: 2px solid var(--primary-gold); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; transition: all 0.3s ease; text-decoration: none; display: inline-block; }
+        .btn-nav:hover { background-color: var(--primary-gold); color: var(--primary-green); }
+        .btn-nav-white { border-color: #fff; color: #fff; }
+        .btn-nav-white:hover { background-color: #fff; color: var(--primary-green); }
 
         .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr; gap: 30px; }
         @media (min-width: 768px) { .container { grid-template-columns: 1.2fr 1fr; } }
@@ -61,7 +65,11 @@
             <img src="logo.png" alt="شعار الهيئة" onerror="this.style.display='none'">
             <h1>لوحة تحكم الإدارة</h1>
         </div>
-        <button class="logout-btn" id="logoutBtn">تسجيل خروج</button>
+        <div class="nav-actions">
+            <!-- زر الانتقال لغرفة العمليات -->
+            <a href="operations.html" class="btn-nav btn-nav-white">غرفة العمليات</a>
+            <button class="btn-nav" id="logoutBtn">تسجيل خروج</button>
+        </div>
     </nav>
 
     <div class="container">
