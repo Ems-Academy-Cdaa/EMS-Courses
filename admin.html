@@ -6,11 +6,22 @@
     <title>لوحة التحكم الشاملة - نظام التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
     <style>
-        /* نفس التنسيقات السابقة */
-        :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #f4f6f5; --card-bg: #ffffff; --text-dark: #2c3e50; --danger: #d32f2f; --success: #2e7d32; --warning: #ef6c00; }
+        :root {
+            --primary-green: #3b4d3a;
+            --primary-gold: #c5a059;
+            --bg-color: #f4f6f5;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --danger: #d32f2f;
+            --success: #2e7d32;
+            --warning: #ef6c00;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
         .sidebar { width: 260px; background-color: var(--primary-green); color: white; display: flex; flex-direction: column; box-shadow: -4px 0 15px rgba(0,0,0,0.1); z-index: 100; transition: 0.3s; }
         .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .sidebar-header img { height: 70px; margin-bottom: 10px; object-fit: contain; }
@@ -19,86 +30,183 @@
         .menu-item { padding: 15px 25px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; color: #ccc; font-size: 16px; font-weight: 500; border-right: 4px solid transparent; }
         .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.05); color: white; border-right-color: var(--primary-gold); }
         .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
-        .btn-logout { width: 100%; padding: 10px; background: transparent; border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; }
+        .btn-logout { width: 100%; padding: 10px; background: transparent; border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; }
+        .btn-logout:hover { background: #ff6b6b; color: white; }
+
+        /* Mobile Navbar */
         .mobile-navbar { display: none; background: var(--primary-green); color: white; padding: 15px; justify-content: space-between; align-items: center; }
         .menu-toggle { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
-        .main-content { flex: 1; overflow-y: auto; padding: 30px; }
+
+        /* Main Content */
+        .main-content { flex: 1; overflow-y: auto; padding: 30px; transition: 0.3s; }
         .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
         .page-title { font-size: 28px; color: var(--primary-green); font-weight: 800; }
+        
+        /* Cards & Forms */
         .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); margin-bottom: 30px; border-top: 4px solid var(--primary-gold); }
         .card h3 { color: var(--primary-green); margin-bottom: 20px; font-size: 20px; }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .form-group { display: flex; flex-direction: column; gap: 8px; }
         .form-group label { font-weight: 500; color: #555; font-size: 14px; }
-        .form-control { padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; font-size: 15px; width: 100%; }
-        .btn-primary { background-color: var(--primary-green); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; width: 100%; }
+        .form-control { padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; font-size: 15px; transition: 0.3s; width: 100%;}
+        .form-control:focus { outline: none; border-color: var(--primary-gold); }
+        .btn-primary { background-color: var(--primary-green); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.3s; width: 100%;}
+        .btn-primary:hover { background-color: #2c3b2b; }
+
+        /* Tables */
         .table-responsive { overflow-x: auto; border-radius: 8px; border: 1px solid #eee; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { padding: 15px; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; }
         th { background-color: #fafafa; color: var(--primary-green); font-weight: 700; }
-        .btn-sm { padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; font-size: 13px; margin-right: 5px; display: inline-flex; gap: 5px;}
+        tr:hover { background-color: #f9fbf9; }
+        
+        .btn-sm { padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; font-size: 13px; margin-right: 5px; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px;}
         .btn-edit { background: #e3f2fd; color: #1565c0; }
         .btn-delete { background: #ffebee; color: #c62828; }
-        .btn-qr { background: #e8f5e9; color: #2e7d32; }
+        .btn-qr { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
         .btn-profile { background: var(--primary-green); color: white; }
-        .btn-active { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
-        .btn-inactive { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2;}
+
+        /* Tabs */
         .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        .search-bar { width: 100%; padding: 15px; border-radius: 8px; border: 2px solid #e0e0e0; font-family: inherit; font-size: 16px; margin-bottom: 20px; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Search Bar */
+        .search-bar { width: 100%; padding: 15px; border-radius: 8px; border: 2px solid #e0e0e0; font-family: inherit; font-size: 16px; margin-bottom: 20px; background: #fff; transition: 0.3s; }
+        .search-bar:focus { border-color: var(--primary-gold); outline: none; }
+
+        /* Modals */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 95%; max-width: 600px; max-height: 90vh; overflow-y: auto;}
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 95%; max-width: 600px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;}
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary-gold); padding-bottom: 15px; margin-bottom: 20px; }
+        .modal-header h3 { color: var(--primary-green); margin: 0; }
         .close-btn { background: none; border: none; font-size: 24px; color: #999; cursor: pointer; }
+        
+        /* Profile Modal Specific */
         .profile-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+        .profile-info p { font-size: 14px; }
+        .profile-info strong { color: var(--primary-green); }
+        
         .cert-list { display: flex; flex-direction: column; gap: 10px; }
         .cert-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid #eee; border-radius: 8px; border-right: 4px solid var(--success); background:#fff; }
         .cert-item.expired { border-right-color: var(--danger); }
         .cert-item.warning { border-right-color: var(--warning); }
+        .cert-details h4 { color: var(--primary-green); margin-bottom: 5px; }
+        .cert-details p { font-size: 13px; color: #666; }
+        .cert-actions { display: flex; gap: 5px; flex-wrap:wrap;}
+
         #qrcode { display: flex; justify-content: center; margin: 20px 0; }
+
+        /* Settings */
         .settings-group { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .settings-group h4 { color: var(--primary-green); margin-bottom: 10px; font-size: 18px;}
+        .settings-group p { color: #666; font-size: 14px; margin-bottom: 15px;}
         .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .input-group .form-control { flex: 1; }
         .input-group .btn-primary { width: auto; margin: 0; padding: 0 20px; }
-        .settings-item { display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 12px 15px; border: 1px solid #eee; border-radius: 8px; margin-bottom:10px; }
-        .settings-item .delete-icon { color: var(--danger); cursor: pointer; font-weight: bold; border: none; background: none; }
-        #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; opacity: 0; transition: all 0.4s; z-index: 1000; }
+        
+        .settings-list { display: flex; flex-direction: column; gap: 10px; }
+        .settings-item { display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 12px 15px; border: 1px solid #eee; border-radius: 8px; }
+        .settings-item span { font-weight: 500; }
+        .settings-item .delete-icon { color: var(--danger); cursor: pointer; font-weight: bold; border: none; background: none; font-size: 16px; }
+
+        #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
         #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
         @media (max-width: 768px) {
             body { flex-direction: column; }
             .sidebar { width: 100%; height: auto; display: none; }
-            .sidebar.open { display: flex; position: absolute; top: 60px; left: 0; right: 0; z-index: 99; }
+            .sidebar.open { display: flex; position: absolute; top: 60px; left: 0; right: 0; z-index: 99; background: var(--primary-green);}
             .mobile-navbar { display: flex; }
             .form-grid, .profile-info { grid-template-columns: 1fr; }
             .main-content { padding: 15px; }
+            .page-title { font-size: 22px; }
+            .card { padding: 15px; }
             .input-group { flex-direction: column; }
-            .input-group .btn-primary { padding: 12px; width:100%; }
+            .input-group .btn-primary { padding: 12px; }
         }
     </style>
 </head>
 <body>
 
+    <!-- Mobile Navbar -->
     <div class="mobile-navbar">
-        <div style="display:flex; align-items:center; gap:10px;"><img src="logo.png" style="height:40px;" onerror="this.style.display='none'"><strong>الإدارة</strong></div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <img src="logo.png" style="height:40px;" onerror="this.style.display='none'">
+            <strong>الإدارة</strong>
+        </div>
         <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
     </div>
 
+    <!-- Sidebar -->
     <aside class="sidebar">
-        <div class="sidebar-header"><img src="logo.png" alt="الشعار" onerror="this.style.display='none'"><h2>الإدارة العليا</h2></div>
+        <div class="sidebar-header">
+            <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
+            <h2>الإدارة العليا</h2>
+        </div>
         <div class="sidebar-menu">
-            <div class="menu-item active" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
+            <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
             <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
+            <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
             <div class="menu-item" onclick="switchTab('settings', this)"><span>⚙️</span> الإعدادات</div>
             <div class="menu-item" onclick="window.location.href='operations.html'"><span>📺</span> غرفة العمليات</div>
         </div>
-        <div class="sidebar-footer"><button class="btn-logout" id="logoutBtn">تسجيل خروج</button></div>
+        <div class="sidebar-footer">
+            <button class="btn-logout" id="logoutBtn">تسجيل خروج</button>
+        </div>
     </aside>
 
+    <!-- Main Content -->
     <main class="main-content">
-        <!-- تبويب إدارة المسعفين -->
-        <div id="employees" class="tab-content active">
+        <!-- الرئيسية -->
+        <div id="dashboard" class="tab-content active">
+            <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة التحكم</h1></div>
+            <div class="card"><h3>إحصائيات سريعة</h3><p style="color: #666;">هنا سيتم عرض ملخص سريع.</p></div>
+        </div>
+
+        <!-- الدورات -->
+        <div id="courses" class="tab-content">
+            <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
+            <div class="card">
+                <h3>إضافة / تعديل دورة</h3>
+                <input type="hidden" id="editCourseId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>نوع الدورة</label>
+                        <select id="courseType" class="form-control" required>
+                            <!-- سيتم تعبئتها ديناميكياً -->
+                        </select>
+                    </div>
+                    <div class="form-group"><label>رقم الدورة</label><input type="text" id="courseCode" class="form-control" placeholder="تلقائي" readonly style="background:#f9f9f9;"></div>
+                    <div class="form-group"><label>المدرب</label><input type="text" id="courseInstructor" class="form-control" placeholder="اسم المدرب" required></div>
+                    <div class="form-group">
+                        <label>الموقع (القاعة)</label>
+                        <select id="courseLocation" class="form-control" required>
+                            <!-- سيتم تعبئتها ديناميكياً -->
+                        </select>
+                    </div>
+                    <div class="form-group"><label>تاريخ البدء</label><input type="date" id="courseStartDate" class="form-control" required></div>
+                    <div class="form-group"><label>تاريخ الانتهاء</label><input type="date" id="courseEndDate" class="form-control" required></div>
+                    <div class="form-group"><label>الوقت اليومي</label><input type="text" id="courseTime" class="form-control" placeholder="08:00 - 12:00" required></div>
+                    <div class="form-group"><label>السعة</label><input type="number" id="courseCapacity" class="form-control" placeholder="20" required></div>
+                </div>
+                <button class="btn-primary" id="saveCourseBtn">حفظ الدورة</button>
+            </div>
+            <div class="card">
+                <h3>الجدول الشامل للدورات</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>رقم الدورة</th><th>النوع</th><th>الفترة</th><th>الموقع</th><th>السعة</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="coursesTableBody"><tr><td colspan="6" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- المسعفين -->
+        <div id="employees" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
             
-            <!-- نموذج إضافة مسعف جديد -->
             <div class="card" id="addEmployeeCard">
                 <h3>إضافة مسعف جديد للنظام</h3>
                 <div class="form-grid">
@@ -107,13 +215,24 @@
                     <div class="form-group">
                         <label>الرتبة</label>
                         <select id="newEmpRank" class="form-control">
-                            <option value="جندي">جندي</option><option value="عريف">عريف</option><option value="رقيب">رقيب</option><option value="رقيب أول">رقيب أول</option><option value="وكيل">وكيل</option><option value="وكيل أول">وكيل أول</option><option value="ملازم">ملازم</option><option value="ملازم أول">ملازم أول</option><option value="نقيب">نقيب</option><option value="رائد">رائد</option><option value="مقدم">مقدم</option>
+                            <option value="جندي">جندي</option>
+                            <option value="عريف">عريف</option>
+                            <option value="رقيب">رقيب</option>
+                            <option value="رقيب أول">رقيب أول</option>
+                            <option value="وكيل">وكيل</option>
+                            <option value="وكيل أول">وكيل أول</option>
+                            <option value="ملازم">ملازم</option>
+                            <option value="ملازم أول">ملازم أول</option>
+                            <option value="نقيب">نقيب</option>
+                            <option value="رائد">رائد</option>
+                            <option value="مقدم">مقدم</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label>المسمى الوظيفي</label>
                         <select id="newEmpJob" class="form-control">
-                            <option value="فني طوارئ طبية">فني طوارئ طبية</option><option value="مساعد صحي">مساعد صحي</option>
+                            <option value="فني طوارئ طبية">فني طوارئ طبية</option>
+                            <option value="مساعد صحي">مساعد صحي</option>
                         </select>
                     </div>
                     <div class="form-group"><label>كود الدخول (تلقائي)</label><input type="text" id="newEmpCode" class="form-control" readonly style="background:#f0f0f0; font-weight:bold; color:var(--primary-green);"></div>
@@ -121,7 +240,6 @@
                 <button class="btn-primary" id="addEmpBtn">إنشاء الحساب وإعطاء الكود</button>
             </div>
 
-            <!-- نموذج تعديل المسعف (مخفي) -->
             <div class="card" id="editEmployeeCard" style="display: none;">
                 <h3>تعديل بيانات المسعف</h3>
                 <input type="hidden" id="editEmpUid">
@@ -132,13 +250,24 @@
                     <div class="form-group">
                         <label>الرتبة</label>
                         <select id="editEmpRank" class="form-control">
-                            <option value="جندي">جندي</option><option value="عريف">عريف</option><option value="رقيب">رقيب</option><option value="رقيب أول">رقيب أول</option><option value="وكيل">وكيل</option><option value="وكيل أول">وكيل أول</option><option value="ملازم">ملازم</option><option value="ملازم أول">ملازم أول</option><option value="نقيب">نقيب</option><option value="رائد">رائد</option><option value="مقدم">مقدم</option>
+                            <option value="جندي">جندي</option>
+                            <option value="عريف">عريف</option>
+                            <option value="رقيب">رقيب</option>
+                            <option value="رقيب أول">رقيب أول</option>
+                            <option value="وكيل">وكيل</option>
+                            <option value="وكيل أول">وكيل أول</option>
+                            <option value="ملازم">ملازم</option>
+                            <option value="ملازم أول">ملازم أول</option>
+                            <option value="نقيب">نقيب</option>
+                            <option value="رائد">رائد</option>
+                            <option value="مقدم">مقدم</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label>المسمى الوظيفي</label>
                         <select id="editEmpJob" class="form-control">
-                            <option value="فني طوارئ طبية">فني طوارئ طبية</option><option value="مساعد صحي">مساعد صحي</option>
+                            <option value="فني طوارئ طبية">فني طوارئ طبية</option>
+                            <option value="مساعد صحي">مساعد صحي</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -165,9 +294,33 @@
             </div>
         </div>
 
-        <!-- تبويبات أخرى (الدورات والإعدادات) -->
-        <div id="courses" class="tab-content"><div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div><!-- الكود السابق --></div>
-        <div id="settings" class="tab-content"><div class="page-header"><h1 class="page-title">الإعدادات</h1></div><!-- الكود السابق --></div>
+        <!-- الإعدادات -->
+        <div id="settings" class="tab-content">
+            <div class="page-header"><h1 class="page-title">الإعدادات العامة للنظام</h1></div>
+            
+            <div class="card">
+                <div class="settings-group">
+                    <h4>إدارة القاعات والمواقع</h4>
+                    <p>هذه القاعات تظهر كخيارات جاهزة عند إضافة دورة جديدة.</p>
+                    <div class="input-group">
+                        <input type="text" id="newLocationInput" class="form-control" placeholder="اسم القاعة (مثال: قاعة التدريب الرئيسية)">
+                        <button class="btn-primary" onclick="addLocation()">إضافة</button>
+                    </div>
+                    <div class="settings-list" id="locationsList"></div>
+                </div>
+
+                <div class="settings-group">
+                    <h4>إدارة أنواع الدورات ومدة الصلاحية</h4>
+                    <p>عند إصدار شهادة، سيتم اقتراح المدة الافتراضية تلقائياً.</p>
+                    <div class="input-group">
+                        <input type="text" id="newCourseNameInput" class="form-control" placeholder="اسم الدورة (مثال: PALS)">
+                        <input type="number" id="newCourseValidityInput" class="form-control" placeholder="الصلاحية بالأشهر (مثال: 24)">
+                        <button class="btn-primary" onclick="addCourseType()">إضافة</button>
+                    </div>
+                    <div class="settings-list" id="courseTypesList"></div>
+                </div>
+            </div>
+        </div>
     </main>
 
     <!-- نافذة الباركود -->
@@ -180,24 +333,42 @@
         </div>
     </div>
 
-    <!-- نافذة ملف الشهادات -->
+    <!-- نافذة ملف المسعف (الشهادات) -->
     <div class="modal-overlay" id="profileModal">
         <div class="modal-content">
-            <div class="modal-header"><h3>ملف المسعف التدريبي</h3><button class="close-btn" onclick="document.getElementById('profileModal').style.display='none'">×</button></div>
+            <div class="modal-header">
+                <h3>ملف المسعف التدريبي</h3>
+                <button class="close-btn" onclick="document.getElementById('profileModal').style.display='none'">×</button>
+            </div>
+            
             <div class="profile-info" id="profileInfo"></div>
-            <h4 style="color: var(--primary-green); margin-bottom: 15px;">سجل الشهادات</h4>
+
+            <h4 style="color: var(--primary-green); margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">سجل الشهادات والتصاريح</h4>
             <div class="cert-list" id="profileCertsList"></div>
+
             <div style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 20px;">
-                <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة</h4>
+                <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة جديدة</h4>
                 <form id="addCertForm">
                     <input type="hidden" id="certEmpUid">
                     <div class="form-grid">
-                        <div class="form-group"><label>النوع</label><select id="certType" class="form-control" required></select></div>
-                        <div class="form-group"><label>تاريخ الإصدار</label><input type="date" id="certIssueDate" class="form-control" required></div>
-                        <div class="form-group"><label>الصلاحية (أشهر)</label><input type="number" id="certDuration" class="form-control" value="24" required></div>
-                        <div class="form-group"><label>الانتهاء (تلقائي)</label><input type="text" id="certExpiryDate" class="form-control" readonly style="background:#f0f0f0;"></div>
+                        <div class="form-group">
+                            <label>نوع الشهادة</label>
+                            <select id="certType" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>تاريخ الإصدار</label>
+                            <input type="date" id="certIssueDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>مدة الصلاحية (أشهر)</label>
+                            <input type="number" id="certDuration" class="form-control" value="24" required>
+                        </div>
+                        <div class="form-group">
+                            <label>تاريخ الانتهاء (تلقائي)</label>
+                            <input type="text" id="certExpiryDate" class="form-control" readonly style="background:#f0f0f0; font-weight:bold;">
+                        </div>
                     </div>
-                    <button type="submit" class="btn-primary">حفظ</button>
+                    <button type="submit" class="btn-primary" style="margin-top:10px;">حفظ الشهادة للمسعف</button>
                 </form>
             </div>
         </div>
@@ -210,36 +381,137 @@
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where, updateDoc, serverTimestamp, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
-        const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
+        const firebaseConfig = {
+            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
+            authDomain: "ems-courses-3f90d.firebaseapp.com",
+            projectId: "ems-courses-3f90d",
+            storageBucket: "ems-courses-3f90d.firebasestorage.app",
+            messagingSenderId: "164619640421",
+            appId: "1:164619640421:web:94342aa932d996e415308c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const currentYear = new Date().getFullYear();
         
-        let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let globalSettings = { locations: [], courseTypes: [] };
+        let allEmployeesData = [];
+        let allCertificatesData = [];
+        let allUsersDict = {};
+        let globalSettings = { locations: [], courseTypes: [] };
 
         window.switchTab = (tabId, element) => {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active'); if(element) element.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            if(element) element.classList.add('active');
+            
             if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
+            
+            if(tabId === 'settings') renderSettings();
         };
 
         function showToast(message, isError = false) {
-            const toast = document.getElementById('toast'); toast.innerText = message;
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
             toast.style.background = isError ? '#d32f2f' : 'var(--primary-green)';
-            toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
-        onAuthStateChanged(auth, (user) => { if (!user) window.location.href = 'index.html'; else { loadSettingsFromDB(); loadUsersAndCerts(); } });
+        onAuthStateChanged(auth, (user) => {
+            if (!user) window.location.href = 'index.html';
+            else {
+                loadSettingsFromDB();
+                loadUsersAndCerts();
+                loadCourses();
+            }
+        });
+
         document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth).then(() => window.location.href = 'index.html'));
 
-        // إعدادات
+        // ================= الإعدادات =================
         async function loadSettingsFromDB() {
             const docSnap = await getDoc(doc(db, "settings", "systemConfig"));
             if (docSnap.exists()) globalSettings = docSnap.data();
-            else { globalSettings = { locations: ['قاعة التدريب الرئيسية'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}] }; await setDoc(doc(db, "settings", "systemConfig"), globalSettings); }
-            document.getElementById('certType').innerHTML = globalSettings.courseTypes.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            else { 
+                globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}] }; 
+                await setDoc(doc(db, "settings", "systemConfig"), globalSettings); 
+            }
+            populateDynamicSelects();
+            renderSettings();
         }
 
-        // إدارة المسعفين
+        function populateDynamicSelects() {
+            const courseTypeSelect = document.getElementById('courseType');
+            courseTypeSelect.innerHTML = '<option value="">اختر النوع...</option>';
+            const certTypeSelect = document.getElementById('certType');
+            certTypeSelect.innerHTML = '';
+
+            globalSettings.courseTypes.forEach(type => {
+                courseTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`;
+                certTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`;
+            });
+
+            const locationSelect = document.getElementById('courseLocation');
+            locationSelect.innerHTML = '<option value="">اختر القاعة...</option>';
+            globalSettings.locations.forEach(loc => {
+                locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+            });
+        }
+
+        window.renderSettings = () => {
+            const locList = document.getElementById('locationsList');
+            locList.innerHTML = '';
+            globalSettings.locations.forEach((loc, index) => {
+                locList.innerHTML += `<div class="settings-item"><span>${loc}</span><button class="delete-icon" onclick="deleteSettingItem('locations', ${index})">حذف</button></div>`;
+            });
+
+            const typeList = document.getElementById('courseTypesList');
+            typeList.innerHTML = '';
+            globalSettings.courseTypes.forEach((type, index) => {
+                typeList.innerHTML += `<div class="settings-item"><span>${type.name} (صلاحية: ${type.validity} شهر)</span><button class="delete-icon" onclick="deleteSettingItem('courseTypes', ${index})">حذف</button></div>`;
+            });
+        };
+
+        window.addLocation = async () => {
+            const input = document.getElementById('newLocationInput');
+            const val = input.value.trim();
+            if(!val) return;
+            globalSettings.locations.push(val);
+            await setDoc(doc(db, "settings", "systemConfig"), globalSettings);
+            input.value = '';
+            populateDynamicSelects();
+            renderSettings();
+            showToast('تمت إضافة القاعة بنجاح');
+        };
+
+        window.addCourseType = async () => {
+            const nameInput = document.getElementById('newCourseNameInput');
+            const validityInput = document.getElementById('newCourseValidityInput');
+            const name = nameInput.value.trim();
+            const validity = parseInt(validityInput.value);
+            if(!name || !validity) return showToast('يرجى تعبئة الحقول', true);
+            globalSettings.courseTypes.push({ name: name, validity: validity });
+            await setDoc(doc(db, "settings", "systemConfig"), globalSettings);
+            nameInput.value = '';
+            validityInput.value = '';
+            populateDynamicSelects();
+            renderSettings();
+            showToast('تمت إضافة النوع بنجاح');
+        };
+
+        window.deleteSettingItem = async (key, index) => {
+            if(confirm('هل أنت متأكد من الحذف؟')) {
+                globalSettings[key].splice(index, 1);
+                await setDoc(doc(db, "settings", "systemConfig"), globalSettings);
+                populateDynamicSelects();
+                renderSettings();
+                showToast('تم الحذف');
+            }
+        };
+
+        // ================= المسعفين =================
         window.loadUsersAndCerts = () => {
             onSnapshot(collection(db, "users"), (snapshot) => {
                 allUsersDict = {}; allEmployeesData = [];
@@ -252,27 +524,21 @@
             });
         };
 
-        // توليد كود عشوائي
-        function generateAccessCode() {
-            return 'EMP-' + Math.floor(100000 + Math.random() * 900000);
-        }
+        function generateAccessCode() { return 'EMP-' + Math.floor(100000 + Math.random() * 900000); }
         document.getElementById('newEmpCode').value = generateAccessCode();
 
-        // إضافة مسعف جديد
         document.getElementById('addEmpBtn').addEventListener('click', async () => {
             const empId = document.getElementById('newEmpId').value;
             const code = document.getElementById('newEmpCode').value;
             const name = document.getElementById('newEmpName').value;
             const rank = document.getElementById('newEmpRank').value;
             const job = document.getElementById('newEmpJob').value;
-
             if(!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
 
             try {
-                // إنشاء مستند في مجموعة users، ومفتاحه هو الرقم العسكري (للبحث السريع)
                 await setDoc(doc(db, "users", empId), {
                     employeeId: empId, accessCode: code, fullName: name, rank: rank, jobTitle: job,
-                    status: 'active', isRegistered: false, createdAt: serverTimestamp()
+                    status: 'active', createdAt: serverTimestamp()
                 });
                 showToast(`تم إضافة المسعف. كود الدخول: ${code}`);
                 document.getElementById('newEmpId').value = '';
@@ -325,13 +591,11 @@
             const newId = document.getElementById('editEmpId').value;
             try {
                 if(oldId !== newId) {
-                    // إذا تم تغيير الرقم العسكري، يتم حذف القديم وإنشاء جديد
                     await deleteDoc(doc(db, "users", oldId));
                     await setDoc(doc(db, "users", newId), {
                         employeeId: newId, accessCode: document.getElementById('editEmpCode').value,
                         fullName: document.getElementById('editEmpName').value, rank: document.getElementById('editEmpRank').value,
-                        jobTitle: document.getElementById('editEmpJob').value, status: document.getElementById('editEmpStatus').value,
-                        isRegistered: true
+                        jobTitle: document.getElementById('editEmpJob').value, status: document.getElementById('editEmpStatus').value
                     });
                 } else {
                     await updateDoc(doc(db, "users", oldId), {
@@ -402,6 +666,89 @@
                 showToast('تم إضافة الشهادة!'); document.getElementById('addCertForm').reset(); document.getElementById('certExpiryDate').value = '';
             } catch (error) { showToast('خطأ', true); }
         });
+
+        // ================= الدورات =================
+        window.loadCourses = () => {
+            const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
+            onSnapshot(q, (snapshot) => {
+                const tbody = document.getElementById('coursesTableBody');
+                tbody.innerHTML = '';
+                if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد دورات.</td></tr>'; return; }
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${d.code}</strong></td>
+                            <td>${d.type}</td>
+                            <td>${d.startDate} إلى ${d.endDate}</td>
+                            <td>${d.location}</td>
+                            <td>${d.capacity}</td>
+                            <td>
+                                <button class="btn-sm btn-edit" onclick='editCourse("${docSnap.id}", ${JSON.stringify(d)})'>تعديل</button>
+                                <button class="btn-sm btn-delete" onclick="deleteCourse('${docSnap.id}')">حذف</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+        };
+
+        document.getElementById('courseType').addEventListener('change', async (e) => {
+            const type = e.target.value;
+            const codeInput = document.getElementById('courseCode');
+            const editId = document.getElementById('editCourseId').value;
+            if(!type || editId) return;
+            const q = query(collection(db, "courses"), where("type", "==", type));
+            const snapshot = await getDocs(q);
+            codeInput.value = `${type}-${currentYear}-${(snapshot.size + 1).toString().padStart(3, '0')}`;
+        });
+
+        document.getElementById('saveCourseBtn').addEventListener('click', async () => {
+            const editId = document.getElementById('editCourseId').value;
+            const data = {
+                type: document.getElementById('courseType').value,
+                code: document.getElementById('courseCode').value,
+                instructor: document.getElementById('courseInstructor').value,
+                location: document.getElementById('courseLocation').value,
+                startDate: document.getElementById('courseStartDate').value,
+                endDate: document.getElementById('courseEndDate').value,
+                time: document.getElementById('courseTime').value,
+                capacity: parseInt(document.getElementById('courseCapacity').value),
+                createdAt: new Date()
+            };
+            if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
+            try {
+                if (editId) {
+                    await updateDoc(doc(db, "courses", editId), data);
+                    showToast('تم تعديل الدورة بنجاح');
+                    document.getElementById('editCourseId').value = '';
+                } else {
+                    await addDoc(collection(db, "courses"), data);
+                    showToast('تم إضافة الدورة بنجاح');
+                }
+                document.querySelectorAll('.form-control').forEach(el => el.value = '');
+            } catch (error) { showToast('خطأ: ' + error.message, true); }
+        };
+
+        window.editCourse = (id, data) => {
+            document.getElementById('editCourseId').value = id;
+            document.getElementById('courseType').value = data.type;
+            document.getElementById('courseCode').value = data.code;
+            document.getElementById('courseInstructor').value = data.instructor;
+            document.getElementById('courseLocation').value = data.location;
+            document.getElementById('courseStartDate').value = data.startDate;
+            document.getElementById('courseEndDate').value = data.endDate;
+            document.getElementById('courseTime').value = data.time;
+            document.getElementById('courseCapacity').value = data.capacity;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.deleteCourse = async (id) => {
+            if(confirm('هل أنت متأكد من حذف هذه الدورة؟')) {
+                await deleteDoc(doc(db, "courses", id));
+                showToast('تم الحذف');
+            }
+        };
     </script>
 </body>
 </html>
