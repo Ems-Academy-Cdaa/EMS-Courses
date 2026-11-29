@@ -5,26 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة تحكم الإدارة - إدارة الدورات</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
-        .header { background-color: #d32f2f; color: white; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px; position: relative; }
-        .logout-btn { position: absolute; left: 15px; top: 15px; background: white; color: #d32f2f; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .header { background-color: #d32f2f; color: white; padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 20px; position: relative; }
+        .logout-btn { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); background: white; color: #d32f2f; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        h2 { margin: 0 0 10px 0; font-size: 22px; }
         .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 600px; margin: auto; }
-        input, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
-        button { background-color: #d32f2f; color: white; border: none; cursor: pointer; font-size: 16px; }
+        input, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; font-size: 16px; }
+        button { background-color: #d32f2f; color: white; border: none; cursor: pointer; font-weight: bold; }
         button:hover { background-color: #b71c1c; }
-        .course-list { margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
-        .course-item { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-bottom: 10px; border-right: 4px solid #d32f2f; display: flex; justify-content: space-between; align-items: center;}
-        .course-info { flex-grow: 1; }
-        .course-actions button { width: auto; padding: 5px 10px; margin: 0 5px; font-size: 14px; }
-        .delete-btn { background-color: #f44336; }
+        .course-list { margin-top: 25px; border-top: 1px solid #eee; padding-top: 20px; }
+        .course-item { background: #f9f9f9; padding: 15px; border-radius: 6px; margin-bottom: 10px; border-right: 5px solid #d32f2f; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .delete-btn { background-color: #f44336; width: auto; padding: 8px 12px; font-size: 14px; margin: 0; }
+        #message { text-align: center; font-weight: bold; margin-top: 10px; }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <button class="logout-btn" id="logoutBtn">تسجيل خروج</button>
-        <h2>لوحة تحكم الإدارة</h2>
-        <p>مرحباً بك، هنا يمكنك إضافة وإدارة الدورات التدريبية</p>
+        <button class="logout-btn" id="logoutBtn">خروج</button>
+        <h2>لوحة الإدارة</h2>
+        <p>إضافة وإدارة الدورات التدريبية</p>
     </div>
 
     <div class="container">
@@ -33,12 +33,12 @@
         <input type="date" id="courseDate" required>
         <input type="number" id="courseCapacity" placeholder="السعة (عدد المقاعد)" required>
         <button id="addCourseBtn">إضافة الدورة</button>
-        <p id="message" style="text-align:center; font-weight:bold;"></p>
+        <p id="message"></p>
 
         <div class="course-list">
-            <h3>الدورات المتاحة حالياً:</h3>
+            <h3>الدورات المضافة:</h3>
             <div id="coursesContainer">
-                <p>جاري تحميل الدورات...</p>
+                <p style="text-align:center; color:#777;">جاري تحميل الدورات...</p>
             </div>
         </div>
     </div>
@@ -91,12 +91,16 @@
             }
 
             try {
+                msg.style.color = 'blue';
+                msg.innerText = 'جاري الإضافة...';
+                
                 await addDoc(collection(db, "courses"), {
                     title: title,
                     date: date,
                     capacity: capacity,
                     createdAt: new Date()
                 });
+                
                 msg.style.color = 'green';
                 msg.innerText = 'تمت إضافة الدورة بنجاح!';
                 document.getElementById('courseTitle').value = '';
@@ -115,7 +119,7 @@
             const container = document.getElementById('coursesContainer');
             container.innerHTML = '';
             if (snapshot.empty) {
-                container.innerHTML = '<p>لا توجد دورات مضافة حتى الآن.</p>';
+                container.innerHTML = '<p style="text-align:center; color:#777;">لا توجد دورات مضافة حتى الآن.</p>';
                 return;
             }
             snapshot.forEach((docSnap) => {
@@ -123,13 +127,11 @@
                 const item = document.createElement('div');
                 item.className = 'course-item';
                 item.innerHTML = `
-                    <div class="course-info">
-                        <strong>${data.title}</strong><br>
-                        <small>التاريخ: ${data.date} | السعة: ${data.capacity}</small>
+                    <div>
+                        <strong style="font-size:18px;">${data.title}</strong><br>
+                        <span style="font-size:14px; color:#555;">التاريخ: ${data.date} | السعة: ${data.capacity}</span>
                     </div>
-                    <div class="course-actions">
-                        <button class="delete-btn" data-id="${docSnap.id}">حذف</button>
-                    </div>
+                    <button class="delete-btn" data-id="${docSnap.id}">حذف</button>
                 `;
                 container.appendChild(item);
             });
