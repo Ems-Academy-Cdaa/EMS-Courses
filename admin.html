@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الإدارة - إدارة الدورات</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .header { background-color: #d32f2f; color: white; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 600px; margin: auto; }
+        input, select, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+        button { background-color: #d32f2f; color: white; border: none; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #b71c1c; }
+        .course-list { margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
+        .course-item { background: #f9f9f9; padding: 10px; border-radius: 4px; margin-bottom: 10px; border-right: 4px solid #d32f2f; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>لوحة تحكم الإدارة</h2>
+        <p>مرحباً بك، هنا يمكنك إضافة الدورات التدريبية</p>
+    </div>
+
+    <div class="container">
+        <h3>إضافة دورة جديدة</h3>
+        <input type="text" id="courseTitle" placeholder="اسم الدورة (مثال: ACLS Provider)" required>
+        <input type="date" id="courseDate" required>
+        <input type="number" id="courseCapacity" placeholder="السعة (عدد المقاعد)" required>
+        <button id="addCourseBtn">إضافة الدورة</button>
+        <p id="message" style="text-align:center; font-weight:bold;"></p>
+
+        <div class="course-list">
+            <h3>الدورات المتاحة حالياً:</h3>
+            <div id="coursesContainer">
+                <p>جاري تحميل الدورات...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- كود Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
+            authDomain: "ems-courses-3f90d.firebaseapp.com",
+            projectId: "ems-courses-3f90d",
+            storageBucket: "ems-courses-3f90d.firebasestorage.app",
+            messagingSenderId: "164619640421",
+            appId: "1:164619640421:web:94342aa932d996e415308c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // التأكد من أن المستخدم مسجل دخول
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'index.html'; // إذا لم يكن مسجلاً، ارجع لصفحة الدخول
+            }
+        });
+
+        // إضافة دورة جديدة
+        document.getElementById('addCourseBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('courseTitle').value;
+            const date = document.getElementById('courseDate').value;
+            const capacity = parseInt(document.getElementById('courseCapacity').value);
+            const msg = document.getElementById('message');
+
+            if (!title || !date || !capacity) {
+                msg.style.color = 'red';
+                msg.innerText = 'الرجاء تعبئة جميع الحقول';
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "courses"), {
+                    title: title,
+                    date: date,
+                    capacity: capacity,
+                    createdAt: new Date()
+                });
+                msg.style.color = 'green';
+                msg.innerText = 'تمت إضافة الدورة بنجاح!';
+                document.getElementById('courseTitle').value = '';
+                document.getElementById('courseDate').value = '';
+                document.getElementById('courseCapacity').value = '';
+            } catch (error) {
+                msg.style.color = 'red';
+                msg.innerText = 'خطأ: ' + error.message;
+            }
+        });
+
+        // عرض الدورات من قاعدة البيانات
+        const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
+        onSnapshot(q, (snapshot) => {
+            const container = document.getElementById('coursesContainer');
+            container.innerHTML = '';
+            if (snapshot.empty) {
+                container.innerHTML = '<p>لا توجد دورات مضافة حتى الآن.</p>';
+                return;
+            }
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const item = document.createElement('div');
+                item.className = 'course-item';
+                item.innerHTML = `
+                    <strong>${data.title}</strong><br>
+                    التاريخ: ${data.date} | السعة: ${data.capacity}
+                `;
+                container.appendChild(item);
+            });
+        });
+    </script>
+</body>
+</html>
