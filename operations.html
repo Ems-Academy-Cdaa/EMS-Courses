@@ -17,89 +17,29 @@
             --accent-yellow: #f59e0b;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { 
-            font-family: 'Tajawal', sans-serif; 
-            background-color: var(--bg-dark); 
-            color: var(--text-light); 
-            height: 100vh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-dark); color: var(--text-light); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
-        /* الشريط العلوي */
-        .header { 
-            background-color: #0b1120; 
-            padding: 15px 30px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            border-bottom: 2px solid var(--accent-gold);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
+        .header { background-color: #0b1120; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent-gold); box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
         .header-brand { display: flex; align-items: center; gap: 20px; }
         .header-brand img { height: 60px; }
         .header-brand h1 { font-size: 24px; font-weight: 800; color: var(--accent-gold); letter-spacing: 1px;}
         .clock { font-size: 24px; font-weight: 700; color: var(--text-light); font-variant-numeric: tabular-nums; }
 
-        /* المحتوى */
-        .main-content { 
-            flex: 1; 
-            padding: 25px; 
-            overflow-y: auto; 
-            display: flex; 
-            flex-direction: column; 
-            gap: 25px;
-        }
+        .main-content { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 25px; }
 
-        /* البطاقات الإحصائية */
-        .stats-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
-            gap: 20px; 
-        }
-        .stat-card { 
-            background-color: var(--card-bg); 
-            padding: 20px; 
-            border-radius: 12px; 
-            border-right: 5px solid var(--accent-gold);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .stat-card { background-color: var(--card-bg); padding: 20px; border-radius: 12px; border-right: 5px solid var(--accent-gold); box-shadow: 0 4px 6px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 10px; }
         .stat-card h3 { font-size: 16px; color: var(--text-muted); font-weight: 500; }
         .stat-card .value { font-size: 32px; font-weight: 800; color: var(--text-light); }
 
-        /* شبكة الدورات */
-        .courses-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
-            gap: 20px; 
-        }
-        .op-card { 
-            background-color: var(--card-bg); 
-            border-radius: 12px; 
-            padding: 20px; 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            border: 1px solid #334155;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        .op-card-header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            border-bottom: 1px solid #334155; 
-            padding-bottom: 10px; 
-        }
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+        .op-card { background-color: var(--card-bg); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); border: 1px solid #334155; display: flex; flex-direction: column; gap: 15px; }
+        .op-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 10px; }
         .op-card-title { font-size: 20px; font-weight: 800; color: var(--accent-gold); }
         .op-card-code { background: #334155; padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 700; }
         
         .op-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; color: var(--text-muted); }
         
-        /* شريط التقدم */
         .progress-container { margin-top: 10px; }
         .progress-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
         .progress-bar-bg { background: #334155; height: 12px; border-radius: 10px; overflow: hidden; }
@@ -108,7 +48,6 @@
         .fill-yellow { background: var(--accent-yellow); }
         .fill-red { background: var(--accent-red); }
 
-        /* قائمة الأسماء */
         .attendees-list { margin-top: 10px; background: #0f172a; padding: 10px; border-radius: 8px; max-height: 120px; overflow-y: auto; }
         .attendee-item { font-size: 13px; padding: 4px 0; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between;}
         .attendee-item:last-child { border-bottom: none; }
@@ -116,7 +55,6 @@
         
         .no-data { color: var(--text-muted); text-align: center; font-size: 13px; padding: 10px;}
         
-        /* شريط التمرير المخصص */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: var(--bg-dark); }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
@@ -125,7 +63,6 @@
 </head>
 <body>
 
-    <!-- الشريط العلوي -->
     <header class="header">
         <div class="header-brand">
             <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
@@ -134,10 +71,7 @@
         <div class="clock" id="liveClock">--:--:--</div>
     </header>
 
-    <!-- المحتوى الرئيسي -->
     <main class="main-content">
-        
-        <!-- الإحصائيات -->
         <div class="stats-grid">
             <div class="stat-card">
                 <h3>إجمالي المسعفين المسجلين</h3>
@@ -157,17 +91,15 @@
             </div>
         </div>
 
-        <!-- الدورات -->
         <h2 style="color: var(--text-light); margin-bottom: 10px; font-size: 22px;">حالة الدورات التدريبية</h2>
         <div class="courses-grid" id="operationsGrid">
             <p style="color: var(--text-muted);">جاري تحميل بيانات العمليات...</p>
         </div>
-
     </main>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, query } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
@@ -187,17 +119,26 @@
             document.getElementById('liveClock').innerText = now.toLocaleTimeString('ar-OM', { hour12: false });
         }, 1000);
 
-        // جلب البيانات
+        // متغيرات عالمية لتخزين البيانات
         let allUsers = {};
         let allCourses = {};
         let allRegistrations = {};
+        let loadedDataCount = 0;
+
+        function tryRender() {
+            // ننتظر حتى يتم تحميل البيانات الثلاثة معاً
+            if (loadedDataCount === 3) {
+                renderOperations();
+            }
+        }
 
         // 1. جلب المسعفين
         onSnapshot(collection(db, "users"), (snapshot) => {
             allUsers = {};
             snapshot.forEach(doc => { allUsers[doc.id] = doc.data(); });
             document.getElementById('totalEmployees').innerText = snapshot.size;
-            renderOperations();
+            loadedDataCount = 1;
+            tryRender();
         });
 
         // 2. جلب الدورات
@@ -205,7 +146,8 @@
             allCourses = {};
             snapshot.forEach(doc => { allCourses[doc.id] = doc.data(); });
             document.getElementById('totalCourses').innerText = snapshot.size;
-            renderOperations();
+            loadedDataCount = 2;
+            tryRender();
         });
 
         // 3. جلب التأكيدات والاعتذارات
@@ -225,38 +167,37 @@
             
             document.getElementById('totalConfirmations').innerText = confirms;
             document.getElementById('totalDeclines').innerText = declines;
-            renderOperations();
+            loadedDataCount = 3;
+            tryRender();
         });
 
-        // دالة رسم الواجهة
         function renderOperations() {
             const grid = document.getElementById('operationsGrid');
-            
-            // إذا لم تكن البيانات قد جلبت بعد
-            if (Object.keys(allCourses).length === 0) return;
-
             grid.innerHTML = '';
+
+            if (Object.keys(allCourses).length === 0) {
+                grid.innerHTML = '<p style="color: var(--text-muted);">لا توجد دورات مضافة حالياً.</p>';
+                return;
+            }
 
             for (const [courseId, course] of Object.entries(allCourses)) {
                 const regs = allRegistrations[courseId] || [];
                 const confirmedRegs = regs.filter(r => r.status === 'confirmed');
                 const confirmedCount = confirmedRegs.length;
-                const capacity = course.capacity;
+                const capacity = course.capacity || 1;
                 const percentage = Math.min((confirmedCount / capacity) * 100, 100);
 
-                // تحديد لون شريط التقدم
                 let fillClass = 'fill-green';
                 if (percentage >= 100) fillClass = 'fill-red';
                 else if (percentage >= 75) fillClass = 'fill-yellow';
 
-                // بناء قائمة الأسماء
                 let attendeesHTML = '';
                 if (confirmedCount > 0) {
                     confirmedRegs.forEach(reg => {
-                        const user = allUsers[reg.userId] || { fullName: 'مسعف غير معروف', rank: '', tribe: '' };
+                        const user = allUsers[reg.userId] || { fullName: 'مسعف غير معروف', rank: '' };
                         attendeesHTML += `
                             <div class="attendee-item">
-                                <span>${user.fullName} ${user.tribe ? '- ' + user.tribe : ''}</span>
+                                <span>${user.fullName}</span>
                                 <span class="attendee-rank">${user.rank || 'مسعف'}</span>
                             </div>
                         `;
@@ -275,7 +216,6 @@
                     <div class="op-details">
                         <div>📅 ${course.date}</div>
                         <div>📍 ${course.location}</div>
-                        <div>👨‍🏫 ${course.instructor}</div>
                     </div>
                     
                     <div class="progress-container">
