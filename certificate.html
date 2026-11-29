@@ -3,80 +3,242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>شهادة تدريب</title>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <title>شهادة تدريب - هيئة الدفاع المدني والإسعاف</title>
+    <!-- استيراد خطوط عربية فخمة -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
     <style>
-        :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #e0e0e0; }
+        :root {
+            --primary-green: #2e402c; /* أخضر داكن فخم */
+            --primary-gold: #b8860b;  /* ذهبي ملكي */
+            --bg-paper: #fdfcf8;      /* لون ورق كريمي */
+            --text-dark: #1a1a1a;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-        .certificate-container { width: 297mm; height: 210mm; background-color: #fff; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png'); display: flex; flex-direction: column; padding: 20px; }
-        .border-outer { border: 12px solid var(--primary-green); height: 100%; padding: 5px; position: relative;}
-        .border-inner { border: 3px solid var(--primary-gold); height: 100%; padding: 30px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;}
-        .corner { position: absolute; width: 50px; height: 50px; border: 4px solid var(--primary-gold); }
-        .corner-tl { top: -3px; left: -3px; border-right: none; border-bottom: none; } .corner-tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
-        .corner-bl { bottom: -3px; left: -3px; border-right: none; border-top: none; } .corner-br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
-        .header { text-align: center; width: 100%; }
-        .header img { height: 120px; margin-bottom: 10px; object-fit: contain; }
-        .header h1 { color: var(--primary-green); font-size: 28px; font-weight: 800; margin-bottom: 5px;}
-        .header h2 { color: var(--primary-gold); font-size: 20px; font-weight: 700;}
-        .content { text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%;}
-        .content h3 { font-family: 'Amiri', serif; font-size: 40px; color: var(--primary-green); margin-bottom: 30px; letter-spacing: 2px;}
-        .cert-text { font-size: 22px; color: #333; line-height: 1.8; }
-        .cert-text strong { font-size: 32px; color: var(--primary-green); border-bottom: 2px dashed var(--primary-gold); padding: 0 15px; display: inline-block; margin: 0 10px;}
-        .cert-text .course-name { font-size: 26px; color: var(--primary-gold); font-weight: 800; display: block; margin: 15px 0;}
-        .footer { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; }
-        .qr-section { text-align: center; } .qr-section p { font-size: 12px; color: #666; margin-top: 5px; }
-        .signature { text-align: center; position: relative; width: 250px; height: 120px;}
-        .signature .stamp-img { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); height: 100px; opacity: 0.8; z-index: 1;}
-        .signature .line { width: 200px; border-bottom: 2px solid #333; margin: 40px auto 0; position: relative; z-index: 2;}
-        .signature span { font-size: 14px; color: #666; display: block; margin-top: 5px; position: relative; z-index: 2;}
-        .controls { position: fixed; top: 20px; left: 20px; display: flex; gap: 10px; z-index: 1000; }
-        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-        .btn-print { background-color: var(--primary-green); color: white; } .btn-back { background-color: white; color: var(--primary-green); border: 2px solid var(--primary-green); }
-        @media print { body { background-color: white; padding: 0; display: block; } .certificate-container { box-shadow: none; width: 100%; height: 100vh; margin: 0; padding: 0; } .controls { display: none; } @page { size: A4 landscape; margin: 0; } }
+        
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background-color: #333; /* خلفية داكنة للمتصفح ليبرز الشكل */
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px;
+        }
+
+        /* حاوية الشهادة بمقاس A4 العرضي */
+        .certificate-container {
+            width: 297mm;
+            height: 210mm;
+            background-color: var(--bg-paper);
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* الإطار المزدوج */
+        .border-outer { 
+            border: 15px solid var(--primary-green); 
+            height: 100%; 
+            padding: 10px; 
+            position: relative;
+        }
+        .border-inner { 
+            border: 3px solid var(--primary-gold); 
+            height: 100%; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: space-between;
+            padding: 20px 40px;
+            /* زخرفة خلفية خفيفة */
+            background: radial-gradient(circle, transparent 20%, rgba(184, 134, 11, 0.05) 80%);
+        }
+
+        /* زوايا الزينة */
+        .corner { position: absolute; width: 60px; height: 60px; border: 4px solid var(--primary-gold); }
+        .corner-tl { top: -3px; left: -3px; border-right: none; border-bottom: none; }
+        .corner-tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: -3px; left: -3px; border-right: none; border-top: none; }
+        .corner-br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
+
+        /* الهيدر */
+        .header { text-align: center; width: 100%; margin-top: 10px;}
+        .header img { height: 130px; margin-bottom: 10px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));}
+        .header h1 { font-family: 'Aref Ruqaa', serif; color: var(--primary-green); font-size: 34px; font-weight: 700; margin-bottom: 5px;}
+        .header h2 { color: var(--primary-gold); font-size: 22px; font-weight: 700; letter-spacing: 1px;}
+
+        /* المحتوى */
+        .content { text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; padding: 10px 0;}
+        .content h3 { font-family: 'Amiri', serif; font-size: 45px; color: var(--primary-green); margin-bottom: 20px; letter-spacing: 3px; position: relative;}
+        .content h3::after { content: ''; display: block; width: 150px; height: 2px; background: var(--primary-gold); margin: 10px auto 0; }
+        
+        .cert-text { font-size: 24px; color: var(--text-dark); line-height: 1.8; font-weight: 500;}
+        .cert-text strong { font-family: 'Amiri', serif; font-size: 38px; color: var(--primary-green); border-bottom: 2px dashed var(--primary-gold); padding: 0 20px; display: inline-block; margin: 10px 0;}
+        .cert-text .course-name { font-size: 32px; color: var(--primary-gold); font-weight: 800; display: inline-block; margin: 15px 10px; padding: 5px 20px; background: rgba(184, 134, 11, 0.1); border-radius: 8px;}
+
+        /* التذييل */
+        .footer { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 40px; margin-bottom: 20px;}
+        
+        .qr-section { text-align: center; }
+        .qr-section p { font-size: 14px; color: #555; margin-top: 5px; font-weight: bold;}
+        
+        .signature { text-align: center; position: relative; width: 250px; height: 140px;}
+        .signature .stamp-img { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); height: 120px; opacity: 0.85; z-index: 1;}
+        .signature p { font-size: 16px; font-weight: bold; color: var(--primary-green); margin-bottom: 50px;}
+        .signature .line { width: 220px; border-bottom: 2px solid var(--primary-green); margin: 0 auto; position: relative; z-index: 2;}
+        .signature span { font-size: 18px; color: var(--text-dark); font-weight: bold; display: block; margin-top: 5px; position: relative; z-index: 2;}
+
+        /* أزرار التحكم */
+        .controls { position: fixed; top: 20px; left: 20px; display: flex; gap: 15px; z-index: 1000; }
+        .btn { padding: 15px 30px; border: none; border-radius: 10px; font-family: inherit; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: 0.3s; }
+        .btn-print { background-color: var(--primary-gold); color: white; }
+        .btn-print:hover { background-color: #9a6f08; transform: translateY(-2px);}
+        .btn-back { background-color: white; color: var(--primary-green); border: 2px solid var(--primary-green); }
+        .btn-back:hover { background-color: #f0f0f0; transform: translateY(-2px);}
+
+        /* إعدادات الطباعة المهمة جداً */
+        @media print {
+            body { background-color: white; padding: 0; display: block; }
+            .certificate-container { box-shadow: none; width: 100%; height: 100vh; margin: 0; padding: 0; }
+            .controls { display: none; }
+            /* إجبار المتصفح على الطباعة العرضية (Landscape) وإزالة الهوامش */
+            @page { 
+                size: A4 landscape; 
+                margin: 0; 
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="controls"><button class="btn btn-print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button><button class="btn btn-back" onclick="window.location.href='employee.html'">العودة للملف</button></div>
+
+    <div class="controls">
+        <button class="btn btn-print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+        <button class="btn btn-back" onclick="window.location.href='employee.html'">العودة للملف</button>
+    </div>
+
     <div class="certificate-container">
         <div class="border-outer">
             <div class="border-inner">
-                <div class="corner corner-tl"></div><div class="corner corner-tr"></div><div class="corner corner-bl"></div><div class="corner corner-br"></div>
-                <div class="header"><img src="logo.png" alt="شعار الهيئة" id="certLogo"><h1>هيئة الدفاع المدني والإسعاف</h1><h2>إدارة التدريب والتأهيل</h2></div>
-                <div class="content">
-                    <h3>شــهــادة تــدريــب</h3>
-                    <div class="cert-text">تشهد إدارة التدريب بأن المسعف:<br><strong id="empName">...</strong><br>( الرقم العسكري: <span id="empId">...</span> ) - برتبة ( <span id="empRank">...</span> )<br><br>قد أتم بنجاح الدورة التدريبية التالية:<span class="course-name" id="courseType">...</span><br>وقد اجتاز جميع المتطلبات النظرية والعملية بنجاح.</div>
+                <!-- الزوايا -->
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+
+                <!-- الهيدر -->
+                <div class="header">
+                    <img src="logo.png" alt="شعار الهيئة" id="certLogo">
+                    <h1>هيئة الدفاع المدني والإسعاف</h1>
+                    <h2>إدارة التدريب والتأهيل</h2>
                 </div>
+
+                <!-- المحتوى -->
+                <div class="content">
+                    <h3>شهــادة تـدريـب</h3>
+                    <div class="cert-text">
+                        تشهد إدارة التدريب بأن المسعف:
+                        <br>
+                        <strong id="empName">جاري التحميل...</strong>
+                        <br>
+                        ( الرقم العسكري: <span id="empId">...</span> ) - برتبة ( <span id="empRank">...</span> )
+                        <br><br>
+                        قد أتم بنجاح الدورة التدريبية التالية:
+                        <br>
+                        <span class="course-name" id="courseType">...</span>
+                        <br>
+                        وقد اجتاز جميع المتطلبات النظرية والعملية بنجاح.
+                    </div>
+                </div>
+
+                <!-- التذييل -->
                 <div class="footer">
-                    <div class="qr-section"><div id="qrcode"></div><p>امسح للتحقق</p></div>
-                    <div class="signature"><img id="stampImage" class="stamp-img" src="" alt="" style="display:none;"><p style="font-weight:bold; color:#333; margin-bottom:5px;">تاريخ الإصدار: <span id="issueDate"></span></p><div class="line"></div><span>مدير إدارة التدريب</span></div>
+                    <div class="qr-section">
+                        <div id="qrcode"></div>
+                        <p>امسح للتحقق من الشهادة</p>
+                    </div>
+                    
+                    <div class="signature">
+                        <!-- الختم الديناميكي -->
+                        <img id="stampImage" class="stamp-img" src="" alt="" style="display:none;">
+                        <p>تاريخ الإصدار: <span id="issueDate"></span></p>
+                        <div class="line"></div>
+                        <span>مدير إدارة التدريب</span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-        const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
-        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
-        const urlParams = new URLSearchParams(window.location.search); const certId = urlParams.get('id');
-        if (certId) { loadCertificate(certId); } else { alert("خطأ: لم يتم العثور على رقم الشهادة."); }
+
+        const firebaseConfig = { 
+            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", 
+            authDomain: "ems-courses-3f90d.firebaseapp.com", 
+            projectId: "ems-courses-3f90d", 
+            storageBucket: "ems-courses-3f90d.firebasestorage.app", 
+            messagingSenderId: "164619640421", 
+            appId: "1:164619640421:web:94342aa932d996e415308c" 
+        };
+        
+        const app = initializeApp(firebaseConfig); 
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search); 
+        const certId = urlParams.get('id');
+
+        if (certId) { 
+            loadCertificate(certId); 
+        } else { 
+            alert("خطأ: لم يتم العثور على رقم الشهادة."); 
+        }
+
         async function loadCertificate(id) {
             try {
+                // 1. جلب الإعدادات (الشعار والختم)
                 const settingsDoc = await getDoc(doc(db, "settings", "systemConfig"));
                 if(settingsDoc.exists()) {
                     const settings = settingsDoc.data();
                     if(settings.logoUrl) document.getElementById('certLogo').src = settings.logoUrl;
-                    if(settings.stampUrl) { const stampImg = document.getElementById('stampImage'); stampImg.src = settings.stampUrl; stampImg.style.display = 'block'; }
+                    if(settings.stampUrl) { 
+                        const stampImg = document.getElementById('stampImage'); 
+                        stampImg.src = settings.stampUrl; 
+                        stampImg.style.display = 'block'; 
+                    }
                 }
-                const certDoc = await getDoc(doc(db, "certificates", id)); if (!certDoc.exists()) { alert("الشهادة غير موجودة!"); return; }
+
+                // 2. جلب بيانات الشهادة
+                const certDoc = await getDoc(doc(db, "certificates", id)); 
+                if (!certDoc.exists()) { alert("الشهادة غير موجودة!"); return; }
                 const certData = certDoc.data();
+
+                // 3. جلب بيانات المسعف
                 const userDoc = await getDoc(doc(db, "users", certData.userId));
                 const userData = userDoc.exists() ? userDoc.data() : { fullName: 'غير معروف', employeeId: '-', rank: '-' };
-                document.getElementById('empName').innerText = userData.fullName; document.getElementById('empId').innerText = userData.employeeId;
-                document.getElementById('empRank').innerText = userData.rank; document.getElementById('courseType').innerText = certData.type; document.getElementById('issueDate').innerText = certData.issueDate;
-                new QRCode(document.getElementById('qrcode'), { text: `الاسم: ${userData.fullName}\nالدورة: ${certData.type}\nالانتهاء: ${certData.expiryDate}`, width: 100, height: 100, colorDark : "#3b4d3a", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
+
+                // 4. تعبئة البيانات
+                document.getElementById('empName').innerText = userData.fullName; 
+                document.getElementById('empId').innerText = userData.employeeId;
+                document.getElementById('empRank').innerText = userData.rank; 
+                document.getElementById('courseType').innerText = certData.type; 
+                document.getElementById('issueDate').innerText = certData.issueDate;
+
+                // 5. توليد الباركود
+                new QRCode(document.getElementById('qrcode'), { 
+                    text: `الاسم: ${userData.fullName}\nالدورة: ${certData.type}\nالانتهاء: ${certData.expiryDate}`, 
+                    width: 120, 
+                    height: 120, 
+                    colorDark : "#2e402c", 
+                    colorLight : "#ffffff", 
+                    correctLevel : QRCode.CorrectLevel.H 
+                });
+
             } catch (error) { console.error(error); }
         }
     </script>
