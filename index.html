@@ -7,24 +7,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-green: #2e402c;
-            --primary-gold: #c5a059;
-            --bg-light: #f4f6f5;
+            /* اللون المطلوب 151-141-92 */
+            --main-color: rgb(151, 141, 92); 
+            --main-dark: rgb(110, 100, 65); 
             --text-dark: #2c3e50;
+            --bg-light: #f8f9fa;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
         
         body {
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             background-color: var(--bg-light);
-            overflow: hidden;
+            margin: 0;
+            /* إزالة التصغير في الجوال */
+            -webkit-text-size-adjust: 100%; 
         }
 
         /* القسم الأيمن: الهوية المؤسسية (يختفي في الجوال) */
         .brand-section {
             flex: 1;
-            background: linear-gradient(135deg, var(--primary-green) 0%, #1a2619 100%);
+            background: linear-gradient(135deg, var(--main-color) 0%, var(--main-dark) 100%);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -35,15 +38,13 @@
             padding: 40px;
         }
 
-        /* زخارف خلفية متحركة */
         .brand-section::before {
             content: '';
             position: absolute;
             width: 200%;
             height: 200%;
-            background: radial-gradient(circle, rgba(197, 160, 89, 0.1) 0%, transparent 60%);
-            top: -50%;
-            left: -50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            top: -50%; left: -50%;
             animation: rotate 20s linear infinite;
         }
 
@@ -53,34 +54,23 @@
         }
 
         .brand-content {
-            position: relative;
-            z-index: 2;
-            text-align: center;
+            position: relative; z-index: 2; text-align: center;
             animation: fadeInDown 1s ease-out;
         }
 
         .brand-content img {
-            height: 180px;
-            margin-bottom: 30px;
-            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
-            background: white;
-            padding: 15px;
-            border-radius: 20px;
+            height: 200px; margin-bottom: 30px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+            background: white; padding: 20px; border-radius: 20px;
         }
 
         .brand-content h1 {
-            font-size: 36px;
-            font-weight: 800;
-            margin-bottom: 15px;
-            color: var(--primary-gold);
-            letter-spacing: 1px;
+            font-size: 40px; font-weight: 800; margin-bottom: 15px; color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
         }
 
         .brand-content p {
-            font-size: 18px;
-            color: #ccc;
-            max-width: 400px;
-            line-height: 1.6;
+            font-size: 20px; color: #f0f0f0; max-width: 500px; line-height: 1.6;
         }
 
         /* القسم الأيسر: نموذج تسجيل الدخول */
@@ -90,151 +80,101 @@
             justify-content: center;
             align-items: center;
             position: relative;
-            background-color: var(--bg-light);
+            padding: 20px;
         }
 
         .login-box {
             width: 100%;
-            max-width: 420px;
-            padding: 40px;
+            /* تكبير العرض ليكون واضحاً في الجوال */
+            max-width: 450px; 
+            padding: 45px 35px;
             background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
-            border-top: 6px solid var(--primary-gold);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--main-color);
             animation: fadeInUp 1s ease-out;
-            position: relative;
-            z-index: 2;
+            position: relative; z-index: 2;
         }
 
-        /* شعار صغير يظهر فقط في الجوال */
-        .mobile-logo {
-            display: none;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .mobile-logo img { height: 80px; }
+        .mobile-logo { display: none; text-align: center; margin-bottom: 25px; }
+        .mobile-logo img { height: 100px; }
 
         .login-box h2 {
-            color: var(--primary-green);
-            font-size: 28px;
-            font-weight: 800;
-            margin-bottom: 30px;
-            text-align: center;
+            color: var(--main-dark); font-size: 32px; font-weight: 800;
+            margin-bottom: 35px; text-align: center;
         }
 
-        .form-group {
-            margin-bottom: 20px;
-            text-align: right;
-        }
+        .form-group { margin-bottom: 25px; text-align: right; }
 
         .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-weight: 700;
-            font-size: 14px;
+            display: block; margin-bottom: 10px; color: #444;
+            font-weight: 700; font-size: 16px;
         }
 
         .form-control {
-            width: 100%;
-            padding: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 16px;
-            transition: all 0.3s ease;
+            width: 100%; 
+            padding: 16px; /* تكبير المساحة الداخلية */
+            border: 2px solid #e0e0e0; 
+            border-radius: 12px;
+            font-family: inherit; 
+            font-size: 18px; /* تكبير الخط */
+            transition: all 0.3s ease; 
             background: #f9f9f9;
         }
 
         .form-control:focus {
-            outline: none;
-            border-color: var(--primary-gold);
-            background: white;
-            box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.1);
+            outline: none; border-color: var(--main-color);
+            background: white; box-shadow: 0 0 0 4px rgba(151, 141, 92, 0.15);
         }
 
         .btn-login {
-            width: 100%;
-            padding: 16px;
-            background-color: var(--primary-green);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 18px;
-            font-weight: 700;
-            margin-top: 10px;
-            transition: all 0.3s ease;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
+            width: 100%; 
+            padding: 18px; /* تكبير زر الدخول */
+            background-color: var(--main-dark);
+            color: white; border: none; border-radius: 12px;
+            cursor: pointer; font-size: 20px; font-weight: 700;
+            margin-top: 15px; transition: all 0.3s ease;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
         }
 
         .btn-login:hover {
-            background-color: #1a2619;
+            background-color: #4a5434;
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(46, 64, 44, 0.2);
+            box-shadow: 0 10px 20px rgba(151, 141, 92, 0.3);
         }
 
-        #message {
-            margin-top: 20px;
-            font-weight: 700;
-            font-size: 15px;
-            text-align: center;
-        }
+        #message { margin-top: 20px; font-weight: 700; font-size: 16px; text-align: center; }
 
         .admin-link {
-            margin-top: 25px;
-            display: block;
-            font-size: 14px;
-            color: #888;
-            cursor: pointer;
-            text-align: center;
-            transition: 0.3s;
-            text-decoration: none;
+            margin-top: 30px; display: block; font-size: 15px;
+            color: #777; cursor: pointer; text-align: center; transition: 0.3s; text-decoration: none;
         }
-        
-        .admin-link:hover {
-            color: var(--primary-green);
-            text-decoration: underline;
-        }
+        .admin-link:hover { color: var(--main-dark); text-decoration: underline; }
 
-        /* حركات الدخول */
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
 
         /* التجاوب مع الجوال */
         @media (max-width: 900px) {
             body {
                 flex-direction: column;
-                overflow-y: auto;
-                background: linear-gradient(135deg, var(--primary-green) 0%, #1a2619 100%);
+                /* تعبئة الخلفية باللون المطلوب */
+                background: linear-gradient(135deg, var(--main-color) 0%, var(--main-dark) 100%);
+                padding: 20px 15px;
             }
-            .brand-section {
-                display: none; /* إخفاء القسم المؤسسي الكبير في الجوال */
+            .brand-section { display: none; }
+            .login-section { background: transparent; padding: 0; flex: none; width: 100%; margin-top: 20px; margin-bottom: 20px;}
+            .login-box { 
+                box-shadow: 0 25px 60px rgba(0,0,0,0.3); 
+                padding: 35px 25px; /* تحسين المساحة في الجوال */
+                max-width: 100%;
             }
-            .login-section {
-                background: transparent;
-                padding: 20px;
-            }
-            .login-box {
-                box-shadow: 0 15px 40px rgba(0,0,0,0.3);
-            }
-            .mobile-logo {
-                display: block; /* إظهار الشعار الصغير */
-            }
+            .mobile-logo { display: block; }
             .mobile-logo img {
-                background: white;
-                padding: 10px;
-                border-radius: 12px;
+                background: white; padding: 10px; border-radius: 15px;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.1);
             }
+            .login-box h2 { font-size: 28px; margin-bottom: 25px; }
         }
     </style>
 </head>
@@ -243,7 +183,7 @@
     <!-- القسم الأيمن: الهوية -->
     <div class="brand-section">
         <div class="brand-content">
-            <img src="logo.png" alt="شعار الهيئة" onerror="this.src='https://via.placeholder.com/180?text=Logo'">
+            <img src="logo.png" alt="شعار الهيئة" onerror="this.src='https://via.placeholder.com/200?text=Logo'">
             <h1>هيئة الدفاع المدني والإسعاف</h1>
             <p>نظام إدارة التدريب والتأهيل الإلكتروني. بوابة متكاملة لإدارة الدورات، الشهادات، وجاهزية المسعفين.</p>
         </div>
@@ -252,14 +192,12 @@
     <!-- القسم الأيسر: الدخول -->
     <div class="login-section">
         <div class="login-box">
-            <!-- الشعار الخاص بالجوال -->
             <div class="mobile-logo">
-                <img src="logo.png" alt="الشعار" onerror="this.src='https://via.placeholder.com/80?text=Logo'">
+                <img src="logo.png" alt="الشعار" onerror="this.src='https://via.placeholder.com/100?text=Logo'">
             </div>
 
             <h2>تسجيل الدخول</h2>
             
-            <!-- نموذج دخول المسعفين -->
             <div id="empLoginForm">
                 <div class="form-group">
                     <label>الرقم العسكري</label>
@@ -274,7 +212,6 @@
                 </button>
             </div>
 
-            <!-- نموذج دخول الإدارة (مخفي افتراضياً) -->
             <div id="adminLoginForm" style="display: none;">
                 <div class="form-group">
                     <label>البريد الإلكتروني للإدارة</label>
@@ -307,12 +244,10 @@
             const empForm = document.getElementById('empLoginForm');
             const adminForm = document.getElementById('adminLoginForm');
             if(empForm.style.display === 'none') { 
-                empForm.style.display = 'block'; 
-                adminForm.style.display = 'none'; 
+                empForm.style.display = 'block'; adminForm.style.display = 'none'; 
                 document.querySelector('.admin-link').innerText = 'تسجيل دخول الإدارة';
             } else { 
-                empForm.style.display = 'none'; 
-                adminForm.style.display = 'block'; 
+                empForm.style.display = 'none'; adminForm.style.display = 'block'; 
                 document.querySelector('.admin-link').innerText = 'رجوع لدخول المسعفين';
             }
         };
