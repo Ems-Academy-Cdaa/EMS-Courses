@@ -150,4 +150,288 @@
         </div>
 
         <div id="employees" class="tab-content">
-            <div class="page-header"><h1 class="page
+            <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
+            
+            <div class="card" id="editEmployeeCard" style="display: none;">
+                <h3>تعديل بيانات المسعف</h3>
+                <input type="hidden" id="editEmpUid">
+                <div class="form-grid">
+                    <div class="form-group"><label>الاسم الثلاثي</label><input type="text" id="editEmpName" class="form-control" required></div>
+                    <div class="form-group"><label>الرقم العسكري</label><input type="text" id="editEmpId" class="form-control" required></div>
+                    <div class="form-group">
+                        <label>الرتبة العسكرية</label>
+                        <select id="editEmpRank" class="form-control" required>
+                            <option value="جندي">جندي</option>
+                            <option value="عريف">عريف</option>
+                            <option value="رقيب">رقيب</option>
+                            <option value="رقيب أول">رقيب أول</option>
+                            <option value="وكيل">وكيل</option>
+                            <option value="وكيل أول">وكيل أول</option>
+                            <option value="ملازم">ملازم</option>
+                            <option value="ملازم أول">ملازم أول</option>
+                            <option value="نقيب">نقيب</option>
+                            <option value="رائد">رائد</option>
+                            <option value="مقدم">مقدم</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المسمى الوظيفي</label>
+                        <select id="editEmpJob" class="form-control" required>
+                            <option value="فني طوارئ طبية">فني طوارئ طبية</option>
+                            <option value="مساعد صحي">مساعد صحي</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المحافظة</label>
+                        <select id="editEmpGov" class="form-control" required>
+                            <option value="مسقط">مسقط</option>
+                            <option value="ظفار">ظفار</option>
+                            <option value="مسندم">مسندم</option>
+                            <option value="البريمي">البريمي</option>
+                            <option value="الداخلية">الداخلية</option>
+                            <option value="شمال الباطنة">شمال الباطنة</option>
+                            <option value="جنوب الباطنة">جنوب الباطنة</option>
+                            <option value="شمال الشرقية">شمال الشرقية</option>
+                            <option value="جنوب الشرقية">جنوب الشرقية</option>
+                            <option value="الظاهرة">الظاهرة</option>
+                            <option value="الوسطى">الوسطى</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-primary" id="updateEmpBtn">تحديث البيانات</button>
+                <button class="btn-sm btn-delete" onclick="document.getElementById('editEmployeeCard').style.display='none'" style="margin-top:10px; width:100%; padding:12px;">إلغاء التعديل</button>
+            </div>
+
+            <div class="card">
+                <h3>قائمة المسعفين المسجلين</h3>
+                <input type="text" id="searchEmployee" class="search-bar" placeholder="🔍 ابحث بالاسم، الرقم، الرتبة، أو المحافظة...">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الرقم</th>
+                                <th>الاسم</th>
+                                <th>الرتبة</th>
+                                <th>المسمى الوظيفي</th>
+                                <th>المحافظة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTableBody"><tr><td colspan="6" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings" class="tab-content">
+            <div class="page-header"><h1 class="page-title">إعدادات النظام</h1></div>
+            <div class="card"><h3>قيد التطوير</h3><p style="color: #666;">قريباً...</p></div>
+        </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
+            authDomain: "ems-courses-3f90d.firebaseapp.com",
+            projectId: "ems-courses-3f90d",
+            storageBucket: "ems-courses-3f90d.firebasestorage.app",
+            messagingSenderId: "164619640421",
+            appId: "1:164619640421:web:94342aa932d996e415308c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const currentYear = new Date().getFullYear();
+        let allEmployeesData = [];
+
+        window.switchTab = (tabId, element) => {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if(element) element.classList.add('active');
+            
+            if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
+            
+            if(tabId === 'employees') loadEmployees();
+        };
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.style.background = isError ? '#d32f2f' : 'var(--primary-green)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) window.location.href = 'index.html';
+            else loadCourses();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            signOut(auth).then(() => window.location.href = 'index.html');
+        });
+
+        // ================= الدورات =================
+        document.getElementById('courseType').addEventListener('change', async (e) => {
+            const type = e.target.value;
+            const codeInput = document.getElementById('courseCode');
+            const editId = document.getElementById('editCourseId').value;
+            if(!type || editId) return;
+            const q = query(collection(db, "courses"), where("type", "==", type));
+            const snapshot = await getDocs(q);
+            codeInput.value = `${type}-${currentYear}-${(snapshot.size + 1).toString().padStart(3, '0')}`;
+        });
+
+        document.getElementById('saveCourseBtn').addEventListener('click', async () => {
+            const editId = document.getElementById('editCourseId').value;
+            const data = {
+                type: document.getElementById('courseType').value,
+                code: document.getElementById('courseCode').value,
+                instructor: document.getElementById('courseInstructor').value,
+                location: document.getElementById('courseLocation').value,
+                startDate: document.getElementById('courseStartDate').value,
+                endDate: document.getElementById('courseEndDate').value,
+                time: document.getElementById('courseTime').value,
+                capacity: parseInt(document.getElementById('courseCapacity').value),
+                createdAt: new Date()
+            };
+            if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
+            try {
+                if (editId) {
+                    await updateDoc(doc(db, "courses", editId), data);
+                    showToast('تم تعديل الدورة بنجاح');
+                    document.getElementById('editCourseId').value = '';
+                } else {
+                    await addDoc(collection(db, "courses"), data);
+                    showToast('تم إضافة الدورة بنجاح');
+                }
+                document.querySelectorAll('.form-control').forEach(el => el.value = '');
+            } catch (error) { showToast('خطأ: ' + error.message, true); }
+        });
+
+        window.loadCourses = () => {
+            const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
+            onSnapshot(q, (snapshot) => {
+                const tbody = document.getElementById('coursesTableBody');
+                tbody.innerHTML = '';
+                if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد دورات.</td></tr>'; return; }
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${d.code}</strong></td>
+                            <td>${d.type}</td>
+                            <td>${d.startDate} إلى ${d.endDate}</td>
+                            <td>${d.location}</td>
+                            <td>${d.capacity}</td>
+                            <td>
+                                <button class="btn-sm btn-edit" onclick='editCourse("${docSnap.id}", ${JSON.stringify(d)})'>تعديل</button>
+                                <button class="btn-sm btn-delete" onclick="deleteCourse('${docSnap.id}')">حذف</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+        };
+
+        window.editCourse = (id, data) => {
+            document.getElementById('editCourseId').value = id;
+            document.getElementById('courseType').value = data.type;
+            document.getElementById('courseCode').value = data.code;
+            document.getElementById('courseInstructor').value = data.instructor;
+            document.getElementById('courseLocation').value = data.location;
+            document.getElementById('courseStartDate').value = data.startDate;
+            document.getElementById('courseEndDate').value = data.endDate;
+            document.getElementById('courseTime').value = data.time;
+            document.getElementById('courseCapacity').value = data.capacity;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('وضع التعديل مفعل');
+        };
+
+        window.deleteCourse = async (id) => {
+            if(confirm('هل أنت متأكد من حذف هذه الدورة؟')) {
+                await deleteDoc(doc(db, "courses", id));
+                showToast('تم الحذف');
+            }
+        };
+
+        // ================= المسعفين =================
+        window.loadEmployees = () => {
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                allEmployeesData = [];
+                snapshot.forEach((docSnap) => { allEmployeesData.push({ id: docSnap.id, ...docSnap.data() }); });
+                renderEmployeesTable(allEmployeesData);
+            });
+        };
+
+        function renderEmployeesTable(dataArray) {
+            const tbody = document.getElementById('employeesTableBody');
+            tbody.innerHTML = '';
+            if(dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد نتائج.</td></tr>'; return; }
+            dataArray.forEach((u) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${u.employeeId || '-'}</strong></td>
+                        <td>${u.fullName || 'غير مكتمل'}</td>
+                        <td>${u.rank || '-'}</td>
+                        <td>${u.jobTitle || '-'}</td>
+                        <td>${u.governorate || '-'}</td>
+                        <td>
+                            <button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>
+                            <a href="https://console.firebase.google.com/project/ems-courses-3f90d/authentication/users" target="_blank" class="btn-sm btn-password" style="text-decoration:none;">كلمة المرور</a>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('searchEmployee').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allEmployeesData.filter(u => 
+                (u.fullName && u.fullName.toLowerCase().includes(term)) ||
+                (u.employeeId && u.employeeId.includes(term)) ||
+                (u.rank && u.rank.includes(term)) ||
+                (u.jobTitle && u.jobTitle.includes(term)) ||
+                (u.governorate && u.governorate.includes(term))
+            );
+            renderEmployeesTable(filtered);
+        });
+
+        window.editEmployee = (uid) => {
+            const emp = allEmployeesData.find(u => u.id === uid);
+            if(!emp) return;
+            document.getElementById('editEmpUid').value = emp.id;
+            document.getElementById('editEmpName').value = emp.fullName || '';
+            document.getElementById('editEmpId').value = emp.employeeId || '';
+            document.getElementById('editEmpRank').value = emp.rank || 'جندي';
+            document.getElementById('editEmpJob').value = emp.jobTitle || 'فني طوارئ طبية';
+            document.getElementById('editEmpGov').value = emp.governorate || 'مسقط';
+            document.getElementById('editEmployeeCard').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        document.getElementById('updateEmpBtn').addEventListener('click', async () => {
+            const uid = document.getElementById('editEmpUid').value;
+            try {
+                await updateDoc(doc(db, "users", uid), {
+                    fullName: document.getElementById('editEmpName').value,
+                    employeeId: document.getElementById('editEmpId').value,
+                    rank: document.getElementById('editEmpRank').value,
+                    jobTitle: document.getElementById('editEmpJob').value,
+                    governorate: document.getElementById('editEmpGov').value
+                });
+                showToast('تم تحديث البيانات بنجاح');
+                document.getElementById('editEmployeeCard').style.display = 'none';
+            } catch (error) { showToast('خطأ: ' + error.message, true); }
+        });
+    </script>
+</body>
+</html>
