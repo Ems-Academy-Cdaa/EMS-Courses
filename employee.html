@@ -28,6 +28,9 @@
         
         .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
         
+        /* شاشة التحميل */
+        #loadingScreen { text-align: center; padding: 50px; font-size: 20px; color: var(--primary-green); font-weight: bold; }
+
         /* الواجهة الرئيسية */
         #mainInterface { display: none; }
         
@@ -96,11 +99,16 @@
     </nav>
 
     <div class="container">
+        <!-- شاشة التحميل -->
+        <div id="loadingScreen">
+            جاري التحقق من بياناتك... ⏳
+        </div>
+
         <!-- الواجهة الرئيسية -->
         <div id="mainInterface">
             <div class="welcome-card">
                 <div>
-                    <h2>مرحباً، <span id="displayName">جاري التحميل...</span></h2>
+                    <h2>مرحباً، <span id="displayName"></span></h2>
                     <p id="displayJob"></p>
                 </div>
                 <div style="font-size: 40px;">👨‍⚕️</div>
@@ -169,31 +177,45 @@
 
         // 1. التحقق من الدخول عبر الكود (LocalStorage)
         async function checkAuthAndLoadData() {
+            // جلب الرقم العسكري من ذاكرة المتصفح بعد تسجيل الدخول من الصفحة الرئيسية
             const empId = localStorage.getItem('employeeId');
-            const empCode = localStorage.getItem('accessCode');
 
-            if (!empId || !empCode) {
-                window.location.href = 'index.html'; // إذا لم يسجل دخول، عوده لصفحة الدخول
+            if (!empId) {
+                // إذا لم يسجل دخول، عوده لصفحة الدخول فوراً
+                window.location.href = 'index.html'; 
                 return;
             }
 
             try {
+                // جلب بيانات المسعف من قاعدة البيانات باستخدام رقمه العسكري
                 const userDoc = await getDoc(doc(db, "users", empId));
+                
                 if (userDoc.exists()) {
                     const data = userDoc.data();
-                    if(data.accessCode !== empCode) throw new Error("كود غير صحيح");
-                    if(data.status === 'inactive') throw new Error("الحساب موقوف");
+                    
+                    // التأكد من أن الحساب غير موقوف
+                    if(data.status === 'inactive') {
+                        localStorage.clear();
+                        alert("هذا الحساب موقوف. يرجى مراجعة الإدارة.");
+                        window.location.href = 'index.html';
+                        return;
+                    }
 
                     currentUser = { id: empId, ...data };
                     
-                    // عرض الواجهة
+                    // إخفاء شاشة التحميل وإظهار الواجهة
+                    document.getElementById('loadingScreen').style.display = 'none';
                     document.getElementById('mainInterface').style.display = 'block';
+                    
+                    // عرض البيانات
                     document.getElementById('displayName').innerText = currentUser.fullName;
                     document.getElementById('displayJob').innerText = `${currentUser.rank} - ${currentUser.jobTitle}`;
                     
+                    // تحميل الشهادات والدورات
                     loadCertificates();
                     loadCourses();
                 } else {
+                    // إذا لم يجد بيانات المسعف، عوده للدخول
                     localStorage.clear(); 
                     window.location.href = 'index.html';
                 }
@@ -290,7 +312,7 @@
                     const card = document.createElement('div');
                     card.className = 'course-card';
                     
-                    // ملاحظة: نستخدم currentUser.id هنا لربط التسجيل بالمسعف
+                    // ربط التسجيل برقم المسعف
                     const registrationId = `${courseId}_${currentUser.id}`;
                     const regDocRef = doc(db, "registrations", registrationId);
                     
@@ -333,7 +355,6 @@
             try {
                 await setDoc(doc(db, "registrations", regId), { 
                     courseId, 
-                    userEmail: currentUser.email || '', 
                     userId: currentUser.id, 
                     status: 'confirmed', 
                     updatedAt: serverTimestamp() 
@@ -357,7 +378,6 @@
             try {
                 await setDoc(doc(db, "registrations", regId), { 
                     courseId: currentCourseToDecline, 
-                    userEmail: currentUser.email || '', 
                     userId: currentUser.id, 
                     status: 'declined', 
                     reason: document.getElementById('declineReason').value, 
