@@ -28,17 +28,6 @@
         
         .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
         
-        /* الملف الشخصي */
-        #profileSetup { display: none; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 6px solid var(--primary-gold); margin-top: 20px; }
-        #profileSetup h2 { color: var(--primary-green); margin-bottom: 20px; text-align: center; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #555; }
-        .form-control { width: 100%; padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; font-size: 16px; }
-        .form-control:focus { outline: none; border-color: var(--primary-gold); }
-        .row { display: flex; gap: 15px; }
-        .row .form-group { flex: 1; }
-        .btn-primary { width: 100%; padding: 14px; background-color: var(--primary-green); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.3s; }
-        
         /* الواجهة الرئيسية */
         #mainInterface { display: none; }
         
@@ -93,7 +82,6 @@
         #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
         @media (max-width: 600px) {
-            .row { flex-direction: column; gap: 0; }
             .course-details { grid-template-columns: 1fr; }
         }
     </style>
@@ -108,74 +96,11 @@
     </nav>
 
     <div class="container">
-        <!-- إكمال الملف -->
-        <div id="profileSetup">
-            <h2>إكمال الملف الشخصي</h2>
-            <form id="profileForm">
-                <div class="form-group">
-                    <label>الرقم العسكري / الوظيفي</label>
-                    <input type="text" id="empId" class="form-control" placeholder="مثال: 123456" required>
-                </div>
-                <div class="form-group">
-                    <label>الاسم الثلاثي</label>
-                    <input type="text" id="fullName" class="form-control" placeholder="مثال: أحمد محمد علي" required>
-                </div>
-                <div class="form-group">
-                    <label>القبيلة</label>
-                    <input type="text" id="tribe" class="form-control" placeholder="القبيلة" required>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label>الرتبة العسكرية</label>
-                        <select id="rank" class="form-control" required>
-                            <option value="">اختر الرتبة...</option>
-                            <option value="جندي">جندي</option>
-                            <option value="عريف">عريف</option>
-                            <option value="رقيب">رقيب</option>
-                            <option value="رقيب أول">رقيب أول</option>
-                            <option value="وكيل">وكيل</option>
-                            <option value="وكيل أول">وكيل أول</option>
-                            <option value="ملازم">ملازم</option>
-                            <option value="ملازم أول">ملازم أول</option>
-                            <option value="نقيب">نقيب</option>
-                            <option value="رائد">رائد</option>
-                            <option value="مقدم">مقدم</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>المسمى الوظيفي</label>
-                        <select id="jobTitle" class="form-control" required>
-                            <option value="">اختر المسمى...</option>
-                            <option value="فني طوارئ طبية">فني طوارئ طبية</option>
-                            <option value="مساعد صحي">مساعد صحي</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>المحافظة</label>
-                    <select id="governorate" class="form-control" required>
-                        <option value="مسقط">مسقط</option>
-                        <option value="ظفار">ظفار</option>
-                        <option value="مسندم">مسندم</option>
-                        <option value="البريمي">البريمي</option>
-                        <option value="الداخلية">الداخلية</option>
-                        <option value="شمال الباطنة">شمال الباطنة</option>
-                        <option value="جنوب الباطنة">جنوب الباطنة</option>
-                        <option value="شمال الشرقية">شمال الشرقية</option>
-                        <option value="جنوب الشرقية">جنوب الشرقية</option>
-                        <option value="الظاهرة">الظاهرة</option>
-                        <option value="الوسطى">الوسطى</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn-primary" id="saveProfileBtn">حفظ البيانات والدخول</button>
-            </form>
-        </div>
-
         <!-- الواجهة الرئيسية -->
         <div id="mainInterface">
             <div class="welcome-card">
                 <div>
-                    <h2>مرحباً، <span id="displayName"></span></h2>
+                    <h2>مرحباً، <span id="displayName">جاري التحميل...</span></h2>
                     <p id="displayJob"></p>
                 </div>
                 <div style="font-size: 40px;">👨‍⚕️</div>
@@ -217,8 +142,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, query, orderBy, doc, setDoc, getDoc, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy, doc, getDoc, setDoc, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
@@ -230,8 +154,8 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
         const db = getFirestore(app);
+        
         let currentUser = null;
         let currentCourseToDecline = null;
 
@@ -243,66 +167,55 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                currentUser = user;
-                const userDoc = await getDoc(doc(db, "users", user.uid));
-                if (userDoc.exists()) {
-                    document.getElementById('profileSetup').style.display = 'none';
-                    document.getElementById('mainInterface').style.display = 'block';
-                    document.getElementById('displayName').innerText = userDoc.data().fullName;
-                    document.getElementById('displayJob').innerText = `${userDoc.data().rank} - ${userDoc.data().jobTitle}`;
-                    
-                    loadCertificates(); // تحميل التصاريح
-                    loadCourses();      // تحميل الدورات
-                } else {
-                    document.getElementById('profileSetup').style.display = 'block';
-                    document.getElementById('mainInterface').style.display = 'none';
-                }
-            } else { window.location.href = 'index.html'; }
-        });
+        // 1. التحقق من الدخول عبر الكود (LocalStorage)
+        async function checkAuthAndLoadData() {
+            const empId = localStorage.getItem('employeeId');
+            const empCode = localStorage.getItem('accessCode');
 
-        document.getElementById('profileForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('saveProfileBtn');
-            btn.disabled = true;
-            btn.innerText = 'جاري الحفظ...';
-
-            const userData = {
-                uid: currentUser.uid,
-                email: currentUser.email,
-                employeeId: document.getElementById('empId').value,
-                fullName: document.getElementById('fullName').value,
-                tribe: document.getElementById('tribe').value,
-                rank: document.getElementById('rank').value,
-                jobTitle: document.getElementById('jobTitle').value,
-                governorate: document.getElementById('governorate').value,
-                createdAt: serverTimestamp()
-            };
+            if (!empId || !empCode) {
+                window.location.href = 'index.html'; // إذا لم يسجل دخول، عوده لصفحة الدخول
+                return;
+            }
 
             try {
-                await setDoc(doc(db, "users", currentUser.uid), userData);
-                showToast('تم حفظ بياناتك بنجاح!');
-                document.getElementById('profileSetup').style.display = 'none';
-                document.getElementById('mainInterface').style.display = 'block';
-                document.getElementById('displayName').innerText = userData.fullName;
-                document.getElementById('displayJob').innerText = `${userData.rank} - ${userData.jobTitle}`;
-                loadCertificates();
-                loadCourses();
+                const userDoc = await getDoc(doc(db, "users", empId));
+                if (userDoc.exists()) {
+                    const data = userDoc.data();
+                    if(data.accessCode !== empCode) throw new Error("كود غير صحيح");
+                    if(data.status === 'inactive') throw new Error("الحساب موقوف");
+
+                    currentUser = { id: empId, ...data };
+                    
+                    // عرض الواجهة
+                    document.getElementById('mainInterface').style.display = 'block';
+                    document.getElementById('displayName').innerText = currentUser.fullName;
+                    document.getElementById('displayJob').innerText = `${currentUser.rank} - ${currentUser.jobTitle}`;
+                    
+                    loadCertificates();
+                    loadCourses();
+                } else {
+                    localStorage.clear(); 
+                    window.location.href = 'index.html';
+                }
             } catch (error) {
-                showToast('حدث خطأ: ' + error.message, true);
-                btn.disabled = false;
-                btn.innerText = 'حفظ البيانات والدخول';
+                console.error(error);
+                localStorage.clear();
+                window.location.href = 'index.html';
             }
-        });
+        }
 
+        // استدعاء دالة التحقق عند فتح الصفحة
+        checkAuthAndLoadData();
+
+        // 2. تسجيل الخروج (مسح الجلسة)
         document.getElementById('logoutBtn').addEventListener('click', () => {
-            signOut(auth).then(() => window.location.href = 'index.html');
+            localStorage.clear();
+            window.location.href = 'index.html';
         });
 
-        // 1. تحميل تصاريح المسعف
+        // 3. تحميل تصاريح المسعف
         function loadCertificates() {
-            const q = query(collection(db, "certificates"), where("userId", "==", currentUser.uid));
+            const q = query(collection(db, "certificates"), where("userId", "==", currentUser.id));
             onSnapshot(q, (snapshot) => {
                 const container = document.getElementById('certsContainer');
                 container.innerHTML = '';
@@ -363,7 +276,7 @@
             });
         }
 
-        // 2. تحميل الدورات
+        // 4. تحميل الدورات
         function loadCourses() {
             const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
             onSnapshot(q, (snapshot) => {
@@ -376,8 +289,11 @@
                     const courseId = courseDoc.id;
                     const card = document.createElement('div');
                     card.className = 'course-card';
-                    const registrationId = `${courseId}_${currentUser.uid}`;
+                    
+                    // ملاحظة: نستخدم currentUser.id هنا لربط التسجيل بالمسعف
+                    const registrationId = `${courseId}_${currentUser.id}`;
                     const regDocRef = doc(db, "registrations", registrationId);
+                    
                     let actionsHTML = `
                         <div class="actions" id="actions-${courseId}">
                             <button class="btn btn-confirm" onclick="confirmCourse('${courseId}')">✔ أؤكد حضوري</button>
@@ -411,21 +327,43 @@
             });
         }
 
+        // 5. تأكيد الحضور
         window.confirmCourse = async (courseId) => {
-            const regId = `${courseId}_${currentUser.uid}`;
+            const regId = `${courseId}_${currentUser.id}`;
             try {
-                await setDoc(doc(db, "registrations", regId), { courseId, userEmail: currentUser.email, userId: currentUser.uid, status: 'confirmed', updatedAt: serverTimestamp() });
+                await setDoc(doc(db, "registrations", regId), { 
+                    courseId, 
+                    userEmail: currentUser.email || '', 
+                    userId: currentUser.id, 
+                    status: 'confirmed', 
+                    updatedAt: serverTimestamp() 
+                });
                 showToast('تم تأكيد الحضور بنجاح!');
             } catch (error) { showToast('حدث خطأ', true); }
         };
 
-        window.openDeclineModal = (courseId) => { currentCourseToDecline = courseId; document.getElementById('declineModal').style.display = 'flex'; };
+        // 6. فتح نافذة الاعتذار
+        window.openDeclineModal = (courseId) => { 
+            currentCourseToDecline = courseId; 
+            document.getElementById('declineModal').style.display = 'flex'; 
+        };
+        
         document.getElementById('cancelDecline').addEventListener('click', () => document.getElementById('declineModal').style.display = 'none');
+        
+        // 7. تأكيد الاعتذار
         document.getElementById('confirmDecline').addEventListener('click', async () => {
             if(!currentCourseToDecline) return;
-            const regId = `${currentCourseToDecline}_${currentUser.uid}`;
+            const regId = `${currentCourseToDecline}_${currentUser.id}`;
             try {
-                await setDoc(doc(db, "registrations", regId), { courseId: currentCourseToDecline, userEmail: currentUser.email, userId: currentUser.uid, status: 'declined', reason: document.getElementById('declineReason').value, note: document.getElementById('declineNote').value, updatedAt: serverTimestamp() });
+                await setDoc(doc(db, "registrations", regId), { 
+                    courseId: currentCourseToDecline, 
+                    userEmail: currentUser.email || '', 
+                    userId: currentUser.id, 
+                    status: 'declined', 
+                    reason: document.getElementById('declineReason').value, 
+                    note: document.getElementById('declineNote').value, 
+                    updatedAt: serverTimestamp() 
+                });
                 showToast('تم تسجيل اعتذارك');
                 document.getElementById('declineModal').style.display = 'none';
             } catch (error) { showToast('حدث خطأ', true); }
