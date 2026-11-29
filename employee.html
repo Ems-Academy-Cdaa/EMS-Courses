@@ -37,6 +37,11 @@
         .welcome-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; border-right: 6px solid var(--primary-gold); display: flex; justify-content: space-between; align-items: center;}
         .welcome-card h2 { color: var(--primary-green); margin-bottom: 5px; }
         .welcome-card p { color: #666; font-weight: 500;}
+
+        /* التبويبات */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .tab-btn { background: none; border: none; font-family: inherit; font-size: 18px; font-weight: 700; color: #888; cursor: pointer; padding: 10px 20px; transition: 0.3s; border-radius: 8px 8px 0 0; }
+        .tab-btn.active { color: var(--primary-green); background: #e8ebe9; border-bottom: 3px solid var(--primary-gold); }
         
         .section-title { color: var(--primary-green); font-size: 22px; margin-bottom: 15px; border-bottom: 2px solid var(--primary-gold); display: inline-block; padding-bottom: 5px; }
 
@@ -53,24 +58,26 @@
         .cert-details { font-size: 14px; color: #555; margin-bottom: 5px; display: flex; justify-content: space-between;}
         .cert-days { font-weight: bold; margin-top: 10px; text-align: center; padding: 8px; border-radius: 6px; background: #f9f9f9;}
         
-        /* زر الشهادة */
         .btn-view-cert { display: block; text-align: center; margin-top: 15px; background: var(--primary-green); color: white; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: 0.3s; }
         .btn-view-cert:hover { background: #2c3b2b; }
 
         /* الدورات */
         .course-list { display: flex; flex-direction: column; gap: 20px; }
-        .course-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .course-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-right: 5px solid var(--primary-gold); transition: 0.3s; }
+        .course-card:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
         .course-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
         .course-title { font-size: 20px; font-weight: 800; color: var(--primary-green); }
-        .course-badge { background: var(--primary-gold); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .course-badge { background: var(--primary-green); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
         .course-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; font-size: 15px; color: #555; }
         .actions { display: flex; gap: 10px; border-top: 1px solid #eee; padding-top: 15px; }
-        .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 5px;}
         .btn-confirm { background-color: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7; }
+        .btn-confirm:hover { background-color: #c8e6c9; }
         .btn-decline { background-color: #ffebee; color: var(--danger); border: 2px solid #ffcdd2; }
-        .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; margin-top: 10px; width: 100%; text-align: center;}
-        .status-confirmed { background: #e8f5e9; color: #2e7d32; }
-        .status-declined { background: #ffebee; color: var(--danger); }
+        .btn-decline:hover { background-color: #ffcdd2; }
+        .status-badge { display: inline-block; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 15px; width: 100%; text-align: center;}
+        .status-confirmed { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
+        .status-declined { background: #ffebee; color: var(--danger); border: 1px solid #ffcdd2;}
         
         /* Modal */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
@@ -86,6 +93,8 @@
 
         @media (max-width: 600px) {
             .course-details { grid-template-columns: 1fr; }
+            .tabs { flex-direction: column; border: none;}
+            .tab-btn { border-radius: 8px; border: 1px solid #ddd; margin-bottom: 5px;}
         }
     </style>
 </head>
@@ -99,13 +108,10 @@
     </nav>
 
     <div class="container">
-        <!-- شاشة التحميل -->
-        <div id="loadingScreen">
-            جاري التحقق من بياناتك... ⏳
-        </div>
+        <div id="loadingScreen">جاري التحقق من بياناتك... ⏳</div>
 
-        <!-- الواجهة الرئيسية -->
         <div id="mainInterface">
+            <!-- بطاقة الترحيب -->
             <div class="welcome-card">
                 <div>
                     <h2>مرحباً، <span id="displayName"></span></h2>
@@ -120,11 +126,22 @@
                 <p style="color: #666;">جاري تحميل التصاريح...</p>
             </div>
 
-            <!-- الدورات -->
-            <h3 class="section-title">الدورات المتاحة والمجدولة</h3>
-            <div class="course-list" id="coursesContainer">
-                <p style="text-align:center;">جاري تحميل الدورات...</p>
+            <!-- التبويبات للدورات -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('activeCourses', this)">📚 الدورات المتاحة</button>
+                <button class="tab-btn" onclick="switchTab('archivedCourses', this)">📁 أرشيفي (المؤكدة والملغاة)</button>
             </div>
+
+            <!-- الدورات المتاحة -->
+            <div id="activeCourses" class="tab-content active" style="display:block;">
+                <div class="course-list" id="availableCoursesContainer"></div>
+            </div>
+
+            <!-- الأرشيف -->
+            <div id="archivedCourses" class="tab-content" style="display:none;">
+                <div class="course-list" id="archivedCoursesContainer"></div>
+            </div>
+
         </div>
     </div>
 
@@ -166,6 +183,7 @@
         
         let currentUser = null;
         let currentCourseToDecline = null;
+        let myRegistrations = {}; // لحفظ حالة تسجيلات المسعف
 
         function showToast(message, isError = false) {
             const toast = document.getElementById('toast');
@@ -175,154 +193,95 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
-        // 1. التحقق من الدخول عبر الكود (LocalStorage)
-        async function checkAuthAndLoadData() {
-            // جلب الرقم العسكري من ذاكرة المتصفح بعد تسجيل الدخول من الصفحة الرئيسية
-            const empId = localStorage.getItem('employeeId');
+        window.switchTab = (tabId, element) => {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).style.display = 'block';
+            element.classList.add('active');
+        };
 
-            if (!empId) {
-                // إذا لم يسجل دخول، عوده لصفحة الدخول فوراً
-                window.location.href = 'index.html'; 
-                return;
-            }
+        async function checkAuthAndLoadData() {
+            const empId = localStorage.getItem('employeeId');
+            if (!empId) { window.location.href = 'index.html'; return; }
 
             try {
-                // جلب بيانات المسعف من قاعدة البيانات باستخدام رقمه العسكري
                 const userDoc = await getDoc(doc(db, "users", empId));
-                
                 if (userDoc.exists()) {
                     const data = userDoc.data();
-                    
-                    // التأكد من أن الحساب غير موقوف
                     if(data.status === 'inactive') {
                         localStorage.clear();
                         alert("هذا الحساب موقوف. يرجى مراجعة الإدارة.");
                         window.location.href = 'index.html';
                         return;
                     }
-
                     currentUser = { id: empId, ...data };
                     
-                    // إخفاء شاشة التحميل وإظهار الواجهة
                     document.getElementById('loadingScreen').style.display = 'none';
                     document.getElementById('mainInterface').style.display = 'block';
-                    
-                    // عرض البيانات
                     document.getElementById('displayName').innerText = currentUser.fullName;
                     document.getElementById('displayJob').innerText = `${currentUser.rank} - ${currentUser.jobTitle}`;
                     
-                    // تحميل الشهادات والدورات
                     loadCertificates();
-                    loadCourses();
+                    loadMyRegistrations(); // ننتظر تحميل التسجيلات لربطها بالدورات
                 } else {
-                    // إذا لم يجد بيانات المسعف، عوده للدخول
-                    localStorage.clear(); 
-                    window.location.href = 'index.html';
+                    localStorage.clear(); window.location.href = 'index.html';
                 }
-            } catch (error) {
-                console.error(error);
-                localStorage.clear();
-                window.location.href = 'index.html';
-            }
+            } catch (error) { console.error(error); localStorage.clear(); window.location.href = 'index.html'; }
         }
-
-        // استدعاء دالة التحقق عند فتح الصفحة
         checkAuthAndLoadData();
 
-        // 2. تسجيل الخروج (مسح الجلسة)
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            localStorage.clear();
-            window.location.href = 'index.html';
-        });
+        document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.clear(); window.location.href = 'index.html'; });
 
-        // 3. تحميل تصاريح المسعف
         function loadCertificates() {
             const q = query(collection(db, "certificates"), where("userId", "==", currentUser.id));
             onSnapshot(q, (snapshot) => {
-                const container = document.getElementById('certsContainer');
-                container.innerHTML = '';
-                
-                if (snapshot.empty) {
-                    container.innerHTML = '<p style="color: #666;">لا توجد تصاريح صادرة لك حتى الآن.</p>';
-                    return;
-                }
-
+                const container = document.getElementById('certsContainer'); container.innerHTML = '';
+                if (snapshot.empty) { container.innerHTML = '<p style="color: #666;">لا توجد تصاريح صادرة لك حتى الآن.</p>'; return; }
                 const today = new Date();
-
                 snapshot.forEach((docSnap) => {
                     const cert = docSnap.data();
-                    const expiryDate = new Date(cert.expiryDate);
-                    const diffTime = expiryDate - today;
-                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                    
-                    let cardClass = '';
-                    let badgeClass = 'bg-success';
-                    let statusText = 'سارية';
-                    let daysText = `متبقي ${diffDays} يوم`;
-
-                    if (diffDays < 0) {
-                        cardClass = 'danger';
-                        badgeClass = 'bg-danger';
-                        statusText = 'منتهية';
-                        daysText = `انتهت منذ ${Math.abs(diffDays)} يوم`;
-                    } else if (diffDays <= 90) {
-                        cardClass = 'warning';
-                        badgeClass = 'bg-warning';
-                        statusText = 'تنتهي قريباً';
-                    }
+                    const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                    let cardClass = '', badgeClass = 'bg-success', statusText = 'سارية', daysText = `متبقي ${diffDays} يوم`;
+                    if (diffDays < 0) { cardClass = 'danger'; badgeClass = 'bg-danger'; statusText = 'منتهية'; daysText = `انتهت منذ ${Math.abs(diffDays)} يوم`; }
+                    else if (diffDays <= 90) { cardClass = 'warning'; badgeClass = 'bg-warning'; statusText = 'تنتهي قريباً'; }
 
                     container.innerHTML += `
                         <div class="cert-card ${cardClass}">
-                            <div class="cert-title">
-                                ${cert.type}
-                                <span class="cert-badge ${badgeClass}">${statusText}</span>
-                            </div>
-                            <div class="cert-details">
-                                <span>تاريخ الإصدار:</span>
-                                <span>${cert.issueDate}</span>
-                            </div>
-                            <div class="cert-details">
-                                <span>تاريخ الانتهاء:</span>
-                                <span>${cert.expiryDate}</span>
-                            </div>
-                            <div class="cert-days" style="color: ${diffDays < 0 ? 'var(--danger)' : (diffDays <= 90 ? 'var(--warning)' : 'var(--success)')}">
-                                ${daysText}
-                            </div>
-                            <!-- زر عرض الشهادة للطباعة -->
-                            <a href="certificate.html?id=${docSnap.id}" target="_blank" class="btn-view-cert">
-                                🖨️ عرض الشهادة للطباعة
-                            </a>
-                        </div>
-                    `;
+                            <div class="cert-title">${cert.type} <span class="cert-badge ${badgeClass}">${statusText}</span></div>
+                            <div class="cert-details"><span>إصدار:</span><span>${cert.issueDate}</span></div>
+                            <div class="cert-details"><span>انتهاء:</span><span>${cert.expiryDate}</span></div>
+                            <div class="cert-days" style="color: ${diffDays < 0 ? 'var(--danger)' : (diffDays <= 90 ? 'var(--warning)' : 'var(--success)')}">${daysText}</div>
+                            <a href="certificate.html?id=${docSnap.id}" target="_blank" class="btn-view-cert">🖨️ عرض الشهادة</a>
+                        </div>`;
                 });
             });
         }
 
-        // 4. تحميل الدورات
+        // جلب تسجيلات المسعف (تأكيدات واعتذارات) أولاً
+        function loadMyRegistrations() {
+            const q = query(collection(db, "registrations"), where("userId", "==", currentUser.id));
+            onSnapshot(q, (snapshot) => {
+                myRegistrations = {};
+                snapshot.forEach(doc => { myRegistrations[doc.data().courseId] = doc.data(); });
+                loadCourses(); // بعد جلب التسجيلات، نقوم بجلب وعرض الدورات
+            });
+        }
+
         function loadCourses() {
             const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
             onSnapshot(q, (snapshot) => {
-                const container = document.getElementById('coursesContainer');
-                container.innerHTML = '';
-                if (snapshot.empty) { container.innerHTML = '<p style="text-align:center;">لا توجد دورات متاحة حالياً.</p>'; return; }
-                
+                const availContainer = document.getElementById('availableCoursesContainer');
+                const archContainer = document.getElementById('archivedCoursesContainer');
+                availContainer.innerHTML = ''; archContainer.innerHTML = '';
+
+                let availCount = 0, archCount = 0;
+
                 snapshot.forEach((courseDoc) => {
                     const course = courseDoc.data();
                     const courseId = courseDoc.id;
-                    const card = document.createElement('div');
-                    card.className = 'course-card';
-                    
-                    // ربط التسجيل برقم المسعف
-                    const registrationId = `${courseId}_${currentUser.id}`;
-                    const regDocRef = doc(db, "registrations", registrationId);
-                    
-                    let actionsHTML = `
-                        <div class="actions" id="actions-${courseId}">
-                            <button class="btn btn-confirm" onclick="confirmCourse('${courseId}')">✔ أؤكد حضوري</button>
-                            <button class="btn btn-decline" onclick="openDeclineModal('${courseId}')">✖ أعتذر</button>
-                        </div>
-                    `;
-                    card.innerHTML = `
+                    const reg = myRegistrations[courseId]; // هل هذا المسعف سجل في هذه الدورة؟
+
+                    let cardHTML = `
                         <div class="course-header">
                             <div class="course-title">${course.type}</div>
                             <div class="course-badge">${course.code}</div>
@@ -333,37 +292,47 @@
                             <div>📍 ${course.location}</div>
                             <div>👨‍🏫 ${course.instructor}</div>
                         </div>
-                        <div id="status-container-${courseId}">${actionsHTML}</div>
                     `;
-                    container.appendChild(card);
 
-                    onSnapshot(regDocRef, (regDoc) => {
-                        const statusContainer = document.getElementById(`status-container-${courseId}`);
-                        if (regDoc.exists()) {
-                            const data = regDoc.data();
-                            if (data.status === 'confirmed') statusContainer.innerHTML = `<div class="status-badge status-confirmed">✔ تم تأكيد الحضور</div>`;
-                            else if (data.status === 'declined') statusContainer.innerHTML = `<div class="status-badge status-declined">✖ معتذر (${data.reason || ''})</div>`;
-                        } else { statusContainer.innerHTML = actionsHTML; }
-                    });
+                    if (reg) {
+                        // إذا سجل مسبقاً، نضعه في الأرشيف
+                        archCount++;
+                        let statusHTML = reg.status === 'confirmed' 
+                            ? `<div class="status-badge status-confirmed">✔ تم تأكيد الحضور</div>`
+                            : `<div class="status-badge status-declined">✖ معتذر (${reg.reason || ''})</div>`;
+                        
+                        archContainer.innerHTML += `<div class="course-card" style="opacity: 0.8;">${cardHTML} ${statusHTML}</div>`;
+                    } else {
+                        // إذا لم يسجل، نضعه في المتاح
+                        availCount++;
+                        let actionsHTML = `
+                            <div class="actions">
+                                <button class="btn btn-confirm" onclick="confirmCourse('${courseId}')">✔ أؤكد حضوري</button>
+                                <button class="btn btn-decline" onclick="openDeclineModal('${courseId}')">✖ أعتذر</button>
+                            </div>`;
+                        availContainer.innerHTML += `<div class="course-card">${cardHTML} ${actionsHTML}</div>`;
+                    }
                 });
+
+                if (availCount === 0) availContainer.innerHTML = '<p style="text-align:center; color:#666;">لا توجد دورات متاحة حالياً.</p>';
+                if (archCount === 0) archContainer.innerHTML = '<p style="text-align:center; color:#666;">لم تقم بأي إجراء على الدورات بعد.</p>';
             });
         }
 
-        // 5. تأكيد الحضور
         window.confirmCourse = async (courseId) => {
             const regId = `${courseId}_${currentUser.id}`;
             try {
                 await setDoc(doc(db, "registrations", regId), { 
-                    courseId, 
+                    courseId: courseId, 
                     userId: currentUser.id, 
                     status: 'confirmed', 
                     updatedAt: serverTimestamp() 
                 });
                 showToast('تم تأكيد الحضور بنجاح!');
-            } catch (error) { showToast('حدث خطأ', true); }
+                // سيتم نقلها للأرشيف تلقائياً بفضل onSnapshot
+            } catch (error) { showToast('الخطأ: ' + error.message, true); }
         };
 
-        // 6. فتح نافذة الاعتذار
         window.openDeclineModal = (courseId) => { 
             currentCourseToDecline = courseId; 
             document.getElementById('declineModal').style.display = 'flex'; 
@@ -371,7 +340,6 @@
         
         document.getElementById('cancelDecline').addEventListener('click', () => document.getElementById('declineModal').style.display = 'none');
         
-        // 7. تأكيد الاعتذار
         document.getElementById('confirmDecline').addEventListener('click', async () => {
             if(!currentCourseToDecline) return;
             const regId = `${currentCourseToDecline}_${currentUser.id}`;
@@ -386,7 +354,7 @@
                 });
                 showToast('تم تسجيل اعتذارك');
                 document.getElementById('declineModal').style.display = 'none';
-            } catch (error) { showToast('حدث خطأ', true); }
+            } catch (error) { showToast('الخطأ: ' + error.message, true); }
         });
     </script>
 </body>
