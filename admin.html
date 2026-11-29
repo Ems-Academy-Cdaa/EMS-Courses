@@ -145,6 +145,7 @@
             <h2>الإدارة العليا</h2>
         </div>
         <div class="sidebar-menu">
+            <!-- استخدام onclick مباشر مع الدالة -->
             <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
             <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
             <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
@@ -400,13 +401,20 @@
         let allUsersDict = {};
         let globalSettings = { locations: [], courseTypes: [] };
 
+        // دالة التنقل بين التبويبات
         window.switchTab = (tabId, element) => {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
+            
+            const targetTab = document.getElementById(tabId);
+            if(targetTab) targetTab.classList.add('active');
+            
             if(element) element.classList.add('active');
             
-            if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
+            if(window.innerWidth <= 768) {
+                const sidebar = document.querySelector('.sidebar');
+                if(sidebar) sidebar.classList.remove('open');
+            }
             
             if(tabId === 'settings') renderSettings();
         };
@@ -420,8 +428,9 @@
         }
 
         onAuthStateChanged(auth, (user) => {
-            if (!user) window.location.href = 'index.html';
-            else {
+            if (!user) {
+                window.location.href = 'index.html';
+            } else {
                 loadSettingsFromDB();
                 loadUsersAndCerts();
                 loadCourses();
@@ -432,46 +441,61 @@
 
         // ================= الإعدادات =================
         async function loadSettingsFromDB() {
-            const docSnap = await getDoc(doc(db, "settings", "systemConfig"));
-            if (docSnap.exists()) globalSettings = docSnap.data();
-            else { 
-                globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}] }; 
-                await setDoc(doc(db, "settings", "systemConfig"), globalSettings); 
-            }
-            populateDynamicSelects();
-            renderSettings();
+            try {
+                const docSnap = await getDoc(doc(db, "settings", "systemConfig"));
+                if (docSnap.exists()) {
+                    globalSettings = docSnap.data();
+                } else { 
+                    globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}] }; 
+                    await setDoc(doc(db, "settings", "systemConfig"), globalSettings); 
+                }
+                populateDynamicSelects();
+                renderSettings();
+            } catch(e) { console.error(e); }
         }
 
         function populateDynamicSelects() {
             const courseTypeSelect = document.getElementById('courseType');
-            courseTypeSelect.innerHTML = '<option value="">اختر النوع...</option>';
-            const certTypeSelect = document.getElementById('certType');
-            certTypeSelect.innerHTML = '';
+            if(courseTypeSelect) {
+                courseTypeSelect.innerHTML = '<option value="">اختر النوع...</option>';
+                globalSettings.courseTypes.forEach(type => {
+                    courseTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`;
+                });
+            }
 
-            globalSettings.courseTypes.forEach(type => {
-                courseTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`;
-                certTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`;
-            });
+            const certTypeSelect = document.getElementById('certType');
+            if(certTypeSelect) {
+                certTypeSelect.innerHTML = '';
+                globalSettings.courseTypes.forEach(type => {
+                    certTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`;
+                });
+            }
 
             const locationSelect = document.getElementById('courseLocation');
-            locationSelect.innerHTML = '<option value="">اختر القاعة...</option>';
-            globalSettings.locations.forEach(loc => {
-                locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
-            });
+            if(locationSelect) {
+                locationSelect.innerHTML = '<option value="">اختر القاعة...</option>';
+                globalSettings.locations.forEach(loc => {
+                    locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+                });
+            }
         }
 
         window.renderSettings = () => {
             const locList = document.getElementById('locationsList');
-            locList.innerHTML = '';
-            globalSettings.locations.forEach((loc, index) => {
-                locList.innerHTML += `<div class="settings-item"><span>${loc}</span><button class="delete-icon" onclick="deleteSettingItem('locations', ${index})">حذف</button></div>`;
-            });
+            if(locList) {
+                locList.innerHTML = '';
+                globalSettings.locations.forEach((loc, index) => {
+                    locList.innerHTML += `<div class="settings-item"><span>${loc}</span><button class="delete-icon" onclick="deleteSettingItem('locations', ${index})">حذف</button></div>`;
+                });
+            }
 
             const typeList = document.getElementById('courseTypesList');
-            typeList.innerHTML = '';
-            globalSettings.courseTypes.forEach((type, index) => {
-                typeList.innerHTML += `<div class="settings-item"><span>${type.name} (صلاحية: ${type.validity} شهر)</span><button class="delete-icon" onclick="deleteSettingItem('courseTypes', ${index})">حذف</button></div>`;
-            });
+            if(typeList) {
+                typeList.innerHTML = '';
+                globalSettings.courseTypes.forEach((type, index) => {
+                    typeList.innerHTML += `<div class="settings-item"><span>${type.name} (صلاحية: ${type.validity} شهر)</span><button class="delete-icon" onclick="deleteSettingItem('courseTypes', ${index})">حذف</button></div>`;
+                });
+            }
         };
 
         window.addLocation = async () => {
@@ -520,35 +544,44 @@
             });
             onSnapshot(collection(db, "certificates"), (snapshot) => {
                 allCertificatesData = []; snapshot.forEach((docSnap) => allCertificatesData.push({ id: docSnap.id, ...docSnap.data() }));
-                if(document.getElementById('profileModal').style.display === 'flex') renderEmployeeCerts(document.getElementById('certEmpUid').value);
+                const profileModal = document.getElementById('profileModal');
+                if(profileModal && profileModal.style.display === 'flex') {
+                    renderEmployeeCerts(document.getElementById('certEmpUid').value);
+                }
             });
         };
 
         function generateAccessCode() { return 'EMP-' + Math.floor(100000 + Math.random() * 900000); }
-        document.getElementById('newEmpCode').value = generateAccessCode();
+        const codeInput = document.getElementById('newEmpCode');
+        if(codeInput) codeInput.value = generateAccessCode();
 
-        document.getElementById('addEmpBtn').addEventListener('click', async () => {
-            const empId = document.getElementById('newEmpId').value;
-            const code = document.getElementById('newEmpCode').value;
-            const name = document.getElementById('newEmpName').value;
-            const rank = document.getElementById('newEmpRank').value;
-            const job = document.getElementById('newEmpJob').value;
-            if(!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
+        const addEmpBtn = document.getElementById('addEmpBtn');
+        if(addEmpBtn) {
+            addEmpBtn.addEventListener('click', async () => {
+                const empId = document.getElementById('newEmpId').value;
+                const code = document.getElementById('newEmpCode').value;
+                const name = document.getElementById('newEmpName').value;
+                const rank = document.getElementById('newEmpRank').value;
+                const job = document.getElementById('newEmpJob').value;
+                if(!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
 
-            try {
-                await setDoc(doc(db, "users", empId), {
-                    employeeId: empId, accessCode: code, fullName: name, rank: rank, jobTitle: job,
-                    status: 'active', createdAt: serverTimestamp()
-                });
-                showToast(`تم إضافة المسعف. كود الدخول: ${code}`);
-                document.getElementById('newEmpId').value = '';
-                document.getElementById('newEmpName').value = '';
-                document.getElementById('newEmpCode').value = generateAccessCode();
-            } catch(e) { showToast('خطأ: ' + e.message, true); }
-        });
+                try {
+                    await setDoc(doc(db, "users", empId), {
+                        employeeId: empId, accessCode: code, fullName: name, rank: rank, jobTitle: job,
+                        status: 'active', createdAt: serverTimestamp()
+                    });
+                    showToast(`تم إضافة المسعف. كود الدخول: ${code}`);
+                    document.getElementById('newEmpId').value = '';
+                    document.getElementById('newEmpName').value = '';
+                    document.getElementById('newEmpCode').value = generateAccessCode();
+                } catch(e) { showToast('خطأ: ' + e.message, true); }
+            });
+        }
 
         function renderEmployeesTable(dataArray) {
-            const tbody = document.getElementById('employeesTableBody'); tbody.innerHTML = '';
+            const tbody = document.getElementById('employeesTableBody'); 
+            if(!tbody) return;
+            tbody.innerHTML = '';
             if(dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد نتائج.</td></tr>'; return; }
             dataArray.forEach((u) => {
                 tbody.innerHTML += `
@@ -568,10 +601,13 @@
             });
         }
 
-        document.getElementById('searchEmployee').addEventListener('input', (e) => {
-            const term = e.target.value.toLowerCase();
-            renderEmployeesTable(allEmployeesData.filter(u => u.fullName.includes(term) || u.employeeId.includes(term)));
-        });
+        const searchEmpInput = document.getElementById('searchEmployee');
+        if(searchEmpInput) {
+            searchEmpInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                renderEmployeesTable(allEmployeesData.filter(u => u.fullName.includes(term) || u.employeeId.includes(term)));
+            });
+        }
 
         window.editEmployee = (empId) => {
             const emp = allUsersDict[empId]; if(!emp) return;
@@ -586,28 +622,31 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        document.getElementById('updateEmpBtn').addEventListener('click', async () => {
-            const oldId = document.getElementById('editEmpUid').value;
-            const newId = document.getElementById('editEmpId').value;
-            try {
-                if(oldId !== newId) {
-                    await deleteDoc(doc(db, "users", oldId));
-                    await setDoc(doc(db, "users", newId), {
-                        employeeId: newId, accessCode: document.getElementById('editEmpCode').value,
-                        fullName: document.getElementById('editEmpName').value, rank: document.getElementById('editEmpRank').value,
-                        jobTitle: document.getElementById('editEmpJob').value, status: document.getElementById('editEmpStatus').value
-                    });
-                } else {
-                    await updateDoc(doc(db, "users", oldId), {
-                        accessCode: document.getElementById('editEmpCode').value, fullName: document.getElementById('editEmpName').value,
-                        rank: document.getElementById('editEmpRank').value, jobTitle: document.getElementById('editEmpJob').value,
-                        status: document.getElementById('editEmpStatus').value
-                    });
-                }
-                showToast('تم التعديل بنجاح');
-                document.getElementById('editEmployeeCard').style.display = 'none';
-            } catch (error) { showToast('خطأ: ' + error.message, true); }
-        });
+        const updateEmpBtn = document.getElementById('updateEmpBtn');
+        if(updateEmpBtn) {
+            updateEmpBtn.addEventListener('click', async () => {
+                const oldId = document.getElementById('editEmpUid').value;
+                const newId = document.getElementById('editEmpId').value;
+                try {
+                    if(oldId !== newId) {
+                        await deleteDoc(doc(db, "users", oldId));
+                        await setDoc(doc(db, "users", newId), {
+                            employeeId: newId, accessCode: document.getElementById('editEmpCode').value,
+                            fullName: document.getElementById('editEmpName').value, rank: document.getElementById('editEmpRank').value,
+                            jobTitle: document.getElementById('editEmpJob').value, status: document.getElementById('editEmpStatus').value
+                        });
+                    } else {
+                        await updateDoc(doc(db, "users", oldId), {
+                            accessCode: document.getElementById('editEmpCode').value, fullName: document.getElementById('editEmpName').value,
+                            rank: document.getElementById('editEmpRank').value, jobTitle: document.getElementById('editEmpJob').value,
+                            status: document.getElementById('editEmpStatus').value
+                        });
+                    }
+                    showToast('تم التعديل بنجاح');
+                    document.getElementById('editEmployeeCard').style.display = 'none';
+                } catch (error) { showToast('خطأ: ' + error.message, true); }
+            });
+        }
 
         window.showQRCode = (empId) => {
             const emp = allUsersDict[empId]; if(!emp) return;
@@ -654,24 +693,31 @@
             const issue = document.getElementById('certIssueDate').value; const duration = parseInt(document.getElementById('certDuration').value);
             if (issue && duration) { const date = new Date(issue); date.setMonth(date.getMonth() + duration); document.getElementById('certExpiryDate').value = date.toISOString().split('T')[0]; }
         }
-        document.getElementById('certIssueDate').addEventListener('input', calculateExpiry); document.getElementById('certDuration').addEventListener('input', calculateExpiry);
+        const certIssueDate = document.getElementById('certIssueDate');
+        const certDuration = document.getElementById('certDuration');
+        if(certIssueDate) certIssueDate.addEventListener('input', calculateExpiry); 
+        if(certDuration) certDuration.addEventListener('input', calculateExpiry);
 
-        document.getElementById('addCertForm').addEventListener('submit', async (e) => {
-            e.preventDefault(); const empId = document.getElementById('certEmpUid').value;
-            try {
-                await addDoc(collection(db, "certificates"), {
-                    userId: empId, type: document.getElementById('certType').value, issueDate: document.getElementById('certIssueDate').value,
-                    expiryDate: document.getElementById('certExpiryDate').value, durationMonths: parseInt(document.getElementById('certDuration').value), createdAt: serverTimestamp()
-                });
-                showToast('تم إضافة الشهادة!'); document.getElementById('addCertForm').reset(); document.getElementById('certExpiryDate').value = '';
-            } catch (error) { showToast('خطأ', true); }
-        });
+        const addCertForm = document.getElementById('addCertForm');
+        if(addCertForm) {
+            addCertForm.addEventListener('submit', async (e) => {
+                e.preventDefault(); const empId = document.getElementById('certEmpUid').value;
+                try {
+                    await addDoc(collection(db, "certificates"), {
+                        userId: empId, type: document.getElementById('certType').value, issueDate: document.getElementById('certIssueDate').value,
+                        expiryDate: document.getElementById('certExpiryDate').value, durationMonths: parseInt(document.getElementById('certDuration').value), createdAt: serverTimestamp()
+                    });
+                    showToast('تم إضافة الشهادة!'); document.getElementById('addCertForm').reset(); document.getElementById('certExpiryDate').value = '';
+                } catch (error) { showToast('خطأ', true); }
+            });
+        }
 
         // ================= الدورات =================
         window.loadCourses = () => {
             const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
             onSnapshot(q, (snapshot) => {
                 const tbody = document.getElementById('coursesTableBody');
+                if(!tbody) return;
                 tbody.innerHTML = '';
                 if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد دورات.</td></tr>'; return; }
                 snapshot.forEach((docSnap) => {
@@ -693,42 +739,48 @@
             });
         };
 
-        document.getElementById('courseType').addEventListener('change', async (e) => {
-            const type = e.target.value;
-            const codeInput = document.getElementById('courseCode');
-            const editId = document.getElementById('editCourseId').value;
-            if(!type || editId) return;
-            const q = query(collection(db, "courses"), where("type", "==", type));
-            const snapshot = await getDocs(q);
-            codeInput.value = `${type}-${currentYear}-${(snapshot.size + 1).toString().padStart(3, '0')}`;
-        });
+        const courseTypeSelect = document.getElementById('courseType');
+        if(courseTypeSelect) {
+            courseTypeSelect.addEventListener('change', async (e) => {
+                const type = e.target.value;
+                const codeInput = document.getElementById('courseCode');
+                const editId = document.getElementById('editCourseId').value;
+                if(!type || editId) return;
+                const q = query(collection(db, "courses"), where("type", "==", type));
+                const snapshot = await getDocs(q);
+                codeInput.value = `${type}-${currentYear}-${(snapshot.size + 1).toString().padStart(3, '0')}`;
+            });
+        }
 
-        document.getElementById('saveCourseBtn').addEventListener('click', async () => {
-            const editId = document.getElementById('editCourseId').value;
-            const data = {
-                type: document.getElementById('courseType').value,
-                code: document.getElementById('courseCode').value,
-                instructor: document.getElementById('courseInstructor').value,
-                location: document.getElementById('courseLocation').value,
-                startDate: document.getElementById('courseStartDate').value,
-                endDate: document.getElementById('courseEndDate').value,
-                time: document.getElementById('courseTime').value,
-                capacity: parseInt(document.getElementById('courseCapacity').value),
-                createdAt: new Date()
-            };
-            if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
-            try {
-                if (editId) {
-                    await updateDoc(doc(db, "courses", editId), data);
-                    showToast('تم تعديل الدورة بنجاح');
-                    document.getElementById('editCourseId').value = '';
-                } else {
-                    await addDoc(collection(db, "courses"), data);
-                    showToast('تم إضافة الدورة بنجاح');
-                }
-                document.querySelectorAll('.form-control').forEach(el => el.value = '');
-            } catch (error) { showToast('خطأ: ' + error.message, true); }
-        };
+        const saveCourseBtn = document.getElementById('saveCourseBtn');
+        if(saveCourseBtn) {
+            saveCourseBtn.addEventListener('click', async () => {
+                const editId = document.getElementById('editCourseId').value;
+                const data = {
+                    type: document.getElementById('courseType').value,
+                    code: document.getElementById('courseCode').value,
+                    instructor: document.getElementById('courseInstructor').value,
+                    location: document.getElementById('courseLocation').value,
+                    startDate: document.getElementById('courseStartDate').value,
+                    endDate: document.getElementById('courseEndDate').value,
+                    time: document.getElementById('courseTime').value,
+                    capacity: parseInt(document.getElementById('courseCapacity').value),
+                    createdAt: new Date()
+                };
+                if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
+                try {
+                    if (editId) {
+                        await updateDoc(doc(db, "courses", editId), data);
+                        showToast('تم تعديل الدورة بنجاح');
+                        document.getElementById('editCourseId').value = '';
+                    } else {
+                        await addDoc(collection(db, "courses"), data);
+                        showToast('تم إضافة الدورة بنجاح');
+                    }
+                    document.querySelectorAll('.form-control').forEach(el => el.value = '');
+                } catch (error) { showToast('خطأ: ' + error.message, true); }
+            });
+        }
 
         window.editCourse = (id, data) => {
             document.getElementById('editCourseId').value = id;
