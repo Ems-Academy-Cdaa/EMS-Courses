@@ -20,12 +20,8 @@
         .navbar-brand { display: flex; align-items: center; gap: 15px; }
         .navbar-brand img { height: 50px; border-radius: 5px; }
         .navbar-brand h1 { font-size: 20px; font-weight: 700; margin: 0; }
-        
-        .nav-actions { display: flex; gap: 10px; }
-        .btn-nav { background-color: transparent; color: var(--primary-gold); border: 2px solid var(--primary-gold); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; transition: all 0.3s ease; text-decoration: none; display: inline-block; }
-        .btn-nav:hover { background-color: var(--primary-gold); color: var(--primary-green); }
-        .btn-nav-white { border-color: #fff; color: #fff; }
-        .btn-nav-white:hover { background-color: #fff; color: var(--primary-green); }
+        .logout-btn { background-color: transparent; color: var(--primary-gold); border: 2px solid var(--primary-gold); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 700; transition: all 0.3s ease; }
+        .logout-btn:hover { background-color: var(--primary-gold); color: var(--primary-green); }
 
         .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr; gap: 30px; }
         @media (min-width: 768px) { .container { grid-template-columns: 1.2fr 1fr; } }
@@ -65,15 +61,10 @@
             <img src="logo.png" alt="شعار الهيئة" onerror="this.style.display='none'">
             <h1>لوحة تحكم الإدارة</h1>
         </div>
-        <div class="nav-actions">
-            <!-- زر الانتقال لغرفة العمليات -->
-            <a href="operations.html" class="btn-nav btn-nav-white">غرفة العمليات</a>
-            <button class="btn-nav" id="logoutBtn">تسجيل خروج</button>
-        </div>
+        <button class="logout-btn" id="logoutBtn">تسجيل خروج</button>
     </nav>
 
     <div class="container">
-        <!-- نموذج الإنشاء -->
         <div class="card">
             <h2>إنشاء دورة جديدة</h2>
             <form id="addCourseForm">
@@ -119,7 +110,6 @@
             </form>
         </div>
 
-        <!-- قائمة الدورات -->
         <div class="card">
             <h2>الدورات المضافة</h2>
             <div class="course-list" id="coursesContainer">
@@ -149,12 +139,10 @@
         const db = getFirestore(app);
         const currentYear = new Date().getFullYear();
 
-        // توليد رقم الدورة
         document.getElementById('courseType').addEventListener('change', async (e) => {
             const type = e.target.value;
             const codeInput = document.getElementById('courseCode');
             if(!type) { codeInput.value = ''; return; }
-
             const q = query(collection(db, "courses"), where("type", "==", type));
             const snapshot = await getDocs(q);
             const count = snapshot.size + 1;
@@ -191,7 +179,7 @@
                 date: document.getElementById('courseDate').value,
                 capacity: parseInt(document.getElementById('courseCapacity').value),
                 location: document.getElementById('courseLocation').value,
-                status: 'open', // مفتوحة للتسجيل
+                status: 'open',
                 createdAt: new Date()
             };
 
