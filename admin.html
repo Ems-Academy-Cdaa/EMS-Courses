@@ -6,7 +6,6 @@
     <title>لوحة التحكم الشاملة - نظام التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- مكتبات التصدير -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
@@ -54,6 +53,8 @@
         .btn-copy { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px;}
         .btn-export { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-left: 10px; font-family: inherit;}
         .btn-export-pdf { background: #f44336; }
+        .btn-danger-action { background: var(--danger); color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; transition: 0.3s; font-size: 16px;}
+        .btn-danger-action:hover { background: #b71c1c; }
         
         .tab-content { display: none; }
         .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
@@ -98,11 +99,12 @@
         .attendance-item.confirmed { border-right: 4px solid var(--success); background: #f1f8e9; }
         .attendance-item.declined { border-right: 4px solid var(--danger); background: #ffebee; }
         
-        /* تنسيق جدول التقارير */
         .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white;}
         .bg-success { background: var(--success); }
         .bg-danger { background: var(--danger); }
         .bg-warning { background: var(--warning); }
+
+        .danger-zone { border: 2px dashed var(--danger); background: #fff5f5; padding: 20px; border-radius: 8px; margin-top: 20px;}
 
         @media (max-width: 768px) {
             body { flex-direction: column; }
@@ -131,9 +133,8 @@
             <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
             <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
             <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
-            <!-- التبويب الجديد -->
             <div class="menu-item" onclick="switchTab('reports', this)"><span>📑</span> التقارير والسجلات</div>
-            <div class="menu-item" onclick="switchTab('settings', this)"><span>⚙️</span> الإعدادات</div>
+            <div class="menu-item" onclick="switchTab('settings', this)"><span>⚙️</span> الإعدادات وإدارة البيانات</div>
             <div class="menu-item" onclick="window.location.href='operations.html'"><span>📺</span> غرفة العمليات</div>
         </div>
         <div class="sidebar-footer">
@@ -143,7 +144,7 @@
     </aside>
 
     <main class="main-content">
-        <!-- ... (الرئيسية كما هي) ... -->
+        <!-- الرئيسية -->
         <div id="dashboard" class="tab-content active">
             <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة التحكم</h1></div>
             <div class="dash-grid">
@@ -163,7 +164,7 @@
             </div>
         </div>
 
-        <!-- ... (الدورات كما هي) ... -->
+        <!-- الدورات -->
         <div id="courses" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
             <div class="card">
@@ -192,7 +193,7 @@
             </div>
         </div>
 
-        <!-- ... (المسعفين كما هي) ... -->
+        <!-- المسعفين -->
         <div id="employees" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
             
@@ -252,28 +253,24 @@
             </div>
         </div>
 
-        <!-- التبويب الجديد: التقارير والسجلات -->
+        <!-- التقارير -->
         <div id="reports" class="tab-content">
-            <div class="page-header">
-                <h1 class="page-title">التقارير والسجلات الشاملة</h1>
-            </div>
+            <div class="page-header"><h1 class="page-title">التقارير والسجلات الشاملة</h1></div>
             <div class="card">
                 <h3>فلترة وتصدير البيانات</h3>
-                
                 <div class="filters-grid">
                     <div class="form-group">
                         <label>نوع الدورة / الشهادة</label>
                         <select id="filterCertType" class="form-control" onchange="applyFilters()">
                             <option value="">الكل</option>
-                            <!-- سيتم تعبئتها ديناميكياً -->
                         </select>
                     </div>
                     <div class="form-group">
                         <label>حالة الصلاحية</label>
                         <select id="filterCertStatus" class="form-control" onchange="applyFilters()">
                             <option value="">الكل</option>
-                            <option value="valid">سارية (أكثر من 90 يوم)</option>
-                            <option value="warning">تنتهي قريباً (أقل من 90 يوم)</option>
+                            <option value="valid">سارية</option>
+                            <option value="warning">تنتهي قريباً</option>
                             <option value="expired">منتهية</option>
                         </select>
                     </div>
@@ -291,15 +288,7 @@
                 <div class="table-responsive" id="reportTableContainer">
                     <table id="reportTable">
                         <thead>
-                            <tr>
-                                <th>الاسم</th>
-                                <th>الرقم العسكري</th>
-                                <th>الرتبة</th>
-                                <th>نوع الشهادة</th>
-                                <th>تاريخ الإصدار</th>
-                                <th>تاريخ الانتهاء</th>
-                                <th>الحالة</th>
-                            </tr>
+                            <tr><th>الاسم</th><th>الرقم العسكري</th><th>الرتبة</th><th>نوع الشهادة</th><th>تاريخ الإصدار</th><th>تاريخ الانتهاء</th><th>الحالة</th></tr>
                         </thead>
                         <tbody id="reportTableBody">
                             <tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr>
@@ -309,9 +298,11 @@
             </div>
         </div>
 
-        <!-- ... (الإعدادات كما هي) ... -->
+        <!-- الإعدادات وإدارة البيانات -->
         <div id="settings" class="tab-content">
-            <div class="page-header"><h1 class="page-title">الإعدادات العامة</h1></div>
+            <div class="page-header"><h1 class="page-title">الإعدادات العامة وإدارة البيانات</h1></div>
+            
+            <!-- إعدادات الشعار -->
             <div class="card">
                 <div class="settings-group">
                     <h4>الشعار والختم الرسمي</h4>
@@ -330,10 +321,30 @@
                     <div class="settings-list" id="courseTypesList"></div>
                 </div>
             </div>
+
+            <!-- منطقة الخطر: إدارة البيانات -->
+            <div class="card danger-zone">
+                <h3 style="color: var(--danger);">⚠️ إدارة البيانات (خطر)</h3>
+                <p style="color: #666; margin-bottom: 20px;">هذه الأدوات مخصصة للمطورين أو لبدء نظام نظيف. يرجى الحذر الشديد، فالحذف هنا **نهائي ولا يمكن التراجع عنه**.</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4 style="margin-bottom:10px;">حذف العناصر التجريبية</h4>
+                        <button class="btn-danger-action" onclick="clearData('certificates')">حذف كل الشهادات</button>
+                        <button class="btn-danger-action" onclick="clearData('registrations')">حذف كل التأكيدات والاعتذارات</button>
+                        <button class="btn-danger-action" onclick="clearData('courses')">حذف كل الدورات</button>
+                        <button class="btn-danger-action" onclick="clearData('users')">حذف كل المسعفين</button>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom:10px;">حذف شامل</h4>
+                        <button class="btn-danger-action" style="background: #000; border: 2px solid var(--danger);" onclick="clearData('all')">تصفير النظام بالكامل (حذف كل شيء)</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
 
-    <!-- Modals (كما هي) -->
+    <!-- Modals -->
     <div class="modal-overlay" id="qrModal">
         <div class="modal-content" style="max-width: 350px; text-align:center;">
             <div class="modal-header"><h3>بطاقة المسعف</h3><button class="close-btn" onclick="document.getElementById('qrModal').style.display='none'">×</button></div>
@@ -378,7 +389,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where, updateDoc, serverTimestamp, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where, updateDoc, serverTimestamp, setDoc, getDoc, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
         const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
@@ -393,7 +404,7 @@
             document.getElementById(tabId).classList.add('active'); if(element) element.classList.add('active');
             if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
             if(tabId === 'settings') renderSettings();
-            if(tabId === 'reports') { populateReportFilters(); applyFilters(); } // تحديث التقارير عند فتحها
+            if(tabId === 'reports') { populateReportFilters(); applyFilters(); }
         };
 
         function showToast(message, isError = false) {
@@ -412,6 +423,32 @@
             const newPass = prompt("أدخل كلمة المرور الجديدة (6 أحرف على الأقل):");
             if(!newPass || newPass.length < 6) return alert("كلمة المرور قصيرة جداً!");
             updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
+        };
+
+        // دالة الحذف الشامل (إدارة البيانات)
+        window.clearData = async (collectionName) => {
+            const confirmMsg = collectionName === 'all' 
+                ? '⚠️ تحذير: أنت على وشك حذف كل شيء (مسعفين، دورات، شهادات، تأكيدات). هل أنت متأكد تماماً؟ لا يمكن التراجع!'
+                : `هل أنت متأكد من حذف كل البيانات في مجموعة (${collectionName})؟ لا يمكن التراجع!`;
+            
+            if(!confirm(confirmMsg)) return;
+            
+            const collectionsToDelete = collectionName === 'all' 
+                ? ['users', 'courses', 'certificates', 'registrations'] 
+                : [collectionName];
+
+            try {
+                for (const coll of collectionsToDelete) {
+                    const snapshot = await getDocs(collection(db, coll));
+                    const batch = writeBatch(db);
+                    snapshot.forEach((docSnap) => { batch.delete(doc(db, coll, docSnap.id)); });
+                    await batch.commit();
+                }
+                showToast('تم حذف البيانات المطلوبة بنجاح!');
+            } catch (error) {
+                showToast('حدث خطأ أثناء الحذف: ' + error.message, true);
+                console.error(error);
+            }
         };
 
         function loadRegistrations() {
@@ -515,7 +552,7 @@
                 renderDashboardStats();
                 const profileModal = document.getElementById('profileModal');
                 if(profileModal && profileModal.style.display === 'flex') renderEmployeeCerts(document.getElementById('certEmpDocId').value);
-                if(document.getElementById('reports').classList.contains('active')) applyFilters(); // تحديث التقارير إذا كانت مفتوحة
+                if(document.getElementById('reports').classList.contains('active')) applyFilters();
             });
         };
 
@@ -760,7 +797,12 @@
             }
 
             filteredData.forEach(c => {
-                const emp = allUsersDict[c.userId] || { fullName: 'غير معروف', employeeId: '-', rank: '-' };
+                const emp = allUsersDict[c.userId];
+                // إصلاح مشكلة "غير معروف": إذا لم يجد المسعف، يعرض بيانات افتراضية
+                const empName = emp ? emp.fullName : 'مسعف محذوف أو غير مسجل';
+                const empId = emp ? emp.employeeId : '-';
+                const empRank = emp ? emp.rank : '-';
+                
                 const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
                 
                 let statusBadge = `<span class="status-badge bg-success">سارية</span>`;
@@ -769,10 +811,10 @@
 
                 tbody.innerHTML += `
                     <tr>
-                        <td><strong>${emp.fullName}</strong></td>
-                        <td>${emp.employeeId}</td>
-                        <td>${emp.rank}</td>
-                        <td>${c.type}</td>
+                        <td><strong>${empName}</strong></td>
+                        <td>${empId}</td>
+                        <td>${empRank}</td>
+                        <td>${c.type || 'شهادة غير مسماة'}</td>
                         <td>${c.issueDate}</td>
                         <td>${c.expiryDate}</td>
                         <td>${statusBadge}</td>
