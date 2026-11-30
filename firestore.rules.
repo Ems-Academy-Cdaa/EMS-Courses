@@ -4,9 +4,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ==============================
-    // التحقق من تسجيل الدخول والأدوار
-    // ==============================
+    // =========================================
+    // 1. التحقق من تسجيل الدخول والصلاحيات
+    // =========================================
 
     function signedIn() {
       return request.auth != null;
@@ -15,7 +15,7 @@ service cloud.firestore {
     function isEmployee() {
       return signedIn()
         && request.auth.token.role == 'employee'
-        && request.auth.token.employeeId != null;
+        && request.auth.token.employeeId is string;
     }
 
     function isSuperAdmin() {
@@ -37,31 +37,25 @@ service cloud.firestore {
         && request.auth.token.employeeId == employeeId;
     }
 
-    // ==============================
-    // التحقق من ملكية التسجيل
-    // ==============================
-
-    function ownsRegistration(data) {
-      return isEmployee()
-        && (
-          data.get('employeeId', '') == request.auth.token.employeeId
-          || data.get('userId', '') == request.auth.token.employeeId
-        );
-    }
-
-    // ==============================
-    // بيانات المسعفين
-    // ==============================
+    // =========================================
+    // 2. بيانات المسعفين
+    // Collection: users
+    // =========================================
 
     match /users/{employeeId} {
 
-      allow read: if isSuperAdmin()
-        || isSupervisor()
+      // قراءة بيانات المسعف نفسه أو الإدارة
+      allow read: if isManagement()
         || isOwnEmployee(employeeId);
 
-      // إضافة مسعف بواسطة المشرف العام أو المشرف
+      // إضافة مسعف بواسطة الإدارة
       allow create: if isManagement()
         && request.resource.data.employeeId == employeeId
+        && request.resource.data.fullName is string
+        && request.resource.data.status in [
+          'active',
+          'inactive'
+        ]
         && request.resource.data.keys().hasOnly([
           'employeeId',
           'fullName',
@@ -71,64 +65,68 @@ service cloud.firestore {
           'status',
           'createdAt',
           'updatedAt'
-        ])
-        && request.resource.data.fullName is string
-        && request.resource.data.status in ['active', 'inactive'];
+        ]);
 
-      // تعديل بيانات المسعف دون تغيير رقمه العسكري
-      // ودون السماح بتعديل حقول الدخول السرية
+      // تعديل بيانات المسعف بواسطة الإدارة
       allow update: if isManagement()
-        && resource.data.employeeId == employeeId
-        && request.resource.data.employeeId == employeeId
+        && request.resource.data.employeeId == resource.data.employeeId
         && request.resource.data.diff(resource.data)
-          .affectedKeys()
-          .hasOnly([
+          .affectedKeys().hasOnly([
             'fullName',
             'rank',
             'jobTitle',
             'governorate',
             'status',
             'updatedAt'
-          ])
-        && request.resource.data.status in ['active', 'inactive'];
+          ]);
 
-      // الحذف الشامل للمشرف العام فقط
+      // الحذف للمشرف العام فقط
       allow delete: if isSuperAdmin();
     }
 
-    // ==============================
-    // بيانات المشرفين
-    // ==============================
+    // =========================================
+    // 3. حسابات المشرفين
+    // Collection: supervisors
+    // =========================================
 
     match /supervisors/{supervisorId} {
 
+      // المشرف العام يقرأ جميع الحسابات
+      // والمشرف يقرأ بيانات حسابه فقط
       allow read: if isSuperAdmin()
-        || (signedIn() && request.auth.uid == supervisorId);
+        || (
+          isSupervisor()
+          && request.auth.uid == supervisorId
+        );
 
-      // الإنشاء والتعديل والحذف من Cloud Functions فقط
+      // الإنشاء والتعديل والحذف تتم من Cloud Functions
+      // باستخدام Firebase Admin SDK
       allow create, update, delete: if false;
     }
 
-    // ==============================
-    // بيانات رموز دخول المسعفين
-    // ==============================
+    // =========================================
+    // 4. بيانات رموز دخول المسعفين
+    // Collection: employeeCredentials
+    // =========================================
 
     match /employeeCredentials/{employeeId} {
-      // لا يسمح بقراءة أو تعديل هذه البيانات من المتصفح
+
+      // ممنوع الوصول المباشر من المتصفح
       // تتم إدارتها من Cloud Functions فقط
       allow read, write: if false;
     }
 
-    // ==============================
-    // الدورات التدريبية
-    // ==============================
+    // =========================================
+    // 5. الدورات التدريبية
+    // Collection: courses
+    // =========================================
 
     match /courses/{courseId} {
 
-      // جميع المستخدمين المسجلين يمكنهم الاطلاع على الدورات
+      // المستخدمون المسجلون يمكنهم قراءة الدورات
       allow read: if signedIn();
 
-      // المشرف العام والمشرف يستطيعان إضافة الدورات
+      // إضافة دورة بواسطة الإدارة
       allow create: if isManagement()
         && request.resource.data.name is string
         && request.resource.data.status in [
@@ -138,23 +136,44 @@ service cloud.firestore {
         ]
         && request.resource.data.capacity is int
         && request.resource.data.capacity > 0
+        && request.resource.data.keys().hasOnly([
+          'name',
+          'title',
+          'type',
+          'code',
+          'date',
+          'startDate',
+          'endDate',
+          'time',
+          'location',
+          'instructor',
+          'capacity',
+          'duration',
+          'status',
+          'description',
+          'createdAt',
+          'createdBy',
+          'updatedAt'
+        ])
         && (
-          isSuperAdmin()
+          !isSupervisor()
           || request.resource.data.createdBy == request.auth.uid
         );
 
-      // تعديل الدورة دون تغيير بيانات إنشائها
+      // تعديل الدورة بواسطة الإدارة
       allow update: if isManagement()
         && request.resource.data.diff(resource.data)
-          .affectedKeys()
-          .hasOnly([
+          .affectedKeys().hasOnly([
             'name',
             'title',
             'type',
+            'code',
             'date',
             'startDate',
             'endDate',
+            'time',
             'location',
+            'instructor',
             'capacity',
             'duration',
             'status',
@@ -173,101 +192,120 @@ service cloud.firestore {
       allow delete: if isSuperAdmin();
     }
 
-    // ==============================
-    // تسجيلات المسعفين
-    // ==============================
+    // =========================================
+    // 6. تسجيلات الدورات
+    // Collection: registrations
+    // =========================================
 
     match /registrations/{registrationId} {
 
-      // المشرفون والمشرف العام يرون جميع التسجيلات
-      // والمسعف يرى تسجيلاته فقط
+      // الإدارة تقرأ جميع التسجيلات
+      // والمسعف يقرأ تسجيلاته فقط
       allow read: if isManagement()
-        || ownsRegistration(resource.data);
-
-      // المسعف يستطيع إنشاء تسجيل باسمه فقط
-      allow create: if isEmployee()
-        && (
-          request.resource.data.get('employeeId', '') == request.auth.token.employeeId
-          || request.resource.data.get('userId', '') == request.auth.token.employeeId
-        )
-        && (
-          !('status' in request.resource.data)
-          || request.resource.data.status == 'pending'
+        || (
+          isEmployee()
+          && (
+            resource.data.userId == request.auth.token.employeeId
+            || resource.data.employeeId == request.auth.token.employeeId
+          )
         );
 
-      // المسعف لا يستطيع قبول تسجيل أو تغيير بياناته الإدارية
-      // يسمح له فقط بإلغاء طلبه المعلق
-      allow update: if (
-        ownsRegistration(resource.data)
-        && resource.data.status == 'pending'
-        && request.resource.data.status == 'cancelled'
+      // المسعف ينشئ تسجيله بنفسه
+      // وفق صيغة employee.html الحالية
+      allow create: if isEmployee()
+        && request.resource.data.userId
+          == request.auth.token.employeeId
+        && request.resource.data.courseId is string
+        && request.resource.data.status in [
+          'confirmed',
+          'declined'
+        ]
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.keys().hasOnly([
+          'courseId',
+          'userId',
+          'status',
+          'updatedAt',
+          'reason',
+          'note'
+        ])
+        && (
+          request.resource.data.status != 'declined'
+          || (
+            request.resource.data.reason is string
+            && request.resource.data.note is string
+          )
+        );
+
+      // المشرفون والإدارة يستطيعون مراجعة التسجيل
+      // دون تغيير هوية المسعف أو الدورة
+      allow update: if isManagement()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.courseId == resource.data.courseId
+        && request.resource.data.status in [
+          'confirmed',
+          'declined',
+          'pending'
+        ]
+        && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.diff(resource.data)
-          .affectedKeys()
-          .hasOnly([
-            'status',
-            'updatedAt',
-            'cancelledAt'
-          ])
-      )
-      ||
-      (
-        isManagement()
-        && request.resource.data.diff(resource.data)
-          .affectedKeys()
-          .hasOnly([
+          .affectedKeys().hasOnly([
             'status',
             'reviewedAt',
             'reviewedBy'
-          ])
-        && request.resource.data.status in [
-          'pending',
-          'confirmed',
-          'declined',
-          'cancelled'
-        ]
-        && request.resource.data.reviewedBy == request.auth.uid
-      );
+          ]);
 
-      // حذف التسجيل للمشرف العام فقط
+      // حذف التسجيلات للمشرف العام فقط
       allow delete: if isSuperAdmin();
     }
 
-    // ==============================
-    // الشهادات
-    // ==============================
+    // =========================================
+    // 7. الشهادات والتصاريح
+    // Collection: certificates
+    // =========================================
 
     match /certificates/{certificateId} {
 
+      // الإدارة تقرأ جميع الشهادات
+      // والمسعف يقرأ شهاداته فقط
       allow read: if isManagement()
         || (
           isEmployee()
           && resource.data.userId == request.auth.token.employeeId
         );
 
-      // إدارة الشهادات للمشرف العام فقط
+      // إصدار وتعديل وحذف الشهادات للمشرف العام فقط
       allow create, update, delete: if isSuperAdmin();
     }
 
-    // ==============================
-    // إعدادات النظام
-    // ==============================
+    // =========================================
+    // 8. الإعدادات العامة
+    // Collection: settings
+    // =========================================
 
     match /settings/{settingId} {
 
       allow read: if signedIn();
 
-      // المشرف العام فقط
+      // تعديل الإعدادات الحساسة للمشرف العام فقط
       allow create, update, delete: if isSuperAdmin();
     }
 
-    // ==============================
-    // الحضور والسجلات
-    // ==============================
+    // =========================================
+    // 9. الحضور
+    // Collection: attendance
+    // =========================================
 
-    match /attendance/{recordId} {
+    match /attendance/{attendanceId} {
+
       allow read: if isManagement();
-      allow write: if isSuperAdmin();
+
+      allow create, update, delete: if isSuperAdmin();
     }
+
+    // =========================================
+    // 10. سجلات العمليات والتدقيق
+    // =========================================
 
     match /activityLogs/{logId} {
       allow read: if isSuperAdmin();
@@ -284,12 +322,22 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ==============================
-    // منع أي وصول غير مصرح به
-    // ==============================
+    // =========================================
+    // 11. محاولات تسجيل الدخول
+    // Collection: loginAttempts
+    // =========================================
+
+    match /loginAttempts/{attemptId} {
+      allow read, write: if false;
+    }
+
+    // =========================================
+    // 12. منع أي وصول غير مصرح به
+    // =========================================
 
     match /{document=**} {
       allow read, write: if false;
     }
+
   }
 }
