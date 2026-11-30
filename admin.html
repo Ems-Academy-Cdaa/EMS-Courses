@@ -302,7 +302,6 @@
         <div id="settings" class="tab-content">
             <div class="page-header"><h1 class="page-title">الإعدادات العامة وإدارة البيانات</h1></div>
             
-            <!-- إعدادات الشعار -->
             <div class="card">
                 <div class="settings-group">
                     <h4>الشعار والختم الرسمي</h4>
@@ -322,7 +321,6 @@
                 </div>
             </div>
 
-            <!-- منطقة الخطر: إدارة البيانات -->
             <div class="card danger-zone">
                 <h3 style="color: var(--danger);">⚠️ إدارة البيانات (خطر)</h3>
                 <p style="color: #666; margin-bottom: 20px;">هذه الأدوات مخصصة للمطورين أو لبدء نظام نظيف. يرجى الحذر الشديد، فالحذف هنا **نهائي ولا يمكن التراجع عنه**.</p>
@@ -425,7 +423,6 @@
             updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
         };
 
-        // دالة الحذف الشامل (إدارة البيانات)
         window.clearData = async (collectionName) => {
             const confirmMsg = collectionName === 'all' 
                 ? '⚠️ تحذير: أنت على وشك حذف كل شيء (مسعفين، دورات، شهادات، تأكيدات). هل أنت متأكد تماماً؟ لا يمكن التراجع!'
@@ -466,7 +463,17 @@
                 allCoursesData = [];
                 snapshot.forEach(doc => allCoursesData.push({ id: doc.id, ...doc.data() }));
                 renderDashboardStats();
-                if(document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
+                // تحديث الجدول فقط إذا كنا في تبويب الدورات
+                if(document.getElementById('courses').classList.contains('active')) {
+                    renderCoursesTable(allCoursesData);
+                } else {
+                    // تحديث الجدول في الخلفية حتى يكون جاهزاً عند الفتح
+                    const tbody = document.getElementById('coursesTableBody');
+                    if(tbody) {
+                        // نقوم باستدعاء الدالة لرسم الجدول بالبيانات الجديدة
+                        renderCoursesTable(allCoursesData);
+                    }
+                }
             });
         }
 
@@ -798,7 +805,6 @@
 
             filteredData.forEach(c => {
                 const emp = allUsersDict[c.userId];
-                // إصلاح مشكلة "غير معروف": إذا لم يجد المسعف، يعرض بيانات افتراضية
                 const empName = emp ? emp.fullName : 'مسعف محذوف أو غير مسجل';
                 const empId = emp ? emp.employeeId : '-';
                 const empRank = emp ? emp.rank : '-';
