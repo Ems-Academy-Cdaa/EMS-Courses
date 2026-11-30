@@ -1,0 +1,83 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isEmployee() {
+      return signedIn()
+        && request.auth.token.role == 'employee'
+        && request.auth.token.employeeId != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.role in [
+          'admin',
+          'super_admin',
+          'training_manager'
+        ];
+    }
+
+    function isSuperAdmin() {
+      return signedIn()
+        && request.auth.token.role == 'super_admin';
+    }
+
+    function isOwnEmployee(employeeId) {
+      return isEmployee()
+        && request.auth.token.employeeId == employeeId;
+    }
+
+    match /users/{employeeId} {
+      allow read: if isOwnEmployee(employeeId) || isAdmin();
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    match /employeeCredentials/{employeeId} {
+      allow read, write: if false;
+    }
+
+    match /courses/{courseId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /registrations/{registrationId} {
+      allow read: if isAdmin()
+        || (isEmployee()
+          && resource.data.employeeId == request.auth.token.employeeId);
+
+      allow create: if isEmployee()
+        && request.resource.data.employeeId == request.auth.token.employeeId;
+
+      allow update: if isAdmin()
+        || (isEmployee()
+          && resource.data.employeeId == request.auth.token.employeeId
+          && request.resource.data.employeeId == request.auth.token.employeeId);
+
+      allow delete: if isAdmin();
+    }
+
+    match /certificates/{certificateId} {
+      allow read: if isAdmin()
+        || (isEmployee()
+          && resource.data.userId == request.auth.token.employeeId);
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if signedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
