@@ -4,6 +4,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ==============================
+    // التحقق من تسجيل الدخول والأدوار
+    // ==============================
+
     function signedIn() {
       return request.auth != null;
     }
@@ -14,18 +18,18 @@ service cloud.firestore {
         && request.auth.token.employeeId != null;
     }
 
-    function isAdmin() {
-      return signedIn()
-        && request.auth.token.role in [
-          'admin',
-          'super_admin',
-          'training_manager'
-        ];
-    }
-
     function isSuperAdmin() {
       return signedIn()
         && request.auth.token.role == 'super_admin';
+    }
+
+    function isSupervisor() {
+      return signedIn()
+        && request.auth.token.role == 'training_manager';
+    }
+
+    function isManagement() {
+      return isSuperAdmin() || isSupervisor();
     }
 
     function isOwnEmployee(employeeId) {
@@ -33,48 +37,256 @@ service cloud.firestore {
         && request.auth.token.employeeId == employeeId;
     }
 
-    match /users/{employeeId} {
-      allow read: if isOwnEmployee(employeeId) || isAdmin();
-      allow create, update, delete: if isSuperAdmin();
+    // ==============================
+    // التحقق من ملكية التسجيل
+    // ==============================
+
+    function ownsRegistration(data) {
+      return isEmployee()
+        && (
+          data.get('employeeId', '') == request.auth.token.employeeId
+          || data.get('userId', '') == request.auth.token.employeeId
+        );
     }
 
+    // ==============================
+    // بيانات المسعفين
+    // ==============================
+
+    match /users/{employeeId} {
+
+      allow read: if isSuperAdmin()
+        || isSupervisor()
+        || isOwnEmployee(employeeId);
+
+      // إضافة مسعف بواسطة المشرف العام أو المشرف
+      allow create: if isManagement()
+        && request.resource.data.employeeId == employeeId
+        && request.resource.data.keys().hasOnly([
+          'employeeId',
+          'fullName',
+          'rank',
+          'jobTitle',
+          'governorate',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.fullName is string
+        && request.resource.data.status in ['active', 'inactive'];
+
+      // تعديل بيانات المسعف دون تغيير رقمه العسكري
+      // ودون السماح بتعديل حقول الدخول السرية
+      allow update: if isManagement()
+        && resource.data.employeeId == employeeId
+        && request.resource.data.employeeId == employeeId
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'fullName',
+            'rank',
+            'jobTitle',
+            'governorate',
+            'status',
+            'updatedAt'
+          ])
+        && request.resource.data.status in ['active', 'inactive'];
+
+      // الحذف الشامل للمشرف العام فقط
+      allow delete: if isSuperAdmin();
+    }
+
+    // ==============================
+    // بيانات المشرفين
+    // ==============================
+
+    match /supervisors/{supervisorId} {
+
+      allow read: if isSuperAdmin()
+        || (signedIn() && request.auth.uid == supervisorId);
+
+      // الإنشاء والتعديل والحذف من Cloud Functions فقط
+      allow create, update, delete: if false;
+    }
+
+    // ==============================
+    // بيانات رموز دخول المسعفين
+    // ==============================
+
     match /employeeCredentials/{employeeId} {
+      // لا يسمح بقراءة أو تعديل هذه البيانات من المتصفح
+      // تتم إدارتها من Cloud Functions فقط
       allow read, write: if false;
     }
 
+    // ==============================
+    // الدورات التدريبية
+    // ==============================
+
     match /courses/{courseId} {
+
+      // جميع المستخدمين المسجلين يمكنهم الاطلاع على الدورات
       allow read: if signedIn();
-      allow create, update, delete: if isAdmin();
+
+      // المشرف العام والمشرف يستطيعان إضافة الدورات
+      allow create: if isManagement()
+        && request.resource.data.name is string
+        && request.resource.data.status in [
+          'open',
+          'closed',
+          'completed'
+        ]
+        && request.resource.data.capacity is int
+        && request.resource.data.capacity > 0
+        && (
+          isSuperAdmin()
+          || request.resource.data.createdBy == request.auth.uid
+        );
+
+      // تعديل الدورة دون تغيير بيانات إنشائها
+      allow update: if isManagement()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'name',
+            'title',
+            'type',
+            'date',
+            'startDate',
+            'endDate',
+            'location',
+            'capacity',
+            'duration',
+            'status',
+            'description',
+            'updatedAt'
+          ])
+        && request.resource.data.status in [
+          'open',
+          'closed',
+          'completed'
+        ]
+        && request.resource.data.capacity is int
+        && request.resource.data.capacity > 0;
+
+      // حذف الدورات للمشرف العام فقط
+      allow delete: if isSuperAdmin();
     }
+
+    // ==============================
+    // تسجيلات المسعفين
+    // ==============================
 
     match /registrations/{registrationId} {
-      allow read: if isAdmin()
-        || (isEmployee()
-          && resource.data.employeeId == request.auth.token.employeeId);
 
+      // المشرفون والمشرف العام يرون جميع التسجيلات
+      // والمسعف يرى تسجيلاته فقط
+      allow read: if isManagement()
+        || ownsRegistration(resource.data);
+
+      // المسعف يستطيع إنشاء تسجيل باسمه فقط
       allow create: if isEmployee()
-        && request.resource.data.employeeId == request.auth.token.employeeId;
+        && (
+          request.resource.data.get('employeeId', '') == request.auth.token.employeeId
+          || request.resource.data.get('userId', '') == request.auth.token.employeeId
+        )
+        && (
+          !('status' in request.resource.data)
+          || request.resource.data.status == 'pending'
+        );
 
-      allow update: if isAdmin()
-        || (isEmployee()
-          && resource.data.employeeId == request.auth.token.employeeId
-          && request.resource.data.employeeId == request.auth.token.employeeId);
+      // المسعف لا يستطيع قبول تسجيل أو تغيير بياناته الإدارية
+      // يسمح له فقط بإلغاء طلبه المعلق
+      allow update: if (
+        ownsRegistration(resource.data)
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'status',
+            'updatedAt',
+            'cancelledAt'
+          ])
+      )
+      ||
+      (
+        isManagement()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'status',
+            'reviewedAt',
+            'reviewedBy'
+          ])
+        && request.resource.data.status in [
+          'pending',
+          'confirmed',
+          'declined',
+          'cancelled'
+        ]
+        && request.resource.data.reviewedBy == request.auth.uid
+      );
 
-      allow delete: if isAdmin();
+      // حذف التسجيل للمشرف العام فقط
+      allow delete: if isSuperAdmin();
     }
+
+    // ==============================
+    // الشهادات
+    // ==============================
 
     match /certificates/{certificateId} {
-      allow read: if isAdmin()
-        || (isEmployee()
-          && resource.data.userId == request.auth.token.employeeId);
 
-      allow create, update, delete: if isAdmin();
+      allow read: if isManagement()
+        || (
+          isEmployee()
+          && resource.data.userId == request.auth.token.employeeId
+        );
+
+      // إدارة الشهادات للمشرف العام فقط
+      allow create, update, delete: if isSuperAdmin();
     }
+
+    // ==============================
+    // إعدادات النظام
+    // ==============================
 
     match /settings/{settingId} {
+
       allow read: if signedIn();
+
+      // المشرف العام فقط
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    // ==============================
+    // الحضور والسجلات
+    // ==============================
+
+    match /attendance/{recordId} {
+      allow read: if isManagement();
       allow write: if isSuperAdmin();
     }
+
+    match /activityLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow write: if false;
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow write: if false;
+    }
+
+    match /operationLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow write: if false;
+    }
+
+    // ==============================
+    // منع أي وصول غير مصرح به
+    // ==============================
 
     match /{document=**} {
       allow read, write: if false;
