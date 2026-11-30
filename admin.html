@@ -1,1533 +1,1061 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة الإدارة العليا - EMS Courses</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم الشاملة - نظام التدريب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- مكتبات التصدير -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #f4f6f5; --card-bg: #ffffff; --text-dark: #2c3e50; --danger: #d32f2f; --success: #2e7d32; --warning: #ef6c00; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 260px; background-color: var(--primary-green); color: white; display: flex; flex-direction: column; box-shadow: -4px 0 15px rgba(0,0,0,0.1); z-index: 100; transition: 0.3s; }
+        .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header img { height: 80px; margin-bottom: 10px; object-fit: contain; background: white; padding: 5px; border-radius: 8px;}
+        .sidebar-header h2 { font-size: 18px; color: var(--primary-gold); }
+        .sidebar-menu { flex: 1; padding: 20px 0; overflow-y: auto;}
+        .menu-item { padding: 15px 25px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; color: #ccc; font-size: 16px; font-weight: 500; border-right: 4px solid transparent; }
+        .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.05); color: white; border-right-color: var(--primary-gold); }
+        .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 10px;}
+        .btn-logout { width: 100%; padding: 10px; background: transparent; border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; }
+        .btn-logout:hover { background: #ff6b6b; color: white; }
+        .btn-pass { border-color: var(--primary-gold); color: var(--primary-gold); }
+        .btn-pass:hover { background: var(--primary-gold); color: white; }
+        
+        .mobile-navbar { display: none; background: var(--primary-green); color: white; padding: 15px; justify-content: space-between; align-items: center; }
+        .menu-toggle { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+        .main-content { flex: 1; overflow-y: auto; padding: 30px; transition: 0.3s; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-title { font-size: 28px; color: var(--primary-green); font-weight: 800; }
+        .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); margin-bottom: 30px; border-top: 4px solid var(--primary-gold); }
+        .card h3 { color: var(--primary-green); margin-bottom: 20px; font-size: 20px; display: flex; justify-content: space-between; align-items: center;}
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-weight: 500; color: #555; font-size: 14px; }
+        .form-control { padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; font-size: 15px; transition: 0.3s; width: 100%;}
+        .form-control:focus { outline: none; border-color: var(--primary-gold); }
+        .btn-primary { background-color: var(--primary-green); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.3s; width: 100%;}
+        .table-responsive { overflow-x: auto; border-radius: 8px; border: 1px solid #eee; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 15px; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; }
+        th { background-color: #fafafa; color: var(--primary-green); font-weight: 700; }
+        tr:hover { background-color: #f9fbf9; }
+        .btn-sm { padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; font-size: 13px; margin-right: 5px; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px;}
+        .btn-edit { background: #e3f2fd; color: #1565c0; }
+        .btn-delete { background: #ffebee; color: #c62828; }
+        .btn-qr { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
+        .btn-profile { background: var(--primary-green); color: white; }
+        .btn-view { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
+        .btn-copy { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px;}
+        .btn-export { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-left: 10px; font-family: inherit;}
+        .btn-export-pdf { background: #f44336; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .search-bar { width: 100%; padding: 15px; border-radius: 8px; border: 2px solid #e0e0e0; font-family: inherit; font-size: 16px; margin-bottom: 20px; background: #fff; transition: 0.3s; }
+        .search-bar:focus { border-color: var(--primary-gold); outline: none; }
+        
+        .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;}
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 95%; max-width: 600px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;}
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary-gold); padding-bottom: 15px; margin-bottom: 20px; }
+        .modal-header h3 { color: var(--primary-green); margin: 0; }
+        .close-btn { background: none; border: none; font-size: 24px; color: #999; cursor: pointer; }
+        .profile-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+        .profile-info p { font-size: 14px; }
+        .profile-info strong { color: var(--primary-green); }
+        .cert-list { display: flex; flex-direction: column; gap: 10px; }
+        .cert-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid #eee; border-radius: 8px; border-right: 4px solid var(--success); background:#fff; }
+        .cert-item.expired { border-right-color: var(--danger); }
+        .cert-item.warning { border-right-color: var(--warning); }
+        #qrcode { display: flex; justify-content: center; margin: 20px 0; }
+        .settings-group { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .settings-group h4 { color: var(--primary-green); margin-bottom: 10px; font-size: 18px;}
+        .settings-group p { color: #666; font-size: 14px; margin-bottom: 15px;}
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .input-group .form-control { flex: 1; }
+        .input-group .btn-primary { width: auto; margin: 0; padding: 0 20px; }
+        .settings-list { display: flex; flex-direction: column; gap: 10px; }
+        .settings-item { display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 12px 15px; border: 1px solid #eee; border-radius: 8px; }
+        .settings-item .delete-icon { color: var(--danger); cursor: pointer; font-weight: bold; border: none; background: none; font-size: 16px; }
+        #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
+        #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .dash-card { background: white; padding: 25px; border-radius: 12px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-bottom: 4px solid var(--primary-green); }
+        .dash-card h3 { font-size: 16px; color: #666; margin-bottom: 10px; }
+        .dash-card .number { font-size: 36px; font-weight: 800; color: var(--primary-green); }
 
-<style>
-:root{
- --green:#344b3b;
- --green-dark:#263a2e;
- --green-light:#eaf0eb;
- --gold:#c5a059;
- --gold-light:#f5efdf;
- --bg:#f3f5f3;
- --white:#fff;
- --text:#26352c;
- --muted:#78847b;
- --border:#e5eae5;
- --danger:#c74747;
- --success:#32815a;
- --warning:#d58a32;
- --shadow:0 8px 28px rgba(35,55,40,.07);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{
- font-family:'Tajawal',sans-serif;
- background:var(--bg);
- color:var(--text);
- display:flex;
- min-height:100vh;
- overflow:hidden;
-}
-button,input,select{font-family:inherit}
-button{transition:.2s}
-.sidebar{
- width:270px;
- min-width:270px;
- background:linear-gradient(180deg,var(--green-dark),var(--green));
- color:white;
- display:flex;
- flex-direction:column;
- box-shadow:-5px 0 24px #00000012;
- z-index:100;
-}
-.sidebar-header{
- padding:25px 18px 22px;
- text-align:center;
- border-bottom:1px solid #ffffff20;
-}
-.sidebar-header img{
- height:76px;
- max-width:150px;
- object-fit:contain;
- background:white;
- padding:7px;
- border-radius:12px;
- margin-bottom:12px;
-}
-.sidebar-header h2{font-size:19px;color:#e3c27e;font-weight:800}
-.sidebar-header p{font-size:11px;color:#d1d9d2;margin-top:5px}
-.sidebar-menu{flex:1;padding:18px 0;overflow-y:auto}
-.menu-label{
- padding:12px 25px 7px;
- color:#b8c5ba;
- font-size:11px;
- font-weight:700;
-}
-.menu-item{
- padding:14px 22px;
- display:flex;
- align-items:center;
- gap:13px;
- cursor:pointer;
- color:#d7dfd8;
- font-size:15px;
- border-right:4px solid transparent;
- transition:.2s;
-}
-.menu-item:hover,.menu-item.active{
- background:#ffffff12;
- color:white;
- border-right-color:var(--gold);
-}
-.menu-item .menu-icon{width:23px;text-align:center;font-size:18px}
-.sidebar-footer{
- padding:18px;
- border-top:1px solid #ffffff20;
- display:flex;
- flex-direction:column;
- gap:9px;
-}
-.btn-logout{
- width:100%;
- padding:11px;
- background:transparent;
- border:1px solid #e47b7b;
- color:#ffb4b4;
- border-radius:8px;
- cursor:pointer;
- font-weight:700;
-}
-.btn-pass{border-color:var(--gold);color:#e6c77f}
-.mobile-navbar{
- display:none;
- background:var(--green-dark);
- color:white;
- padding:12px 16px;
- justify-content:space-between;
- align-items:center;
-}
-.menu-toggle{background:none;border:0;color:white;font-size:25px;cursor:pointer}
-.main-content{
- flex:1;
- overflow-y:auto;
- padding:28px 32px;
- min-width:0;
-}
-.page-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- margin-bottom:25px;
-}
-.page-title{
- font-size:27px;
- color:var(--green-dark);
- font-weight:800;
-}
-.page-subtitle{color:var(--muted);font-size:13px;margin-top:5px}
-.header-date{
- background:white;
- border:1px solid var(--border);
- border-radius:10px;
- padding:10px 14px;
- color:var(--green);
- font-size:13px;
-}
-.card{
- background:white;
- border-radius:14px;
- padding:23px;
- box-shadow:var(--shadow);
- margin-bottom:23px;
- border:1px solid var(--border);
-}
-.card h3{
- color:var(--green-dark);
- margin-bottom:19px;
- font-size:18px;
- font-weight:800;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- flex-wrap:wrap;
-}
-.form-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:17px;
-}
-.form-group{display:flex;flex-direction:column;gap:7px;min-width:0}
-.form-group label{font-weight:700;color:#56645a;font-size:13px}
-.form-control{
- padding:12px 13px;
- border:1px solid #dce4dc;
- border-radius:8px;
- font-size:14px;
- width:100%;
- background:#fff;
- color:var(--text);
-}
-.form-control:focus{
- outline:none;
- border-color:var(--gold);
- box-shadow:0 0 0 3px #c5a05920;
-}
-.btn-primary{
- background:var(--green);
- color:white;
- border:0;
- padding:13px 18px;
- border-radius:8px;
- font-size:15px;
- font-weight:800;
- cursor:pointer;
- margin-top:15px;
- width:100%;
-}
-.btn-primary:hover{background:var(--green-dark)}
-.btn-primary:disabled{opacity:.55;cursor:not-allowed}
-.table-responsive{
- overflow-x:auto;
- border-radius:9px;
- border:1px solid var(--border);
-}
-table{width:100%;border-collapse:collapse;margin-top:0;min-width:650px}
-th,td{
- padding:13px 14px;
- text-align:right;
- border-bottom:1px solid #edf0ed;
- white-space:nowrap;
- font-size:13px;
-}
-th{background:#f4f7f4;color:var(--green-dark);font-weight:800}
-tr:hover{background:#fafcf9}
-.btn-sm{
- padding:7px 10px;
- border-radius:6px;
- border:0;
- cursor:pointer;
- font-weight:700;
- font-size:12px;
- margin:2px;
- display:inline-flex;
- align-items:center;
- gap:5px;
-}
-.btn-edit{background:#e8f0fa;color:#245b91}
-.btn-delete{background:#faeaea;color:#ad3535}
-.btn-qr{background:#e8f3eb;color:#287344}
-.btn-profile{background:var(--green);color:white}
-.btn-view{background:#fbf1df;color:#95651d}
-.btn-code{background:#e9e4f5;color:#624a91}
-.btn-export{
- background:var(--green);
- color:white;
- border:0;
- padding:10px 17px;
- border-radius:8px;
- font-weight:700;
- cursor:pointer;
-}
-.btn-export-pdf{background:#b94646}
-.tab-content{display:none}
-.tab-content.active{display:block;animation:fadeIn .25s}
-@keyframes fadeIn{
- from{opacity:0;transform:translateY(6px)}
- to{opacity:1;transform:translateY(0)}
-}
-.search-bar{
- width:100%;
- padding:13px 15px;
- border-radius:8px;
- border:1px solid #dce4dc;
- font-family:inherit;
- font-size:14px;
- margin-bottom:16px;
-}
-.filters-grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- gap:14px;
- margin-bottom:18px;
- background:#f7f9f7;
- padding:15px;
- border-radius:9px;
- border:1px solid var(--border);
-}
-.modal-overlay{
- position:fixed;
- inset:0;
- background:#142019aa;
- display:none;
- justify-content:center;
- align-items:center;
- z-index:1000;
- padding:15px;
-}
-.modal-content{
- background:white;
- padding:24px;
- border-radius:14px;
- width:95%;
- max-width:620px;
- max-height:90vh;
- overflow-y:auto;
- box-shadow:0 20px 60px #0003;
-}
-.modal-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- border-bottom:2px solid var(--gold);
- padding-bottom:13px;
- margin-bottom:18px;
-}
-.modal-header h3{color:var(--green-dark);margin:0}
-.close-btn{background:none;border:0;font-size:26px;color:#888;cursor:pointer}
-.profile-info{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:11px;
- margin-bottom:20px;
- background:#f6f8f6;
- padding:15px;
- border-radius:9px;
-}
-.profile-info strong{color:var(--green)}
-.cert-list,.attendance-list,.settings-list{display:flex;flex-direction:column;gap:9px}
-.cert-item,.settings-item{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- padding:12px;
- border:1px solid var(--border);
- border-radius:8px;
- background:#fff;
-}
-.cert-item{border-right:4px solid var(--success)}
-.cert-item.expired{border-right-color:var(--danger)}
-.cert-item.warning{border-right-color:var(--warning)}
-.settings-group{margin-bottom:26px;border-bottom:1px solid var(--border);padding-bottom:20px}
-.settings-group h4{color:var(--green);margin-bottom:10px;font-size:17px}
-.settings-group p{color:#6c786f;font-size:13px;margin-bottom:13px}
-.input-group{display:flex;gap:9px;margin-bottom:12px}
-.input-group .form-control{flex:1}
-.input-group .btn-primary{width:auto;margin:0;padding:0 19px}
-.delete-icon{color:var(--danger);cursor:pointer;font-weight:bold;border:0;background:none}
-#qrcode{display:flex;justify-content:center;margin:20px 0}
-#toast{
- position:fixed;
- bottom:20px;
- left:50%;
- transform:translateX(-50%) translateY(100px);
- background:var(--green-dark);
- color:white;
- padding:13px 25px;
- border-radius:30px;
- font-weight:700;
- opacity:0;
- transition:.3s;
- z-index:2000;
- box-shadow:var(--shadow);
- max-width:90%;
- text-align:center;
-}
-#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-.dash-grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- gap:17px;
-}
-.dash-card{
- background:white;
- padding:22px;
- border-radius:13px;
- box-shadow:var(--shadow);
- border:1px solid var(--border);
- border-bottom:4px solid var(--green);
- position:relative;
-}
-.dash-card h3{font-size:14px;color:#718075;margin-bottom:12px}
-.dash-card .number{font-size:34px;font-weight:800;color:var(--green-dark)}
-.dash-card .dash-note{font-size:11px;color:#8a958c;margin-top:5px}
-.status-badge{
- padding:4px 9px;
- border-radius:5px;
- font-size:11px;
- font-weight:800;
- color:white;
-}
-.bg-success{background:var(--success)}
-.bg-danger{background:var(--danger)}
-.bg-warning{background:var(--warning)}
-.attendance-item{
- display:flex;
- justify-content:space-between;
- gap:10px;
- padding:11px;
- border-bottom:1px solid #eee;
- font-size:13px;
-}
-.attendance-item.confirmed{border-right:4px solid var(--success);background:#f1f8f3}
-.attendance-item.declined{border-right:4px solid var(--danger);background:#fff4f4}
-.section-note{
- color:var(--muted);
- font-size:12px;
- line-height:1.8;
- margin-top:-10px;
- margin-bottom:15px;
-}
-@media(max-width:900px){
- .sidebar{width:235px;min-width:235px}
- .main-content{padding:22px}
-}
+        .attendance-list { display: flex; flex-direction: column; gap: 10px; }
+        .attendance-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
+        .attendance-item.confirmed { border-right: 4px solid var(--success); background: #f1f8e9; }
+        .attendance-item.declined { border-right: 4px solid var(--danger); background: #ffebee; }
+        
+        /* تنسيق جدول التقارير */
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white;}
+        .bg-success { background: var(--success); }
+        .bg-danger { background: var(--danger); }
+        .bg-warning { background: var(--warning); }
 
-/* إصلاح التمرير واللمس على الآيفون */
-html {
-    min-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-}
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; display: none; }
+            .sidebar.open { display: flex; position: absolute; top: 60px; left: 0; right: 0; z-index: 99; background: var(--primary-green);}
+            .mobile-navbar { display: flex; }
+            .form-grid, .profile-info { grid-template-columns: 1fr; }
+            .main-content { padding: 15px; }
+            .page-title { font-size: 22px; }
+            .card { padding: 15px; }
+            .input-group { flex-direction: column; }
+            .input-group .btn-primary { padding: 12px; }
+        }
 
-@media(max-width:768px) {
-    html {
-        height: auto;
-        overflow-y: auto;
-        touch-action: pan-y;
-    }
+        /* EMS COURSES — premium administration interface */
+        :root { --primary-green:#183f34; --primary-gold:#c6a45b; --bg-color:#f2f5f2; --card-bg:#ffffff; --text-dark:#20332b; --danger:#b83e43; --success:#28734b; --warning:#b87920; }
+        body { background:radial-gradient(circle at 85% 0%,#e7eee8 0,transparent 28%),var(--bg-color); }
+        .sidebar { background:linear-gradient(180deg,#173c32 0%,#102e27 100%); box-shadow:8px 0 35px #0d2d241c; }
+        .sidebar-header { padding:25px 18px 22px; }
+        .sidebar-header img { height:76px; max-width:100%; }
+        .sidebar-header h2 { font-size:19px; letter-spacing:.2px; }
+        .menu-item { margin:3px 10px; border-radius:12px; padding:13px 17px; font-weight:700; }
+        .menu-item.active { background:linear-gradient(90deg,#ffffff1b,#ffffff09); box-shadow:inset -3px 0 var(--primary-gold); }
+        .main-content { padding:30px clamp(16px,3vw,42px) 60px; }
+        .page-header { padding:22px 25px; background:linear-gradient(110deg,#fff 0%,#f8faf7 100%); border:1px solid #e5ebe5; border-radius:18px; box-shadow:0 8px 28px #1b392b09; }
+        .page-title { font-size:clamp(22px,2.2vw,30px); letter-spacing:-.3px; }
+        .card { border:1px solid #e5ebe5; border-top:3px solid var(--primary-gold); border-radius:17px; box-shadow:0 8px 28px #1b392b08; padding:clamp(17px,2vw,27px); }
+        .card h3 { font-size:19px; }
+        .dash-card { border:1px solid #e4eae4; border-bottom:0; border-radius:17px; position:relative; overflow:hidden; box-shadow:0 8px 28px #1b392b0a; }
+        .dash-card:before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg,var(--primary-green),var(--primary-gold)); }
+        .dash-card .number { font-size:clamp(29px,3vw,40px); }
+        .form-control,.search-bar { border:1px solid #dce5dd; border-radius:11px; background:#fff; min-height:45px; transition:.2s; }
+        .form-control:focus,.search-bar:focus { border-color:var(--primary-gold); box-shadow:0 0 0 3px #c6a45b20; }
+        .btn-primary { background:linear-gradient(135deg,#214f40,#173b31); border-radius:11px; box-shadow:0 5px 14px #183f3422; }
+        .btn-primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
+        .btn-sm { border-radius:9px; }
+        th { background:#f1f5f1; }
+        tbody tr:hover { background:#f7faf7; }
+        .table-responsive { border:1px solid #e4eae4; border-radius:13px; }
+        .modal-content { border:1px solid #e5ebe5; border-radius:18px; }
+        .mobile-navbar { box-shadow:0 5px 20px #102e2724; }
+        .admin-subtitle { color:#738178; font-size:13px; margin-top:6px; }
+        .section-kicker { color:#a48343; font-weight:800; font-size:12px; letter-spacing:.7px; margin-bottom:7px; }
+        .security-panel { border:1px solid #efd8d8; background:linear-gradient(120deg,#fff8f7,#fff); border-right:5px solid #b83e43; border-radius:14px; padding:18px; line-height:1.9; }
+        .supervisor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+        .action-row { display:flex; gap:8px; flex-wrap:wrap; }
+        .status-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:30px; font-size:12px; font-weight:800; background:#e9f5ed; color:#28734b; }
+        .status-badge.off { background:#faebeb; color:#a53e42; }
+        .code-display { direction:ltr; font-size:26px; letter-spacing:3px; font-weight:900; text-align:center; padding:18px; background:#f5f7f3; border:1px dashed var(--primary-gold); border-radius:12px; margin:14px 0; }
+        @media(max-width:900px){ .sidebar{width:230px}.main-content{padding:20px 18px}.supervisor-grid{grid-template-columns:1fr} }
+        @media(max-width:768px){
+          html,body{min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+          body{display:block}
+          .mobile-navbar{display:flex;position:sticky;top:0;z-index:1001;width:100%;}
+          .sidebar{display:none;position:fixed;top:0;bottom:0;right:0;width:min(310px,86vw);height:100dvh;overflow-y:auto;z-index:1000;padding-top:72px;-webkit-overflow-scrolling:touch}
+          .sidebar.open{display:flex}
+          .sidebar-menu{overflow-y:auto;-webkit-overflow-scrolling:touch}
+          .main-content{display:block;width:100%;min-width:0;height:auto;min-height:calc(100dvh - 58px);overflow:visible;padding:14px 12px 35px;touch-action:pan-y}
+          .page-header{padding:17px 15px;margin-bottom:17px;align-items:flex-start;gap:10px;flex-direction:column}
+          .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+          .dash-card{padding:17px 10px}
+          .card{padding:15px;margin-bottom:16px}
+          .form-grid,.profile-info{grid-template-columns:1fr}
+          .table-responsive{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+          .modal-content{max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+          .input-group{flex-direction:column}
+          .input-group .btn-primary{width:100%;min-height:44px}
+          .sidebar-footer{position:static;margin-top:auto}
+        }
 
-    body {
-        display: block;
-        width: 100%;
-        min-height: 100vh;
-        min-height: 100dvh;
-        height: auto;
-        overflow-x: hidden;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        touch-action: pan-y;
-    }
-
-    .mobile-navbar {
-        display: flex;
-        position: sticky;
-        top: 0;
-        z-index: 1001;
-        width: 100%;
-    }
-
-    .sidebar {
-        width: 100%;
-        height: auto;
-        display: none;
-        min-width: 0;
-    }
-
-    .sidebar.open {
-        display: flex;
-        position: fixed;
-        top: 58px;
-        left: 0;
-        right: 0;
-        z-index: 999;
-        max-height: calc(100dvh - 58px);
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .sidebar-menu {
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .main-content {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        height: auto;
-        min-height: calc(100dvh - 58px);
-        overflow: visible;
-        padding: 15px;
-        touch-action: pan-y;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .form-grid,
-    .profile-info {
-        grid-template-columns: 1fr;
-    }
-
-    .page-title {
-        font-size: 21px;
-    }
-
-    .card {
-        padding: 15px;
-    }
-
-    .input-group {
-        flex-direction: column;
-    }
-
-    .input-group .btn-primary {
-        padding: 12px;
-    }
-
-    .header-date {
-        display: none;
-    }
-
-    .page-header {
-        margin-bottom: 18px;
-    }
-
-    .table-responsive {
-        max-width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        touch-action: pan-x pan-y;
-    }
-
-    .modal-content {
-        max-height: 85dvh;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        touch-action: pan-y;
-    }
-}
-</style>
+    </style>
 </head>
 <body>
 
-<div class="mobile-navbar">
- <div style="display:flex;align-items:center;gap:10px">
-  <img src="logo.png" style="height:37px;background:white;border-radius:6px;padding:3px" onerror="this.style.display='none'">
-  <strong>لوحة الإدارة العليا</strong>
- </div>
- <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
-</div>
-
-<aside class="sidebar">
- <div class="sidebar-header">
-  <img src="logo.png" alt="شعار النظام" onerror="this.style.display='none'">
-  <h2>الإدارة العليا</h2>
-  <p>نظام إدارة التدريب والتأهيل EMS Courses</p>
- </div>
- <div class="sidebar-menu">
-  <div class="menu-label">الرئيسية</div>
-  <div class="menu-item active" onclick="switchTab('dashboard',this)"><span class="menu-icon">▦</span> لوحة المؤشرات</div>
-  <div class="menu-label">إدارة النظام</div>
-  <div class="menu-item" onclick="switchTab('courses',this)"><span class="menu-icon">▤</span> إدارة الدورات</div>
-  <div class="menu-item" onclick="switchTab('employees',this)"><span class="menu-icon">♙</span> إدارة المسعفين</div>
-  <div class="menu-item" onclick="switchTab('reports',this)"><span class="menu-icon">▧</span> التقارير والسجلات</div>
-  <div class="menu-item" onclick="switchTab('settings',this)"><span class="menu-icon">⚙</span> الإعدادات العامة</div>
-  <div class="menu-label">المتابعة</div>
-  <div class="menu-item" onclick="window.location.href='operations.html'"><span class="menu-icon">▣</span> غرفة العمليات</div>
- </div>
- <div class="sidebar-footer">
-  <button class="btn-logout btn-pass" onclick="changeAdminPassword()">تغيير كلمة المرور</button>
-  <button class="btn-logout" id="logoutBtn">تسجيل الخروج</button>
- </div>
-</aside>
-
-<main class="main-content">
-
-<section id="dashboard" class="tab-content active">
- <div class="page-header">
-  <div>
-   <h1 class="page-title">لوحة المؤشرات الرئيسية</h1>
-   <p class="page-subtitle">نظرة شاملة على بيانات التدريب والتأهيل</p>
-  </div>
-  <div class="header-date" id="todayDate"></div>
- </div>
- <div class="dash-grid">
-  <div class="dash-card"><h3>إجمالي المسعفين</h3><div class="number" id="statEmployees">0</div><div class="dash-note">إجمالي السجلات المسجلة</div></div>
-  <div class="dash-card"><h3>الدورات المضافة</h3><div class="number" id="statCourses">0</div><div class="dash-note">إجمالي الدورات في النظام</div></div>
-  <div class="dash-card"><h3>الشهادات المنتهية</h3><div class="number" id="statExpired" style="color:var(--danger)">0</div><div class="dash-note">تحتاج إلى متابعة وتجديد</div></div>
- </div>
- <div class="card" style="margin-top:24px">
-  <h3>تنبيهات الشهادات التي تنتهي خلال 90 يوماً</h3>
-  <div class="table-responsive">
-   <table><thead><tr><th>المسعف</th><th>الشهادة</th><th>تاريخ الانتهاء</th><th>الإجراء</th></tr></thead>
-   <tbody id="expiringSoonTableBody"><tr><td colspan="4">لا توجد تنبيهات.</td></tr></tbody></table>
-  </div>
- </div>
-</section>
-
-<section id="courses" class="tab-content">
- <div class="page-header"><div><h1 class="page-title">إدارة الدورات</h1><p class="page-subtitle">إضافة الدورات التدريبية وتحديث بياناتها ومتابعة التسجيلات</p></div></div>
- <div class="card">
-  <h3>إضافة / تعديل دورة تدريبية</h3>
-  <input type="hidden" id="editCourseId">
-  <div class="form-grid">
-   <div class="form-group"><label>نوع الدورة</label><select id="courseType" class="form-control"></select></div>
-   <div class="form-group"><label>رقم الدورة</label><input id="courseCode" class="form-control" readonly></div>
-   <div class="form-group"><label>المدرب</label><input id="courseInstructor" class="form-control"></div>
-   <div class="form-group"><label>الموقع (القاعة)</label><select id="courseLocation" class="form-control"></select></div>
-   <div class="form-group"><label>تاريخ البدء</label><input type="date" id="courseStartDate" class="form-control"></div>
-   <div class="form-group"><label>تاريخ الانتهاء</label><input type="date" id="courseEndDate" class="form-control"></div>
-   <div class="form-group"><label>الوقت اليومي</label><input id="courseTime" class="form-control" placeholder="08:00 - 12:00"></div>
-   <div class="form-group"><label>السعة</label><input type="number" id="courseCapacity" class="form-control" min="1"></div>
-  </div>
-  <button class="btn-primary" id="saveCourseBtn">حفظ الدورة</button>
- </div>
- <div class="card">
-  <h3>الجدول الشامل للدورات</h3>
-  <div class="table-responsive">
-   <table><thead><tr><th>رقم الدورة</th><th>النوع</th><th>الفترة</th><th>الموقع</th><th>السعة</th><th>التأكيدات</th><th>الإجراءات</th></tr></thead>
-   <tbody id="coursesTableBody"></tbody></table>
-  </div>
- </div>
-</section>
-
-<section id="employees" class="tab-content">
- <div class="page-header"><div><h1 class="page-title">إدارة المسعفين</h1><p class="page-subtitle">إدارة بيانات الموظفين وحساباتهم ورموز الدخول</p></div></div>
- <div class="card" id="addEmployeeCard">
-  <h3>إضافة مسعف جديد للنظام</h3>
-  <div class="form-grid">
-   <div class="form-group"><label>الرقم العسكري</label><input id="newEmpId" class="form-control"></div>
-   <div class="form-group"><label>الاسم الثلاثي</label><input id="newEmpName" class="form-control"></div>
-   <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="newEmpPhone" class="form-control" placeholder="مثال: 9XXXXXXX"></div>
-   <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="newEmpEmail" class="form-control" placeholder="name@example.com"></div>
-   <div class="form-group"><label>المحافظة</label><select id="newEmpGov" class="form-control">
-    <option>مسقط</option><option>ظفار</option><option>مسندم</option><option>البريمي</option><option>الداخلية</option><option>شمال الباطنة</option><option>جنوب الباطنة</option><option>شمال الشرقية</option><option>جنوب الشرقية</option><option>الظاهرة</option><option>الوسطى</option>
-   </select></div>
-   <div class="form-group"><label>الرتبة</label><select id="newEmpRank" class="form-control">
-    <option>جندي</option><option>عريف</option><option>رقيب</option><option>رقيب أول</option><option>وكيل</option><option>وكيل أول</option><option>ملازم</option><option>ملازم أول</option><option>نقيب</option><option>رائد</option><option>مقدم</option>
-   </select></div>
-   <div class="form-group"><label>المسمى الوظيفي</label><select id="newEmpJob" class="form-control"><option>فني طوارئ طبية</option><option>مساعد صحي</option></select></div>
-  </div>
-  <button class="btn-primary" id="addEmpBtn">إنشاء الحساب وإصدار كود الدخول</button>
- </div>
-
- <div class="card" id="editEmployeeCard" style="display:none">
-  <h3>تعديل بيانات المسعف</h3>
-  <input type="hidden" id="editEmpDocId">
-  <div class="form-grid">
-   <div class="form-group"><label>الرقم العسكري (ثابت)</label><input id="editEmpId" class="form-control" readonly style="background:#f0f0f0"></div>
-   <div class="form-group"><label>الاسم</label><input id="editEmpName" class="form-control"></div>
-   <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="editEmpPhone" class="form-control"></div>
-   <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="editEmpEmail" class="form-control"></div>
-   <div class="form-group"><label>المحافظة</label><select id="editEmpGov" class="form-control">
-    <option>مسقط</option><option>ظفار</option><option>مسندم</option><option>البريمي</option><option>الداخلية</option><option>شمال الباطنة</option><option>جنوب الباطنة</option><option>شمال الشرقية</option><option>جنوب الشرقية</option><option>الظاهرة</option><option>الوسطى</option>
-   </select></div>
-   <div class="form-group"><label>الرتبة</label><select id="editEmpRank" class="form-control">
-    <option>جندي</option><option>عريف</option><option>رقيب</option><option>رقيب أول</option><option>وكيل</option><option>وكيل أول</option><option>ملازم</option><option>ملازم أول</option><option>نقيب</option><option>رائد</option><option>مقدم</option>
-   </select></div>
-   <div class="form-group"><label>المسمى الوظيفي</label><select id="editEmpJob" class="form-control"><option>فني طوارئ طبية</option><option>مساعد صحي</option></select></div>
-   <div class="form-group"><label>الحالة</label><select id="editEmpStatus" class="form-control"><option value="active">نشط</option><option value="inactive">موقوف</option></select></div>
-  </div>
-  <button class="btn-primary" id="updateEmpBtn">حفظ التعديلات</button>
-  <button class="btn-sm btn-delete" onclick="document.getElementById('editEmployeeCard').style.display='none'" style="width:100%;justify-content:center;margin-top:10px;padding:12px">إلغاء</button>
- </div>
-
- <div class="card">
-  <h3>قائمة المسعفين <button class="btn-sm btn-profile" onclick="document.getElementById('addEmployeeCard').style.display='block'">+ إضافة مسعف</button></h3>
-  <input id="searchEmployee" class="search-bar" placeholder="ابحث بالاسم أو الرقم العسكري أو المحافظة...">
-  <div class="table-responsive">
-   <table><thead><tr><th>الرقم</th><th>الاسم</th><th>الرتبة</th><th>المحافظة</th><th>الهاتف</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
-   <tbody id="employeesTableBody"></tbody></table>
-  </div>
- </div>
-</section>
-
-<section id="reports" class="tab-content">
- <div class="page-header"><div><h1 class="page-title">التقارير والسجلات</h1><p class="page-subtitle">استخراج تقارير الشهادات وحالة صلاحيتها</p></div></div>
- <div class="card">
-  <h3>فلترة وتصدير البيانات</h3>
-  <div class="filters-grid">
-   <div class="form-group"><label>نوع الدورة / الشهادة</label><select id="filterCertType" class="form-control" onchange="applyFilters()"><option value="">الكل</option></select></div>
-   <div class="form-group"><label>حالة الصلاحية</label><select id="filterCertStatus" class="form-control" onchange="applyFilters()"><option value="">الكل</option><option value="valid">سارية</option><option value="warning">تنتهي قريباً</option><option value="expired">منتهية</option></select></div>
-   <div class="form-group"><label>بحث بالاسم أو الرقم</label><input id="filterSearch" class="form-control" oninput="applyFilters()"></div>
-  </div>
-  <div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:15px;flex-wrap:wrap">
-   <button class="btn-export" onclick="exportToExcel()">تصدير Excel</button>
-   <button class="btn-export btn-export-pdf" onclick="exportToPDF()">تصدير PDF</button>
-  </div>
-  <div class="table-responsive" id="reportTableContainer">
-   <table id="reportTable"><thead><tr><th>الاسم</th><th>الرقم العسكري</th><th>الرتبة</th><th>نوع الشهادة</th><th>تاريخ الإصدار</th><th>تاريخ الانتهاء</th><th>الحالة</th></tr></thead><tbody id="reportTableBody"></tbody></table>
-  </div>
- </div>
-</section>
-
-<section id="settings" class="tab-content">
- <div class="page-header"><div><h1 class="page-title">الإعدادات العامة</h1><p class="page-subtitle">إدارة بيانات النظام الأساسية</p></div></div>
- <div class="card">
-  <div class="settings-group">
-   <h4>الشعار والختم الرسمي</h4>
-   <div class="input-group"><input id="logoUrlInput" class="form-control" placeholder="رابط الشعار"></div>
-   <div class="input-group"><input id="stampUrlInput" class="form-control" placeholder="رابط الختم"></div>
-   <button class="btn-primary" onclick="saveBranding()">حفظ الشعار والختم</button>
-  </div>
-  <div class="settings-group">
-   <h4>إدارة القاعات</h4>
-   <div class="input-group"><input id="newLocationInput" class="form-control" placeholder="اسم القاعة"><button class="btn-primary" onclick="addLocation()">إضافة</button></div>
-   <div id="locationsList" class="settings-list"></div>
-  </div>
-  <div class="settings-group">
-   <h4>إدارة أنواع الدورات</h4>
-   <div class="input-group"><input id="newCourseNameInput" class="form-control" placeholder="اسم الدورة"><input type="number" id="newCourseValidityInput" class="form-control" placeholder="الصلاحية بالأشهر"><button class="btn-primary" onclick="addCourseType()">إضافة</button></div>
-   <div id="courseTypesList" class="settings-list"></div>
-  </div>
- </div>
-</section>
-</main>
-
-<div class="modal-overlay" id="qrModal">
- <div class="modal-content" style="max-width:350px;text-align:center">
-  <div class="modal-header"><h3>بطاقة المسعف</h3><button class="close-btn" onclick="closeModal('qrModal')">×</button></div>
-  <h4 id="qrEmployeeName"></h4>
-  <div id="qrcode"></div>
-  <p style="font-size:12px;color:#777">هذا الباركود للتعريف بالمسعف فقط ولا يحتوي على كود الدخول.</p>
-  <button class="btn-primary" onclick="closeModal('qrModal')">إغلاق</button>
- </div>
-</div>
-
-<div class="modal-overlay" id="attendanceModal">
- <div class="modal-content">
-  <div class="modal-header"><h3>تأكيدات واعتذارات الدورة</h3><button class="close-btn" onclick="closeModal('attendanceModal')">×</button></div>
-  <div id="attendanceList" class="attendance-list"></div>
- </div>
-</div>
-
-<div class="modal-overlay" id="profileModal">
- <div class="modal-content">
-  <div class="modal-header"><h3>ملف المسعف التدريبي</h3><button class="close-btn" onclick="closeModal('profileModal')">×</button></div>
-  <div id="profileInfo" class="profile-info"></div>
-  <h4 style="color:var(--green);margin-bottom:15px">سجل الشهادات والتصاريح</h4>
-  <div id="profileCertsList" class="cert-list"></div>
-  <div style="margin-top:25px;border-top:1px dashed #ccc;padding-top:20px">
-   <h4 style="color:var(--green);margin-bottom:15px">إضافة شهادة جديدة</h4>
-   <form id="addCertForm">
-    <input type="hidden" id="certEmpDocId">
-    <div class="form-grid">
-     <div class="form-group"><label>نوع الشهادة</label><select id="certType" class="form-control" required></select></div>
-     <div class="form-group"><label>تاريخ الإصدار</label><input type="date" id="certIssueDate" class="form-control" required></div>
-     <div class="form-group"><label>مدة الصلاحية (أشهر)</label><input type="number" id="certDuration" class="form-control" value="24" required></div>
-     <div class="form-group"><label>تاريخ الانتهاء</label><input id="certExpiryDate" class="form-control" readonly></div>
+    <div class="mobile-navbar">
+        <div style="display:flex; align-items:center; gap:10px;"><img src="logo.png" style="height:40px; background:white; border-radius:5px; padding:2px;" onerror="this.style.display='none'"><strong>الإدارة</strong></div>
+        <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
     </div>
-    <button type="submit" class="btn-primary">حفظ الشهادة</button>
-   </form>
-  </div>
- </div>
-</div>
 
-<div class="modal-overlay" id="accessCodeModal">
- <div class="modal-content" style="max-width:430px">
-  <div class="modal-header"><h3>رمز الدخول الجديد</h3><button class="close-btn" onclick="closeModal('accessCodeModal')">×</button></div>
-  <p id="accessCodeEmployeeName" style="margin-bottom:12px;color:#68766b"></p>
-  <p class="section-note">هذا الرمز يظهر مرة واحدة فقط. انسخه وسلّمه للمسعف بطريقة آمنة. إصدار رمز جديد يبطل الرمز السابق.</p>
-  <div id="newAccessCode" dir="ltr" style="font-size:25px;font-weight:800;letter-spacing:3px;text-align:center;background:#f3f6f3;border:1px dashed var(--green);border-radius:10px;padding:18px;margin:15px 0;color:var(--green-dark);user-select:all"></div>
-  <button class="btn-primary" id="copyAccessCodeBtn">نسخ رمز الدخول</button>
-  <button class="btn-sm btn-delete" onclick="closeModal('accessCodeModal')" style="width:100%;justify-content:center;margin-top:10px;padding:12px">إغلاق</button>
- </div>
-</div>
-
-<div id="toast"></div>
-
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,signOut,updatePassword}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getFirestore,collection,addDoc,onSnapshot,query,orderBy,deleteDoc,doc,getDocs,where,updateDoc,serverTimestamp,setDoc,getDoc}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
-
-const firebaseConfig={
- apiKey:"AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
- authDomain:"ems-courses-3f90d.firebaseapp.com",
- projectId:"ems-courses-3f90d",
- storageBucket:"ems-courses-3f90d.firebasestorage.app",
- messagingSenderId:"164619640421",
- appId:"1:164619640421:web:94342aa932d996e415308c"
-};
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app),db=getFirestore(app);
-const functions=getFunctions(app,"me-central1");
-const issueEmployeeAccessCode=httpsCallable(functions,"issueEmployeeAccessCode");
-
-let allEmployeesData=[],allCertificatesData=[],allUsersDict={};
-let allRegistrationsData=[],allCoursesData=[];
-let globalSettings={locations:[],courseTypes:[],logoUrl:"logo.png",stampUrl:""};
-let listenersStarted=false;
-let currentAccessCode="";
-
-const $=id=>document.getElementById(id);
-
-const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-
-function showToast(message,isError=false){
- const t=$("toast");
- t.textContent=message;
- t.style.background=isError?"#b83d3d":"var(--green-dark)";
- t.classList.add("show");
- setTimeout(()=>t.classList.remove("show"),3500);
-}
-
-function errorMessage(e){
- const code=e?.code||"";
- if(code.includes("permission-denied"))return"ليس لديك صلاحية لتنفيذ هذه العملية.";
- if(code.includes("unauthenticated"))return"انتهت جلسة الدخول. يرجى تسجيل الدخول مجدداً.";
- if(code.includes("failed-precondition"))return"تعذر تنفيذ العملية. تحقق من إعدادات النظام.";
- if(code.includes("not-found"))return"الحساب أو البيانات المطلوبة غير موجودة.";
- if(code.includes("functions/"))return"تعذر تنفيذ الطلب من الخادم: "+(e.message||code);
- return e?.message||"حدث خطأ غير متوقع.";
-}
-
-window.closeModal=id=>$(id).style.display="none";
-
-$("todayDate").textContent=new Intl.DateTimeFormat("ar-OM",{
- weekday:"long",year:"numeric",month:"long",day:"numeric"
-}).format(new Date());
-
-window.switchTab=(id,element)=>{
- document.querySelectorAll(".tab-content").forEach(x=>x.classList.remove("active"));
- document.querySelectorAll(".menu-item").forEach(x=>x.classList.remove("active"));
- $(id).classList.add("active");
- if(element)element.classList.add("active");
- if(innerWidth<=768)document.querySelector(".sidebar").classList.remove("open");
- if(id==="settings")renderSettings();
- if(id==="reports"){populateReportFilters();applyFilters();}
-};
-
-onAuthStateChanged(auth,async user=>{
- if(!user){location.replace("index.html");return;}
- try{
-  const token=await user.getIdTokenResult(true);
-  const role=token.claims.role;
-
-  // لوحة الإدارة العليا مخصصة لحساب المشرف العام فقط
-  if(role!=="super_admin"){
-   await signOut(auth);
-   alert("عذراً، هذه الصفحة مخصصة للمشرف العام فقط.");
-   location.replace("index.html");
-   return;
-  }
-
-  if(!listenersStarted){
-   listenersStarted=true;
-   await initializeAdmin();
-  }
- }catch(e){
-  console.error(e);
-  showToast("تعذر التحقق من صلاحيات الإدارة: "+errorMessage(e),true);
-  await signOut(auth);
-  location.replace("index.html");
- }
-});
-
-async function initializeAdmin(){
- try{
-  await loadSettingsFromDB();
-  loadUsersAndCerts();
-  loadCourses();
-  loadRegistrations();
- }catch(e){
-  showToast("تعذر تحميل بيانات لوحة الإدارة: "+errorMessage(e),true);
- }
-}
-
-$("logoutBtn").addEventListener("click",async()=>{
- await signOut(auth);
- location.replace("index.html");
-});
-
-window.changeAdminPassword=async()=>{
- const p=prompt("أدخل كلمة المرور الجديدة (6 أحرف على الأقل):");
- if(!p)return;
- if(p.length<6)return showToast("كلمة المرور قصيرة جداً!",true);
- try{
-  await updatePassword(auth.currentUser,p);
-  showToast("تم تغيير كلمة المرور.");
- }catch(e){
-  showToast("تعذر تغيير كلمة المرور: "+errorMessage(e),true);
- }
-};
-
-// تحميل التسجيلات
-function loadRegistrations(){
- onSnapshot(collection(db,"registrations"),s=>{
-  allRegistrationsData=s.docs.map(d=>({id:d.id,...d.data()}));
-  renderDashboardStats();
-  if($("courses").classList.contains("active"))renderCoursesTable(allCoursesData);
- },e=>showToast("خطأ تحميل التسجيلات: "+errorMessage(e),true));
-}
-
-// تحميل الدورات
-function loadCourses(){
- onSnapshot(query(collection(db,"courses"),orderBy("createdAt","desc")),s=>{
-  allCoursesData=s.docs.map(d=>({id:d.id,...d.data()}));
-  renderDashboardStats();
-  if($("courses").classList.contains("active"))renderCoursesTable(allCoursesData);
- },e=>showToast("خطأ تحميل الدورات: "+errorMessage(e),true));
-}
-
-// تحميل المسعفين والشهادات
-function loadUsersAndCerts(){
- onSnapshot(collection(db,"users"),s=>{
-  allUsersDict={};
-  allEmployeesData=[];
-  s.forEach(d=>{
-   allUsersDict[d.id]=d.data();
-   allEmployeesData.push({id:d.id,...d.data()});
-  });
-  renderEmployeesTable(allEmployeesData);
-  renderDashboardStats();
- },e=>showToast("خطأ تحميل المسعفين: "+errorMessage(e),true));
-
- onSnapshot(collection(db,"certificates"),s=>{
-  allCertificatesData=s.docs.map(d=>({id:d.id,...d.data()}));
-  renderDashboardStats();
-  if($("profileModal").style.display==="flex")renderEmployeeCerts($("certEmpDocId").value);
-  if($("reports").classList.contains("active"))applyFilters();
- },e=>showToast("خطأ تحميل الشهادات: "+errorMessage(e),true));
-}
-
-function dateDiff(date){
- const d=new Date(date);
- if(Number.isNaN(d.getTime()))return NaN;
- return Math.ceil((d-new Date())/86400000);
-}
-
-function renderDashboardStats(){
- $("statEmployees").textContent=allEmployeesData.length;
- $("statCourses").textContent=allCoursesData.length;
- $("statExpired").textContent=allCertificatesData.filter(c=>dateDiff(c.expiryDate)<0).length;
-
- const soon=allCertificatesData.filter(c=>{
-  const n=dateDiff(c.expiryDate);
-  return n>=0&&n<=90;
- });
-
- $("expiringSoonTableBody").innerHTML=soon.length?soon.map(c=>{
-  const emp=allUsersDict[c.userId]||{};
-  return `<tr>
-   <td>${esc(emp.fullName||"غير معروف")}</td>
-   <td>${esc(c.type)}</td>
-   <td>${esc(c.expiryDate)} (متبقي ${dateDiff(c.expiryDate)} يوم)</td>
-   <td><button class="btn-sm btn-view" onclick="alert('يرجى التواصل مع المسعف لإبلاغه بقرب انتهاء الشهادة.')">تذكير</button></td>
-  </tr>`;
- }).join(""):`<tr><td colspan="4" style="text-align:center">لا توجد تنبيهات.</td></tr>`;
-}
-
-// الإعدادات
-async function loadSettingsFromDB(){
- const ref=doc(db,"settings","systemConfig");
- const snap=await getDoc(ref);
-
- if(snap.exists()){
-  globalSettings={locations:[],courseTypes:[],...snap.data()};
- }else{
-  globalSettings={
-   locations:["قاعة التدريب الرئيسية","مبنى الهيئة"],
-   courseTypes:[{name:"ACLS",validity:24},{name:"BLS",validity:24}],
-   logoUrl:"logo.png",
-   stampUrl:""
-  };
-  await setDoc(ref,globalSettings);
- }
-
- populateDynamicSelects();
- renderSettings();
-}
-
-function populateDynamicSelects(){
- $("courseType").innerHTML='<option value="">اختر النوع...</option>'+
- globalSettings.courseTypes.map(t=>`<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
-
- $("certType").innerHTML=globalSettings.courseTypes.map(t=>
-  `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
-
- $("courseLocation").innerHTML='<option value="">اختر القاعة...</option>'+
- globalSettings.locations.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
-}
-
-window.renderSettings=()=>{
- $("logoUrlInput").value=globalSettings.logoUrl||"";
- $("stampUrlInput").value=globalSettings.stampUrl||"";
-
- $("locationsList").innerHTML=globalSettings.locations.map((x,i)=>
-  `<div class="settings-item"><span>${esc(x)}</span><button class="delete-icon" onclick="deleteSettingItem('locations',${i})">حذف</button></div>`
- ).join("");
-
- $("courseTypesList").innerHTML=globalSettings.courseTypes.map((x,i)=>
-  `<div class="settings-item"><span>${esc(x.name)} (الصلاحية: ${esc(x.validity)} شهر)</span><button class="delete-icon" onclick="deleteSettingItem('courseTypes',${i})">حذف</button></div>`
- ).join("");
-};
-
-async function saveSettings(){
- await setDoc(doc(db,"settings","systemConfig"),globalSettings);
-}
-
-window.saveBranding=async()=>{
- try{
-  globalSettings.logoUrl=$("logoUrlInput").value.trim();
-  globalSettings.stampUrl=$("stampUrlInput").value.trim();
-  await saveSettings();
-  showToast("تم حفظ الشعار والختم.");
- }catch(e){showToast(errorMessage(e),true);}
-};
-
-window.addLocation=async()=>{
- const v=$("newLocationInput").value.trim();
- if(!v)return;
- try{
-  globalSettings.locations.push(v);
-  await saveSettings();
-  $("newLocationInput").value="";
-  populateDynamicSelects();
-  renderSettings();
-  showToast("تمت الإضافة.");
- }catch(e){showToast(errorMessage(e),true);}
-};
-
-window.addCourseType=async()=>{
- const name=$("newCourseNameInput").value.trim();
- const validity=Number($("newCourseValidityInput").value);
- if(!name||!Number.isInteger(validity)||validity<1)
-  return showToast("يرجى إدخال اسم الدورة وصلاحية صحيحة.",true);
- try{
-  globalSettings.courseTypes.push({name,validity});
-  await saveSettings();
-  $("newCourseNameInput").value="";
-  $("newCourseValidityInput").value="";
-  populateDynamicSelects();
-  renderSettings();
-  showToast("تمت الإضافة.");
- }catch(e){showToast(errorMessage(e),true);}
-};
-
-window.deleteSettingItem=async(key,index)=>{
- if(!confirm("هل أنت متأكد من الحذف؟"))return;
- try{
-  globalSettings[key].splice(index,1);
-  await saveSettings();
-  populateDynamicSelects();
-  renderSettings();
-  showToast("تم الحذف.");
- }catch(e){showToast(errorMessage(e),true);}
-};
-  // إدارة المسعفين
-$("addEmpBtn").addEventListener("click",async()=>{
- const empId=$("newEmpId").value.trim();
- const name=$("newEmpName").value.trim();
- const phone=$("newEmpPhone").value.trim();
- const email=$("newEmpEmail").value.trim();
-
- if(!empId||!name)return showToast("يرجى تعبئة الرقم العسكري والاسم.",true);
- if(!/^[0-9]+$/.test(empId))return showToast("الرقم العسكري يجب أن يحتوي على أرقام فقط.",true);
- if(allUsersDict[empId])return showToast("هذا الرقم العسكري مسجل مسبقاً.",true);
-
- const btn=$("addEmpBtn");
- btn.disabled=true;
- btn.textContent="جارٍ إنشاء الحساب...";
-
- try{
-  await setDoc(doc(db,"users",empId),{
-   employeeId:empId,
-   fullName:name,
-   phone,
-   email,
-   rank:$("newEmpRank").value,
-   jobTitle:$("newEmpJob").value,
-   governorate:$("newEmpGov").value,
-   status:"active",
-   createdAt:serverTimestamp()
-  });
-
-  const result=await issueEmployeeAccessCode({militaryId:empId});
-  const code=result.data?.accessCode;
-
-  if(!code)throw new Error("تم إنشاء سجل الموظف، لكن لم يصل كود الدخول من الوظيفة السحابية.");
-
-  showAccessCode(code,name);
-  showToast("تم إنشاء المسعف وإصدار كود الدخول.");
-
-  ["newEmpId","newEmpName","newEmpPhone","newEmpEmail"].forEach(id=>$(id).value="");
- }catch(e){
-  showToast("تعذر إكمال الإضافة: "+errorMessage(e),true);
- }finally{
-  btn.disabled=false;
-  btn.textContent="إنشاء الحساب وإصدار كود الدخول";
- }
-});
-
-// عرض رمز الدخول مرة واحدة
-function showAccessCode(code,name){
- currentAccessCode=String(code);
- $("newAccessCode").textContent=currentAccessCode;
- $("accessCodeEmployeeName").textContent="المسعف: "+(name||"");
- $("accessCodeModal").style.display="flex";
-}
-
-// إعادة إصدار رمز دخول لمسعف موجود
-window.issueNewAccessCode=async id=>{
- const employee=allUsersDict[id];
- if(!employee)return showToast("تعذر العثور على بيانات المسعف.",true);
-
- const name=employee.fullName||id;
-
- if(employee.status!=="active"){
-  return showToast("لا يمكن إصدار رمز دخول لمسعف موقوف. قم بتفعيل حسابه أولاً.",true);
- }
-
- if(!confirm(
-  "هل تريد إصدار رمز دخول جديد للمسعف:\n"+
-  name+"\n\n"+
-  "تنبيه: الرمز الجديد سيبطل الرمز السابق مباشرة."
- ))return;
-
- try{
-  const result=await issueEmployeeAccessCode({militaryId:id});
-  const code=result.data?.accessCode;
-
-  if(!code)throw new Error("لم يصل رمز الدخول من الوظيفة السحابية.");
-
-  showAccessCode(code,name);
-  showToast("تم إصدار رمز دخول جديد.");
- }catch(e){
-  showToast("تعذر إصدار رمز الدخول: "+errorMessage(e),true);
- }
-};
-
-// نسخ رمز الدخول
-$("copyAccessCodeBtn").addEventListener("click",async()=>{
- if(!currentAccessCode)return;
-
- try{
-  await navigator.clipboard.writeText(currentAccessCode);
-  showToast("تم نسخ رمز الدخول.");
- }catch(e){
-  showToast("تعذر النسخ تلقائياً. اضغط مطولاً على الرمز لنسخه.",true);
- }
-});
-
-// تفريغ الرمز من الذاكرة عند إغلاق النافذة
-$("accessCodeModal").addEventListener("click",e=>{
- if(e.target===$("accessCodeModal")){
-  currentAccessCode="";
-  $("newAccessCode").textContent="";
- }
-});
-
-function renderEmployeesTable(data){
- $("employeesTableBody").innerHTML=data.length?data.map(u=>`
-  <tr>
-   <td><strong>${esc(u.employeeId||u.id)}</strong></td>
-   <td>${esc(u.fullName||"غير مكتمل")}</td>
-   <td>${esc(u.rank||"-")}</td>
-   <td>${esc(u.governorate||"-")}</td>
-   <td>${esc(u.phone||"-")}</td>
-   <td>${u.status==="active"
-    ?'<span style="color:green;font-weight:bold">نشط</span>'
-    :'<span style="color:red;font-weight:bold">موقوف</span>'}</td>
-   <td>
-    <button class="btn-sm btn-profile" onclick="openProfile('${esc(u.id)}')">الملف</button>
-    <button class="btn-sm btn-edit" onclick="editEmployee('${esc(u.id)}')">تعديل</button>
-    <button class="btn-sm btn-qr" onclick="showQRCode('${esc(u.id)}')">باركود</button>
-    <button class="btn-sm btn-code" onclick="issueNewAccessCode('${esc(u.id)}')">إصدار رمز جديد</button>
-    <button class="btn-sm btn-delete" onclick="deactivateEmployee('${esc(u.id)}')">${u.status==="active"?"إيقاف":"تفعيل"}</button>
-   </td>
-  </tr>
- `).join(""):'<tr><td colspan="7" style="text-align:center">لا توجد نتائج.</td></tr>';
-}
-
-$("searchEmployee").addEventListener("input",e=>{
- const term=e.target.value.trim().toLowerCase();
- renderEmployeesTable(allEmployeesData.filter(u=>
-  [u.fullName,u.employeeId,u.governorate,u.phone].some(x=>
-   String(x||"").toLowerCase().includes(term)
-  )
- ));
-});
-
-window.editEmployee=id=>{
- const u=allUsersDict[id];
- if(!u)return;
-
- $("editEmpDocId").value=id;
- $("editEmpId").value=u.employeeId||id;
- $("editEmpName").value=u.fullName||"";
- $("editEmpPhone").value=u.phone||"";
- $("editEmpEmail").value=u.email||"";
- $("editEmpGov").value=u.governorate||"مسقط";
- $("editEmpRank").value=u.rank||"جندي";
- $("editEmpJob").value=u.jobTitle||"فني طوارئ طبية";
- $("editEmpStatus").value=u.status||"active";
-
- $("editEmployeeCard").style.display="block";
- window.scrollTo({top:0,behavior:"smooth"});
-};
-
-$("updateEmpBtn").addEventListener("click",async()=>{
- const id=$("editEmpDocId").value;
- if(!id)return;
-
- try{
-  await updateDoc(doc(db,"users",id),{
-   fullName:$("editEmpName").value.trim(),
-   phone:$("editEmpPhone").value.trim(),
-   email:$("editEmpEmail").value.trim(),
-   governorate:$("editEmpGov").value,
-   rank:$("editEmpRank").value,
-   jobTitle:$("editEmpJob").value,
-   status:$("editEmpStatus").value
-  });
-
-  showToast("تم تحديث بيانات المسعف.");
-  $("editEmployeeCard").style.display="none";
- }catch(e){
-  showToast(errorMessage(e),true);
- }
-});
-
-window.deactivateEmployee=async id=>{
- const u=allUsersDict[id];
- if(!u)return;
-
- const next=u.status==="active"?"inactive":"active";
- const action=next==="inactive"?"إيقاف":"تفعيل";
-
- if(!confirm(`هل تريد ${action} حساب هذا المسعف؟ لن يتم حذف سجلاته.`))return;
-
- try{
-  await updateDoc(doc(db,"users",id),{status:next});
-  showToast(`تم ${action} الحساب مع الاحتفاظ بالسجلات.`);
- }catch(e){
-  showToast(errorMessage(e),true);
- }
-};
-
-window.copyToClipboard=async text=>{
- try{
-  await navigator.clipboard.writeText(text);
-  showToast("تم النسخ.");
- }catch(e){
-  showToast("تعذر النسخ من هذا المتصفح.",true);
- }
-};
-
-window.showQRCode=id=>{
- const u=allUsersDict[id];
- if(!u)return;
-
- $("qrEmployeeName").textContent=`${u.rank||""} / ${u.fullName||""}`;
- $("qrcode").innerHTML="";
-
- new QRCode($("qrcode"),{
-  text:`EMS Employee ID: ${u.employeeId||id}`,
-  width:200,
-  height:200,
-  colorDark:"#344b3b",
-  colorLight:"#ffffff",
-  correctLevel:QRCode.CorrectLevel.H
- });
-
- $("qrModal").style.display="flex";
-};
-
-// ملف الموظف والشهادات
-window.openProfile=id=>{
- const u=allUsersDict[id];
- if(!u)return;
-
- $("profileInfo").innerHTML=`
-  <p><strong>الاسم:</strong> ${esc(u.fullName)}</p>
-  <p><strong>الرقم:</strong> ${esc(u.employeeId||id)}</p>
-  <p><strong>الرتبة:</strong> ${esc(u.rank)}</p>
-  <p><strong>المحافظة:</strong> ${esc(u.governorate||"-")}</p>
-  <p><strong>الهاتف:</strong> ${esc(u.phone||"-")}</p>
-  <p><strong>البريد:</strong> ${esc(u.email||"-")}</p>
- `;
-
- $("certEmpDocId").value=id;
- renderEmployeeCerts(id);
- $("profileModal").style.display="flex";
-};
-
-function renderEmployeeCerts(id){
- const certs=allCertificatesData.filter(c=>c.userId===id);
-
- $("profileCertsList").innerHTML=certs.length?certs.map(c=>{
-  const days=dateDiff(c.expiryDate);
-  const cl=days<0?"expired":days<=90?"warning":"";
-  const status=days<0?"منتهية":`متبقي ${days} يوم`;
-
-  return `
-   <div class="cert-item ${cl}">
-    <div>
-     <h4>${esc(c.type)}</h4>
-     <p>الإصدار: ${esc(c.issueDate||"-")} | الانتهاء: ${esc(c.expiryDate||"-")}</p>
-     <strong>${status}</strong>
+    <aside class="sidebar">
+        <div class="sidebar-header"><img src="logo.png" alt="الشعار" onerror="this.style.display='none'"><h2>الإدارة العليا</h2></div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
+            <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
+            <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
+            <!-- التبويب الجديد -->
+            <div class="menu-item" onclick="switchTab('supervisors', this)"><span>🛡️</span> إدارة المشرفين</div>
+            <div class="menu-item" onclick="switchTab('reports', this)"><span>📑</span> التقارير والسجلات</div>
+            <div class="menu-item" onclick="switchTab('settings', this)"><span>⚙️</span> الإعدادات</div>
+            <div class="menu-item" onclick="switchTab('dataManagement', this)"><span>🧹</span> إدارة بيانات النظام</div>
+            <div class="menu-item" onclick="window.location.href='operations.html'"><span>📺</span> غرفة العمليات</div>
+        </div>
+        <div class="sidebar-footer">
+            <button class="btn-logout btn-pass" onclick="changeAdminPassword()">تغيير كلمة المرور</button>
+            <button class="btn-logout" id="logoutBtn">تسجيل خروج</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <!-- ... (الرئيسية كما هي) ... -->
+        <div id="dashboard" class="tab-content active">
+            <div class="page-header"><div><div class="section-kicker">EMS COURSES · CONTROL CENTER</div><h1 class="page-title">مرحباً بك في لوحة المشرف العام</h1><div class="admin-subtitle">مركز التحكم والإشراف على منظومة التدريب وإدارة بياناتها</div></div></div>
+            <div class="dash-grid">
+                <div class="dash-card"><h3>إجمالي المسعفين</h3><div class="number" id="statEmployees">0</div></div>
+                <div class="dash-card"><h3>الدورات المضافة</h3><div class="number" id="statCourses">0</div></div>
+                <div class="dash-card"><h3>الشهادات المنتهية</h3><div class="number" id="statExpired" style="color: var(--danger);">0</div></div>
+            </div>
+            
+            <div class="card" style="margin-top: 30px;">
+                <h3>تنبيهات: شهادات تنتهي قريباً (أقل من 90 يوم)</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>المسعف</th><th>الشهادة</th><th>تاريخ الانتهاء</th><th>الإجراء</th></tr></thead>
+                        <tbody id="expiringSoonTableBody"><tr><td colspan="4" style="text-align:center;">لا توجد تنبيهات.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ... (الدورات كما هي) ... -->
+        <div id="courses" class="tab-content">
+            <div class="page-header"><div><div class="section-kicker">COURSE MANAGEMENT</div><h1 class="page-title">إدارة الدورات</h1><div class="admin-subtitle">إنشاء الدورات ومتابعة المقاعد والتسجيلات</div></div></div>
+            <div class="card">
+                <h3>إضافة / تعديل دورة</h3>
+                <input type="hidden" id="editCourseId">
+                <div class="form-grid">
+                    <div class="form-group"><label>نوع الدورة</label><select id="courseType" class="form-control" required></select></div>
+                    <div class="form-group"><label>رقم الدورة</label><input type="text" id="courseCode" class="form-control" placeholder="تلقائي" readonly style="background:#f9f9f9;"></div>
+                    <div class="form-group"><label>المدرب</label><input type="text" id="courseInstructor" class="form-control" placeholder="اسم المدرب" required></div>
+                    <div class="form-group"><label>الموقع (القاعة)</label><select id="courseLocation" class="form-control" required></select></div>
+                    <div class="form-group"><label>تاريخ البدء</label><input type="date" id="courseStartDate" class="form-control" required></div>
+                    <div class="form-group"><label>تاريخ الانتهاء</label><input type="date" id="courseEndDate" class="form-control" required></div>
+                    <div class="form-group"><label>الوقت اليومي</label><input type="text" id="courseTime" class="form-control" placeholder="08:00 - 12:00" required></div>
+                    <div class="form-group"><label>السعة</label><input type="number" id="courseCapacity" class="form-control" placeholder="20" required></div>
+                </div>
+                <button class="btn-primary" id="saveCourseBtn">حفظ الدورة</button>
+            </div>
+            <div class="card">
+                <h3>الجدول الشامل للدورات</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>رقم الدورة</th><th>النوع</th><th>الفترة</th><th>الموقع</th><th>السعة</th><th>التأكيدات</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="coursesTableBody"><tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ... (المسعفين كما هي) ... -->
+        <div id="employees" class="tab-content">
+            <div class="page-header"><div><div class="section-kicker">EMPLOYEE DIRECTORY</div><h1 class="page-title">إدارة المسعفين</h1><div class="admin-subtitle">ملفات الموظفين، الحالة الوظيفية، ورموز الدخول الآمنة</div></div></div>
+            
+            <div class="card" id="addEmployeeCard">
+                <h3>إضافة مسعف جديد للنظام</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>الرقم العسكري</label><input type="text" id="newEmpId" class="form-control" required></div>
+                    <div class="form-group"><label>الاسم الثلاثي</label><input type="text" id="newEmpName" class="form-control" required></div>
+                    <div class="form-group">
+                        <label>المحافظة / الولاية</label>
+                        <select id="newEmpGov" class="form-control">
+                            <option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="مسندم">مسندم</option><option value="البريمي">البريمي</option><option value="الداخلية">الداخلية</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="الوسطى">الوسطى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الرتبة</label>
+                        <select id="newEmpRank" class="form-control">
+                            <option value="جندي">جندي</option><option value="عريف">عريف</option><option value="رقيب">رقيب</option><option value="رقيب أول">رقيب أول</option><option value="وكيل">وكيل</option><option value="وكيل أول">وكيل أول</option><option value="ملازم">ملازم</option><option value="ملازم أول">ملازم أول</option><option value="نقيب">نقيب</option><option value="رائد">رائد</option><option value="مقدم">مقدم</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>المسمى الوظيفي</label><select id="newEmpJob" class="form-control"><option value="فني طوارئ طبية">فني طوارئ طبية</option><option value="مساعد صحي">مساعد صحي</option></select></div>
+                    <div class="form-group"><label>رمز الدخول</label><input type="text" class="form-control" value="يصدر تلقائياً بعد إنشاء الحساب ويعرض مرة واحدة" readonly></div>
+                </div>
+                <button class="btn-primary" id="addEmpBtn">إنشاء الحساب وإعطاء الكود</button>
+            </div>
+
+            <div class="card" id="editEmployeeCard" style="display: none;">
+                <h3>تعديل بيانات المسعف</h3>
+                <input type="hidden" id="editEmpDocId">
+                <div class="form-grid">
+                    <div class="form-group"><label>الاسم</label><input type="text" id="editEmpName" class="form-control" required></div>
+                    <div class="form-group"><label>الرقم العسكري (غير قابل للتغيير)</label><input type="text" id="editEmpId" class="form-control" readonly></div>
+                    <div class="form-group"><label>رمز الدخول</label><input type="text" class="form-control" value="يُصدر بشكل آمن عند الطلب" readonly></div>
+                    <div class="form-group">
+                        <label>المحافظة / الولاية</label>
+                        <select id="editEmpGov" class="form-control">
+                            <option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="مسندم">مسندم</option><option value="البريمي">البريمي</option><option value="الداخلية">الداخلية</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="الوسطى">الوسطى</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>الرتبة</label><select id="editEmpRank" class="form-control"><option value="جندي">جندي</option><option value="عريف">عريف</option><option value="رقيب">رقيب</option><option value="رقيب أول">رقيب أول</option><option value="وكيل">وكيل</option><option value="وكيل أول">وكيل أول</option><option value="ملازم">ملازم</option><option value="ملازم أول">ملازم أول</option><option value="نقيب">نقيب</option><option value="رائد">رائد</option><option value="مقدم">مقدم</option></select></div>
+                    <div class="form-group"><label>المسمى الوظيفي</label><select id="editEmpJob" class="form-control"><option value="فني طوارئ طبية">فني طوارئ طبية</option><option value="مساعد صحي">مساعد صحي</option></select></div>
+                    <div class="form-group"><label>الحالة</label><select id="editEmpStatus" class="form-control"><option value="active">نشط</option><option value="inactive">موقوف</option></select></div>
+                </div>
+                <button class="btn-primary" id="updateEmpBtn">حفظ التعديلات</button>
+                <button class="btn-sm btn-delete" onclick="document.getElementById('editEmployeeCard').style.display='none'" style="margin-top:10px; width:100%; justify-content:center; padding:12px;">إلغاء</button>
+            </div>
+
+            <div class="card">
+                <h3>قائمة المسعفين <button class="btn-sm btn-profile" style="float:left;" onclick="document.getElementById('addEmployeeCard').style.display='block'">+ إضافة مسعف</button></h3>
+                <input type="text" id="searchEmployee" class="search-bar" placeholder="🔍 ابحث بالاسم، الرقم، أو المحافظة...">
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>الرقم العسكري</th><th>الاسم</th><th>الرتبة</th><th>المحافظة</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="employeesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- التبويب الجديد: التقارير والسجلات -->
+        <div id="reports" class="tab-content">
+            <div class="page-header">
+                <h1 class="page-title">التقارير والسجلات الشاملة</h1>
+            </div>
+            <div class="card">
+                <h3>فلترة وتصدير البيانات</h3>
+                
+                <div class="filters-grid">
+                    <div class="form-group">
+                        <label>نوع الدورة / الشهادة</label>
+                        <select id="filterCertType" class="form-control" onchange="applyFilters()">
+                            <option value="">الكل</option>
+                            <!-- سيتم تعبئتها ديناميكياً -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>حالة الصلاحية</label>
+                        <select id="filterCertStatus" class="form-control" onchange="applyFilters()">
+                            <option value="">الكل</option>
+                            <option value="valid">سارية (أكثر من 90 يوم)</option>
+                            <option value="warning">تنتهي قريباً (أقل من 90 يوم)</option>
+                            <option value="expired">منتهية</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>بحث بالاسم أو الرقم</label>
+                        <input type="text" id="filterSearch" class="form-control" placeholder="اكتب للبحث..." oninput="applyFilters()">
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content: flex-end; margin-bottom: 15px; gap: 10px;">
+                    <button class="btn-export" onclick="exportToExcel()">📊 تصدير Excel</button>
+                    <button class="btn-export btn-export-pdf" onclick="exportToPDF()">📄 تصدير PDF</button>
+                </div>
+
+                <div class="table-responsive" id="reportTableContainer">
+                    <table id="reportTable">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>الرقم العسكري</th>
+                                <th>الرتبة</th>
+                                <th>نوع الشهادة</th>
+                                <th>تاريخ الإصدار</th>
+                                <th>تاريخ الانتهاء</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody">
+                            <tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="supervisors" class="tab-content">
+            <div class="page-header"><div><div class="section-kicker">ACCESS MANAGEMENT</div><h1 class="page-title">إدارة المشرفين</h1><div class="admin-subtitle">إنشاء حسابات المشرفين ومتابعة حالتها وتحديث بياناتها</div></div></div>
+            <div class="card">
+                <h3>إنشاء مشرف جديد / تعديل حساب</h3>
+                <input type="hidden" id="supervisorUid">
+                <div class="supervisor-grid">
+                    <div class="form-group"><label>اسم المشرف</label><input id="supervisorName" class="form-control" type="text" placeholder="الاسم الكامل"></div>
+                    <div class="form-group"><label>البريد الإلكتروني</label><input id="supervisorEmail" class="form-control" type="email" placeholder="name@example.com"></div>
+                    <div class="form-group"><label>كلمة المرور <span class="muted">(مطلوبة عند الإنشاء فقط، وعند التغيير)</span></label><input id="supervisorPassword" class="form-control" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>
+                    <div class="form-group"><label>حالة الحساب</label><select id="supervisorStatus" class="form-control"><option value="active">نشط</option><option value="inactive">موقوف</option></select></div>
+                </div>
+                <div class="notice" style="margin-top:15px">الصلاحية الممنوحة للمشرف هي «مشرف تدريب» فقط. لا يمكن من هذه الصفحة إنشاء مشرف عام أو ترقية أي حساب إلى صلاحية المشرف العام.</div>
+                <div class="action-row"><button class="btn-primary" id="saveSupervisorBtn" style="width:auto;min-width:180px">حفظ بيانات المشرف</button><button class="btn-sm btn-view" id="resetSupervisorBtn" type="button">تفريغ الحقول</button></div>
+            </div>
+            <div class="card">
+                <div class="panel-heading"><h3>قائمة المشرفين</h3><input id="supervisorSearch" class="search-bar" style="max-width:320px;margin:0" placeholder="بحث بالاسم أو البريد"></div>
+                <div class="table-responsive"><table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الصلاحية</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="supervisorsTableBody"><tr><td colspan="5" style="text-align:center">جارٍ تحميل المشرفين...</td></tr></tbody></table></div>
+            </div>
+        </div>
+
+        <div id="dataManagement" class="tab-content">
+            <div class="page-header"><div><div class="section-kicker">SYSTEM MAINTENANCE</div><h1 class="page-title">إدارة بيانات النظام</h1><div class="admin-subtitle">أدوات الصيانة والتنظيف لبيئة التجربة</div></div></div>
+            <div class="card">
+                <h3>تنظيف بيانات التجربة بالكامل</h3>
+                <div class="security-panel"><strong>تحذير: إجراء نهائي لا يمكن التراجع عنه</strong><br>سيؤدي هذا الإجراء إلى حذف حسابات المسعفين والمشرفين التجريبية، وبياناتهم، والدورات، والتسجيلات، والشهادات، والحضور، وسجلات الدخول والعمليات. سيحتفظ النظام بحسابات المشرف العام وإعدادات النظام الأساسية في <b>settings/systemConfig</b>.</div>
+                <div class="form-group" style="margin-top:18px;max-width:560px"><label>اكتب العبارة التالية لتأكيد العملية: <b dir="ltr">DELETE_ALL_TEST_DATA</b></label><input id="cleanConfirmation" class="form-control" type="text" dir="ltr" autocomplete="off" placeholder="DELETE_ALL_TEST_DATA"></div>
+                <button class="btn-primary" id="cleanTestDataBtn" style="width:auto;background:linear-gradient(135deg,#a83238,#7d2028)">حذف جميع بيانات التجربة</button>
+                <p class="muted" style="margin-top:12px">لن يتم تنفيذ الحذف بمجرد فتح هذه الصفحة. يتطلب الإجراء تأكيداً صريحاً، وحساب المشرف العام، وتوفر وظيفة الحماية على الخادم.</p>
+            </div>
+        </div>
+
+        <!-- ... (الإعدادات كما هي) ... -->
+        <div id="settings" class="tab-content">
+            <div class="page-header"><h1 class="page-title">الإعدادات العامة</h1></div>
+            <div class="card">
+                <div class="settings-group">
+                    <h4>الشعار والختم الرسمي</h4>
+                    <div class="input-group"><input type="text" id="logoUrlInput" class="form-control" placeholder="رابط الشعار"></div>
+                    <div class="input-group"><input type="text" id="stampUrlInput" class="form-control" placeholder="رابط الختم"></div>
+                    <button class="btn-primary" onclick="saveBranding()">حفظ الشعار والختم</button>
+                </div>
+                <div class="settings-group">
+                    <h4>إدارة القاعات</h4>
+                    <div class="input-group"><input type="text" id="newLocationInput" class="form-control" placeholder="اسم القاعة"><button class="btn-primary" onclick="addLocation()">إضافة</button></div>
+                    <div class="settings-list" id="locationsList"></div>
+                </div>
+                <div class="settings-group">
+                    <h4>إدارة أنواع الدورات</h4>
+                    <div class="input-group"><input type="text" id="newCourseNameInput" class="form-control" placeholder="اسم الدورة"><input type="number" id="newCourseValidityInput" class="form-control" placeholder="الصلاحية بالأشهر"><button class="btn-primary" onclick="addCourseType()">إضافة</button></div>
+                    <div class="settings-list" id="courseTypesList"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals (كما هي) -->
+    <div class="modal-overlay" id="qrModal">
+        <div class="modal-content" style="max-width: 350px; text-align:center;">
+            <div class="modal-header"><h3>بطاقة المسعف</h3><button class="close-btn" onclick="document.getElementById('qrModal').style.display='none'">×</button></div>
+            <h4 id="qrEmployeeName" style="color: var(--primary-green); margin-bottom: 10px;"></h4>
+            <div id="qrcode"></div>
+            <button class="btn-primary" onclick="document.getElementById('qrModal').style.display='none'">إغلاق</button>
+        </div>
     </div>
-    <button class="btn-sm btn-delete" onclick="deleteCert('${esc(c.id)}')">حذف</button>
-   </div>
-  `;
- }).join(""):'<p style="text-align:center">لا توجد شهادات.</p>';
-}
 
-window.deleteCert=async id=>{
- if(!confirm("هل أنت متأكد من حذف الشهادة؟"))return;
+    <div class="modal-overlay" id="attendanceModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>تأكيدات واعتذارات الدورة</h3><button class="close-btn" onclick="document.getElementById('attendanceModal').style.display='none'">×</button></div>
+            <div class="attendance-list" id="attendanceList"></div>
+        </div>
+    </div>
 
- try{
-  await deleteDoc(doc(db,"certificates",id));
-  showToast("تم حذف الشهادة.");
- }catch(e){
-  showToast(errorMessage(e),true);
- }
-};
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>ملف المسعف التدريبي</h3><button class="close-btn" onclick="document.getElementById('profileModal').style.display='none'">×</button></div>
+            <div class="profile-info" id="profileInfo"></div>
+            <h4 style="color: var(--primary-green); margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">سجل الشهادات والتصاريح</h4>
+            <div class="cert-list" id="profileCertsList"></div>
+            
+            <div style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 20px;">
+                <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة جديدة</h4>
+                <form id="addCertForm">
+                    <input type="hidden" id="certEmpDocId">
+                    <div class="form-grid">
+                        <div class="form-group"><label>نوع الشهادة</label><select id="certType" class="form-control" required></select></div>
+                        <div class="form-group"><label>تاريخ الإصدار</label><input type="date" id="certIssueDate" class="form-control" required></div>
+                        <div class="form-group"><label>مدة الصلاحية (أشهر)</label><input type="number" id="certDuration" class="form-control" value="24" required></div>
+                        <div class="form-group"><label>تاريخ الانتهاء (تلقائي)</label><input type="text" id="certExpiryDate" class="form-control" readonly style="background:#f0f0f0; font-weight:bold;"></div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top:10px;">حفظ الشهادة</button>
+                </form>
+            </div>
+        </div>
+    </div>
 
-function calculateExpiry(){
- const issue=$("certIssueDate").value;
- const duration=Number($("certDuration").value);
+    <div class="modal-overlay" id="accessCodeModal">
+        <div class="modal-content" style="max-width:430px;text-align:center">
+            <div class="modal-header"><h3>رمز دخول المسعف</h3><button class="close-btn" id="closeAccessCodeModal">×</button></div>
+            <p>انسخ الرمز وسلمه للمسعف الآن. لن يتم حفظ الرمز بصورته الأصلية ولن يظهر مرة أخرى بعد إغلاق النافذة.</p>
+            <div class="code-display" id="issuedAccessCode">—</div>
+            <div class="action-row" style="justify-content:center"><button class="btn-primary" id="copyAccessCodeBtn" style="width:auto">نسخ الرمز</button><button class="btn-sm btn-view" id="dismissAccessCodeBtn">إغلاق</button></div>
+        </div>
+    </div>
+    <div id="toast"></div>
 
- if(!issue||!duration)return;
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where, updateDoc, serverTimestamp, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
 
- const d=new Date(issue+"T12:00:00");
- d.setMonth(d.getMonth()+duration);
+        const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
+        const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app); const functions = getFunctions(app, 'me-central1');
+        const currentYear = new Date().getFullYear();
+        
+        let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let allRegistrationsData = []; let allCoursesData = []; let allSupervisorsData = [];
+        let globalSettings = { locations: [], courseTypes: [], logoUrl: 'logo.png', stampUrl: '' };
 
- $("certExpiryDate").value=
-  `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
+        window.switchTab = (tabId, element) => {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active'); if(element) element.classList.add('active');
+            if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
+            if(tabId === 'settings') renderSettings();
+            if(tabId === 'reports') { populateReportFilters(); applyFilters(); }
+            if(tabId === 'supervisors') loadSupervisors();
+        };
 
-$("certIssueDate").addEventListener("input",calculateExpiry);
-$("certDuration").addEventListener("input",calculateExpiry);
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast'); toast.innerText = message;
+            toast.style.background = isError ? '#d32f2f' : 'var(--primary-green)';
+            toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
+        }
 
-$("addCertForm").addEventListener("submit",async e=>{
- e.preventDefault();
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.replace('index.html'); return; }
+            try {
+                const tokenResult = await user.getIdTokenResult(true);
+                if (tokenResult.claims.role !== 'super_admin') {
+                    await signOut(auth);
+                    alert('هذه الصفحة مخصصة للمشرف العام فقط.');
+                    window.location.replace('index.html');
+                    return;
+                }
+                loadSettingsFromDB(); loadUsersAndCerts(); loadCourses(); loadRegistrations(); loadSupervisors();
+            } catch (error) {
+                console.error('Admin authorization failed:', error);
+                await signOut(auth);
+                window.location.replace('index.html');
+            }
+        });
+        document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth).then(() => window.location.href = 'index.html'));
 
- try{
-  await addDoc(collection(db,"certificates"),{
-   userId:$("certEmpDocId").value,
-   type:$("certType").value,
-   issueDate:$("certIssueDate").value,
-   expiryDate:$("certExpiryDate").value,
-   durationMonths:Number($("certDuration").value),
-   createdAt:serverTimestamp()
-  });
+        window.changeAdminPassword = () => {
+            const newPass = prompt("أدخل كلمة المرور الجديدة (6 أحرف على الأقل):");
+            if(!newPass || newPass.length < 6) return alert("كلمة المرور قصيرة جداً!");
+            updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
+        };
 
-  showToast("تمت إضافة الشهادة.");
-  $("addCertForm").reset();
-  $("certExpiryDate").value="";
- }catch(err){
-  showToast(errorMessage(err),true);
- }
-});
+        // ================= إدارة المشرفين =================
+        async function loadSupervisors() {
+            const tbody = document.getElementById('supervisorsTableBody');
+            if (!tbody) return;
+            try {
+                const snap = await getDocs(collection(db, 'supervisors'));
+                allSupervisorsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderSupervisorsTable();
+            } catch (error) {
+                console.error(error);
+                tbody.innerHTML = '<tr><td colspan="5">تعذر تحميل المشرفين. تحقق من قواعد Firestore ثم أعد المحاولة.</td></tr>';
+            }
+        }
 
-// إدارة الدورات
-function renderCoursesTable(data){
- $("coursesTableBody").innerHTML=data.length?data.map(d=>{
-  const regs=allRegistrationsData.filter(r=>r.courseId===d.id);
-  const count=regs.filter(r=>r.status==="confirmed").length;
+        function renderSupervisorsTable() {
+            const tbody = document.getElementById('supervisorsTableBody');
+            if (!tbody) return;
+            const term = (document.getElementById('supervisorSearch')?.value || '').trim().toLowerCase();
+            const rows = allSupervisorsData.filter(s => `${s.fullName || ''} ${s.email || ''}`.toLowerCase().includes(term));
+            tbody.innerHTML = rows.map(s => `
+                <tr>
+                    <td><strong>${escapeHtml(s.fullName || '—')}</strong></td>
+                    <td dir="ltr" style="text-align:right">${escapeHtml(s.email || '—')}</td>
+                    <td><span class="status-badge">مشرف تدريب</span></td>
+                    <td><span class="status-badge ${s.status === 'active' ? '' : 'off'}">${s.status === 'active' ? 'نشط' : 'موقوف'}</span></td>
+                    <td><div class="action-row"><button class="btn-sm btn-edit" data-supervisor-edit="${escapeHtml(s.id)}">تعديل</button><button class="btn-sm btn-delete" data-supervisor-delete="${escapeHtml(s.id)}">حذف</button></div></td>
+                </tr>`).join('') || '<tr><td colspan="5" style="text-align:center">لا توجد حسابات مشرفين مسجلة.</td></tr>';
+        }
 
-  return `
-   <tr>
-    <td><strong>${esc(d.code)}</strong></td>
-    <td>${esc(d.type)}</td>
-    <td>${esc(d.startDate)} إلى ${esc(d.endDate)}</td>
-    <td>${esc(d.location)}</td>
-    <td>${esc(d.capacity)}</td>
-    <td><button class="btn-sm btn-view" onclick="viewAttendance('${esc(d.id)}')">عرض (${count}/${esc(d.capacity)})</button></td>
-    <td>
-     <button class="btn-sm btn-edit" onclick="editCourse('${esc(d.id)}')">تعديل</button>
-     <button class="btn-sm btn-delete" onclick="deleteCourse('${esc(d.id)}')">حذف</button>
-    </td>
-   </tr>
-  `;
- }).join(""):'<tr><td colspan="7" style="text-align:center">لا توجد دورات.</td></tr>';
-}
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
 
-window.viewAttendance=id=>{
- const regs=allRegistrationsData.filter(r=>r.courseId===id);
+        function resetSupervisorForm() {
+            document.getElementById('supervisorUid').value = '';
+            document.getElementById('supervisorName').value = '';
+            document.getElementById('supervisorEmail').value = '';
+            document.getElementById('supervisorPassword').value = '';
+            document.getElementById('supervisorStatus').value = 'active';
+            document.getElementById('saveSupervisorBtn').textContent = 'إنشاء حساب المشرف';
+        }
 
- $("attendanceList").innerHTML=regs.length?regs.map(r=>{
-  const u=allUsersDict[r.userId]||{};
+        document.getElementById('saveSupervisorBtn')?.addEventListener('click', async () => {
+            const uid = document.getElementById('supervisorUid').value.trim();
+            const fullName = document.getElementById('supervisorName').value.trim();
+            const email = document.getElementById('supervisorEmail').value.trim();
+            const password = document.getElementById('supervisorPassword').value;
+            const status = document.getElementById('supervisorStatus').value;
+            if (!fullName || !email || (!uid && password.length < 8)) return showToast('أكمل الاسم والبريد وكلمة مرور من 8 أحرف على الأقل عند الإنشاء.', true);
+            const btn = document.getElementById('saveSupervisorBtn');
+            btn.disabled = true;
+            try {
+                if (uid) {
+                    await httpsCallable(functions, 'updateSupervisor')({ uid, fullName, email, password, status });
+                    showToast('تم تحديث حساب المشرف.');
+                } else {
+                    await httpsCallable(functions, 'createSupervisor')({ fullName, email, password });
+                    showToast('تم إنشاء حساب المشرف بصلاحية مشرف تدريب.');
+                }
+                resetSupervisorForm();
+                await loadSupervisors();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || 'تعذر حفظ حساب المشرف.', true);
+            } finally { btn.disabled = false; }
+        });
 
-  return `
-   <div class="attendance-item ${r.status==="confirmed"?"confirmed":"declined"}">
-    <span>${r.status==="confirmed"?"✔":"✖"} ${esc(u.rank||"-")} / ${esc(u.fullName||"غير معروف")}</span>
-    <span>${r.status==="confirmed"?"مؤكد":"معتذر: "+esc(r.reason||"")}</span>
-   </div>
-  `;
- }).join(""):'<p style="text-align:center">لا توجد تفاعلات.</p>';
+        document.getElementById('resetSupervisorBtn')?.addEventListener('click', resetSupervisorForm);
+        document.getElementById('supervisorSearch')?.addEventListener('input', renderSupervisorsTable);
+        document.getElementById('supervisorsTableBody')?.addEventListener('click', async (event) => {
+            const editButton = event.target.closest('[data-supervisor-edit]');
+            const deleteButton = event.target.closest('[data-supervisor-delete]');
+            if (editButton) {
+                const item = allSupervisorsData.find(s => s.id === editButton.dataset.supervisorEdit);
+                if (!item) return;
+                document.getElementById('supervisorUid').value = item.id;
+                document.getElementById('supervisorName').value = item.fullName || '';
+                document.getElementById('supervisorEmail').value = item.email || '';
+                document.getElementById('supervisorPassword').value = '';
+                document.getElementById('supervisorStatus').value = item.status || 'active';
+                document.getElementById('saveSupervisorBtn').textContent = 'حفظ التعديلات';
+                document.getElementById('supervisorName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (deleteButton) {
+                const uid = deleteButton.dataset.supervisorDelete;
+                if (!confirm('سيتم حذف حساب هذا المشرف نهائياً. هل تريد المتابعة؟')) return;
+                try {
+                    await httpsCallable(functions, 'deleteSupervisor')({ uid });
+                    showToast('تم حذف حساب المشرف.');
+                    await loadSupervisors();
+                } catch (error) { console.error(error); showToast(error.message || 'تعذر حذف المشرف.', true); }
+            }
+        });
 
- $("attendanceModal").style.display="flex";
-};
+        // ================= تنظيف بيانات التجربة =================
+        document.getElementById('cleanTestDataBtn')?.addEventListener('click', async () => {
+            const phrase = document.getElementById('cleanConfirmation').value.trim();
+            if (phrase !== 'DELETE_ALL_TEST_DATA') return showToast('عبارة التأكيد غير مطابقة.', true);
+            if (!confirm('تحذير أخير: سيُحذف جميع محتوى التجربة المحدد. هل أنت متأكد تماماً؟')) return;
+            const btn = document.getElementById('cleanTestDataBtn');
+            btn.disabled = true; btn.textContent = 'جارٍ تنظيف البيانات...';
+            try {
+                const result = await httpsCallable(functions, 'cleanTestData')({ confirmation: 'DELETE_ALL_TEST_DATA' });
+                showToast(result.data?.message || 'اكتملت عملية التنظيف.');
+                document.getElementById('cleanConfirmation').value = '';
+                await loadSupervisors();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || 'تعذر تنفيذ التنظيف. تأكد من نشر وظيفة الخادم أولاً.', true);
+            } finally { btn.disabled = false; btn.textContent = 'حذف جميع بيانات التجربة'; }
+        });
 
-$("courseType").addEventListener("change",async e=>{
- const type=e.target.value;
- if(!type||$("editCourseId").value)return;
+        // One-time access code modal helpers
+        function showIssuedAccessCode(code) {
+            document.getElementById('issuedAccessCode').textContent = code;
+            document.getElementById('accessCodeModal').style.display = 'flex';
+        }
+        function closeIssuedAccessCode() {
+            document.getElementById('accessCodeModal').style.display = 'none';
+            document.getElementById('issuedAccessCode').textContent = '';
+        }
+        document.getElementById('closeAccessCodeModal')?.addEventListener('click', closeIssuedAccessCode);
+        document.getElementById('dismissAccessCodeBtn')?.addEventListener('click', closeIssuedAccessCode);
+        document.getElementById('copyAccessCodeBtn')?.addEventListener('click', async () => {
+            const code = document.getElementById('issuedAccessCode').textContent;
+            try { await navigator.clipboard.writeText(code); showToast('تم نسخ رمز الدخول.'); }
+            catch { showToast('تعذر النسخ التلقائي؛ حدد الرمز وانسخه يدوياً.', true); }
+        });
 
- try{
-  const snap=await getDocs(query(collection(db,"courses"),where("type","==",type)));
-  $("courseCode").value=`${type}-${new Date().getFullYear()}-${String(snap.size+1).padStart(3,"0")}`;
- }catch(err){
-  showToast(errorMessage(err),true);
- }
-});
+        function loadRegistrations() {
+            onSnapshot(collection(db, "registrations"), (snapshot) => {
+                allRegistrationsData = [];
+                snapshot.forEach(doc => allRegistrationsData.push({ id: doc.id, ...doc.data() }));
+                renderDashboardStats();
+                if(document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
+            });
+        }
+        
+        function loadCourses() {
+            const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
+            onSnapshot(q, (snapshot) => {
+                allCoursesData = [];
+                snapshot.forEach(doc => allCoursesData.push({ id: doc.id, ...doc.data() }));
+                renderDashboardStats();
+                if(document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
+            });
+        }
 
-$("saveCourseBtn").addEventListener("click",async()=>{
- const id=$("editCourseId").value;
+        function renderDashboardStats() {
+            document.getElementById('statEmployees').innerText = allEmployeesData.length;
+            document.getElementById('statCourses').innerText = allCoursesData.length;
+            const today = new Date();
+            const expired = allCertificatesData.filter(c => new Date(c.expiryDate) < today).length;
+            document.getElementById('statExpired').innerText = expired;
 
- const data={
-  type:$("courseType").value,
-  code:$("courseCode").value,
-  instructor:$("courseInstructor").value.trim(),
-  location:$("courseLocation").value,
-  startDate:$("courseStartDate").value,
-  endDate:$("courseEndDate").value,
-  time:$("courseTime").value.trim(),
-  capacity:Number($("courseCapacity").value)
- };
+            const tbody = document.getElementById('expiringSoonTableBody');
+            tbody.innerHTML = '';
+            const soon = allCertificatesData.filter(c => {
+                const days = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                return days >= 0 && days <= 90;
+            });
+            
+            if(soon.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا توجد تنبيهات.</td></tr>'; return; }
+            
+            soon.forEach(c => {
+                const emp = allUsersDict[c.userId] || { fullName: 'غير معروف' };
+                const days = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${emp.fullName}</strong></td>
+                        <td>${c.type}</td>
+                        <td style="color:var(--warning); font-weight:bold;">${c.expiryDate} (متبقي ${days} يوم)</td>
+                        <td><button class="btn-sm btn-view" onclick="alert('سيتم إرسال رسالة تذكير إلى: ${emp.fullName}')">تذكير</button></td>
+                    </tr>`;
+            });
+        }
 
- if(!data.type||!data.code||!data.startDate||!data.endDate||!data.location||!data.capacity)
-  return showToast("يرجى تعبئة جميع الحقول المطلوبة.",true);
+        // ================= الإعدادات =================
+        async function loadSettingsFromDB() {
+            const docSnap = await getDoc(doc(db, "settings", "systemConfig"));
+            if (docSnap.exists()) { globalSettings = docSnap.data(); } 
+            else { 
+                globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}], logoUrl: 'logo.png', stampUrl: '' }; 
+                await setDoc(doc(db, "settings", "systemConfig"), globalSettings); 
+            }
+            populateDynamicSelects(); renderSettings();
+        }
 
- if(data.endDate<data.startDate)
-  return showToast("تاريخ الانتهاء يجب ألا يسبق تاريخ البدء.",true);
+        function populateDynamicSelects() {
+            const courseTypeSelect = document.getElementById('courseType');
+            if(courseTypeSelect) { courseTypeSelect.innerHTML = '<option value="">اختر النوع...</option>'; globalSettings.courseTypes.forEach(type => courseTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`); }
+            const certTypeSelect = document.getElementById('certType');
+            if(certTypeSelect) { certTypeSelect.innerHTML = ''; globalSettings.courseTypes.forEach(type => certTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`); }
+            const locationSelect = document.getElementById('courseLocation');
+            if(locationSelect) { locationSelect.innerHTML = '<option value="">اختر القاعة...</option>'; globalSettings.locations.forEach(loc => locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`); }
+        }
 
- try{
-  if(id){
-   await updateDoc(doc(db,"courses",id),data);
-   showToast("تم تعديل الدورة.");
-  }else{
-   await addDoc(collection(db,"courses"),{...data,createdAt:serverTimestamp()});
-   showToast("تمت إضافة الدورة.");
-  }
+        window.renderSettings = () => {
+            document.getElementById('logoUrlInput').value = globalSettings.logoUrl || '';
+            document.getElementById('stampUrlInput').value = globalSettings.stampUrl || '';
+            const locList = document.getElementById('locationsList');
+            if(locList) { locList.innerHTML = ''; globalSettings.locations.forEach((loc, index) => locList.innerHTML += `<div class="settings-item"><span>${loc}</span><button class="delete-icon" onclick="deleteSettingItem('locations', ${index})">حذف</button></div>`); }
+            const typeList = document.getElementById('courseTypesList');
+            if(typeList) { typeList.innerHTML = ''; globalSettings.courseTypes.forEach((type, index) => typeList.innerHTML += `<div class="settings-item"><span>${type.name} (صلاحية: ${type.validity} شهر)</span><button class="delete-icon" onclick="deleteSettingItem('courseTypes', ${index})">حذف</button></div>`); }
+        };
 
-  $("editCourseId").value="";
-  ["courseType","courseCode","courseInstructor","courseLocation","courseStartDate","courseEndDate","courseTime","courseCapacity"].forEach(x=>$(x).value="");
- }catch(e){
-  showToast(errorMessage(e),true);
- }
-});
+        window.saveBranding = async () => {
+            globalSettings.logoUrl = document.getElementById('logoUrlInput').value.trim();
+            globalSettings.stampUrl = document.getElementById('stampUrlInput').value.trim();
+            await setDoc(doc(db, "settings", "systemConfig"), globalSettings);
+            showToast('تم حفظ الشعار والختم');
+        };
 
-window.editCourse=id=>{
- const d=allCoursesData.find(x=>x.id===id);
- if(!d)return;
+        window.addLocation = async () => { const input = document.getElementById('newLocationInput'); const val = input.value.trim(); if(!val) return; globalSettings.locations.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
+        window.addCourseType = async () => { const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); globalSettings.courseTypes.push({ name: name, validity: validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
+        window.deleteSettingItem = async (key, index) => { if(confirm('هل أنت متأكد من الحذف؟')) { globalSettings[key].splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); } };
 
- $("editCourseId").value=id;
- $("courseType").value=d.type||"";
- $("courseCode").value=d.code||"";
- $("courseInstructor").value=d.instructor||"";
- $("courseLocation").value=d.location||"";
- $("courseStartDate").value=d.startDate||"";
- $("courseEndDate").value=d.endDate||"";
- $("courseTime").value=d.time||"";
- $("courseCapacity").value=d.capacity||"";
+        // ================= المسعفين =================
+        window.loadUsersAndCerts = () => {
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                allUsersDict = {}; allEmployeesData = [];
+                snapshot.forEach((docSnap) => { allUsersDict[docSnap.id] = docSnap.data(); allEmployeesData.push({ id: docSnap.id, ...docSnap.data() }); });
+                renderEmployeesTable(allEmployeesData);
+                renderDashboardStats();
+            });
+            onSnapshot(collection(db, "certificates"), (snapshot) => {
+                allCertificatesData = []; snapshot.forEach((docSnap) => allCertificatesData.push({ id: docSnap.id, ...docSnap.data() }));
+                renderDashboardStats();
+                const profileModal = document.getElementById('profileModal');
+                if(profileModal && profileModal.style.display === 'flex') renderEmployeeCerts(document.getElementById('certEmpDocId').value);
+                if(document.getElementById('reports').classList.contains('active')) applyFilters(); // تحديث التقارير إذا كانت مفتوحة
+            });
+        };
 
- window.scrollTo({top:0,behavior:"smooth"});
-};
+        const addEmpBtn = document.getElementById('addEmpBtn');
+        if(addEmpBtn) {
+            addEmpBtn.addEventListener('click', async () => {
+                const empId = document.getElementById('newEmpId').value.trim();
+                const name = document.getElementById('newEmpName').value.trim();
+                const rank = document.getElementById('newEmpRank').value;
+                const job = document.getElementById('newEmpJob').value;
+                const gov = document.getElementById('newEmpGov').value;
+                if(!/^\d{3,20}$/.test(empId) || !name) return showToast('أدخل رقماً عسكرياً صحيحاً والاسم.', true);
+                if(allUsersDict[empId]) return showToast('هذا الرقم العسكري مسجل مسبقاً!', true);
+                addEmpBtn.disabled = true;
+                try {
+                    await setDoc(doc(db, 'users', empId), { employeeId: empId, fullName: name, rank, jobTitle: job, governorate: gov, status: 'active', createdAt: serverTimestamp() });
+                    const issued = await httpsCallable(functions, 'issueEmployeeAccessCode')({ militaryId: empId });
+                    const code = issued.data?.accessCode;
+                    if (!code) throw new Error('تم إنشاء ملف المسعف لكن تعذر استلام رمز الدخول. استخدم زر إصدار رمز جديد.');
+                    showIssuedAccessCode(code);
+                    showToast('تم إنشاء حساب المسعف وإصدار الرمز.');
+                    document.getElementById('newEmpId').value = '';
+                    document.getElementById('newEmpName').value = '';
+                } catch(e) { console.error(e); showToast(e.message || 'تعذر إنشاء حساب المسعف.', true); }
+                finally { addEmpBtn.disabled = false; }
+            });
+        }
 
-window.deleteCourse=async id=>{
- if(!confirm("هل أنت متأكد من حذف الدورة؟"))return;
+        window.issueNewEmployeeCode = async (militaryId) => {
+            if (!confirm('سيتم إصدار رمز جديد وإلغاء الرمز السابق. هل تريد المتابعة؟')) return;
+            try {
+                const result = await httpsCallable(functions, 'issueEmployeeAccessCode')({ militaryId });
+                if (!result.data?.accessCode) throw new Error('لم يتم استلام رمز الدخول.');
+                showIssuedAccessCode(result.data.accessCode);
+                showToast('تم إصدار رمز جديد.');
+            } catch (error) { console.error(error); showToast(error.message || 'تعذر إصدار الرمز.', true); }
+        };
 
- try{
-  await deleteDoc(doc(db,"courses",id));
-  showToast("تم حذف الدورة.");
- }catch(e){
-  showToast(errorMessage(e),true);
- }
-};
+        function renderEmployeesTable(dataArray) {
+            const tbody = document.getElementById('employeesTableBody'); if(!tbody) return; tbody.innerHTML = '';
+            if(dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد نتائج.</td></tr>'; return; }
+            dataArray.forEach((u) => {
+                const id = String(u.id || u.employeeId || '');
+                const safeId = id.replace(/[^0-9]/g, '');
+                const isActive = u.status === 'active';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${escapeHtml(u.employeeId || id || 'غير محدد')}</strong></td>
+                        <td>${escapeHtml(u.fullName || 'غير مكتمل')}</td>
+                        <td>${escapeHtml(u.rank || '-')}</td>
+                        <td>${escapeHtml(u.governorate || '-')}</td>
+                        <td><span class="status-badge ${isActive ? '' : 'off'}">${isActive ? 'نشط' : 'موقوف'}</span></td>
+                        <td><div class="action-row">
+                            <button class="btn-sm btn-profile" onclick='openProfile("${escapeHtml(id)}")'>الملف</button>
+                            <button class="btn-sm btn-edit" onclick='editEmployee("${escapeHtml(id)}")'>تعديل</button>
+                            <button class="btn-sm btn-qr" onclick='showQRCode("${escapeHtml(id)}")'>باركود</button>
+                            ${isActive ? `<button class="btn-sm btn-view" onclick='issueNewEmployeeCode("${safeId}")'>إصدار رمز</button>` : ''}
+                            <button class="btn-sm btn-delete" onclick='deleteEmployee("${escapeHtml(id)}")'>حذف</button>
+                        </div></td>
+                    </tr>`;
+            });
+        }
 
-// التقارير
-function populateReportFilters(){
- $("filterCertType").innerHTML='<option value="">كل الأنواع</option>'+
- globalSettings.courseTypes.map(t=>
-  `<option value="${esc(t.name)}">${esc(t.name)}</option>`
- ).join("");
-}
+        window.copyToClipboard = (text) => {
+            navigator.clipboard.writeText(text).then(() => showToast('تم نسخ الكود!')).catch(() => showToast('فشل النسخ', true));
+        };
 
-window.applyFilters=()=>{
- const type=$("filterCertType").value;
- const status=$("filterCertStatus").value;
- const term=$("filterSearch").value.trim().toLowerCase();
+        window.deleteEmployee = async (docId) => {
+            if (!confirm('سيتم حذف ملف المسعف وحسابه ورموز دخوله وسجلاته المرتبطة. هل تريد المتابعة؟')) return;
+            try {
+                await httpsCallable(functions, 'deleteEmployeeAccount')({ militaryId: docId });
+                showToast('تم حذف حساب المسعف وبياناته المرتبطة.');
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || 'تعذر الحذف. سيتم ربط خدمة الحذف الآمن في تحديث Functions.', true);
+            }
+        };
 
- let rows=allCertificatesData.filter(c=>{
-  const emp=allUsersDict[c.userId]||{};
-  const days=dateDiff(c.expiryDate);
+        const searchEmpInput = document.getElementById('searchEmployee');
+        if(searchEmpInput) searchEmpInput.addEventListener('input', (e) => { 
+            const term = e.target.value.toLowerCase(); 
+            renderEmployeesTable(allEmployeesData.filter(u => 
+                (u.fullName && u.fullName.includes(term)) || 
+                (u.employeeId && u.employeeId.includes(term)) ||
+                (u.governorate && u.governorate.includes(term))
+            )); 
+        });
 
-  if(type&&c.type!==type)return false;
-  if(status==="valid"&&!(days>90))return false;
-  if(status==="warning"&&!(days>=0&&days<=90))return false;
-  if(status==="expired"&&!(days<0))return false;
+        window.editEmployee = (docId) => {
+            const emp = allUsersDict[docId]; if(!emp) return;
+            document.getElementById('editEmpDocId').value = docId; 
+            document.getElementById('editEmpName').value = emp.fullName || ''; 
+            document.getElementById('editEmpId').value = emp.employeeId || '';
+            document.getElementById('editEmpGov').value = emp.governorate || 'مسقط';
+            document.getElementById('editEmpRank').value = emp.rank || 'جندي'; 
+            document.getElementById('editEmpJob').value = emp.jobTitle || 'فني طوارئ طبية'; 
+            document.getElementById('editEmpStatus').value = emp.status || 'active';
+            document.getElementById('editEmployeeCard').style.display = 'block'; 
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
 
-  if(term&&!`${emp.fullName||""} ${emp.employeeId||""}`.toLowerCase().includes(term))
-   return false;
+        const updateEmpBtn = document.getElementById('updateEmpBtn');
+        if(updateEmpBtn) {
+            updateEmpBtn.addEventListener('click', async () => {
+                const docId = document.getElementById('editEmpDocId').value; 
+                const newId = document.getElementById('editEmpId').value;
+                try {
+                    await updateDoc(doc(db, "users", docId), { 
+                        fullName: document.getElementById('editEmpName').value, 
+                        governorate: document.getElementById('editEmpGov').value,
+                        rank: document.getElementById('editEmpRank').value, 
+                        jobTitle: document.getElementById('editEmpJob').value, 
+                        status: document.getElementById('editEmpStatus').value 
+                    });
+                    showToast('تم التعديل بنجاح'); document.getElementById('editEmployeeCard').style.display = 'none';
+                } catch (error) { showToast('خطأ: ' + error.message, true); }
+            });
+        }
 
-  return true;
- });
+        window.showQRCode = (docId) => {
+            const emp = allUsersDict[docId]; if(!emp) return;
+            document.getElementById('qrEmployeeName').innerText = `${emp.rank} / ${emp.fullName}`;
+            const qrContainer = document.getElementById('qrcode'); qrContainer.innerHTML = '';
+            new QRCode(qrContainer, { text: `EMS Courses\nالرقم العسكري: ${emp.employeeId}\nبوابة المسعف: ${location.origin}/index.html`, width: 200, height: 200, colorDark : "#183f34", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
+            document.getElementById('qrModal').style.display = 'flex';
+        };
 
- $("reportTableBody").innerHTML=rows.length?rows.map(c=>{
-  const u=allUsersDict[c.userId]||{};
-  const days=dateDiff(c.expiryDate);
+        window.openProfile = (docId) => {
+            const emp = allUsersDict[docId]; if(!emp) return;
+            document.getElementById('profileInfo').innerHTML = `<p><strong>الاسم:</strong> ${emp.fullName}</p><p><strong>الرقم:</strong> ${emp.employeeId}</p><p><strong>الرتبة:</strong> ${emp.rank}</p><p><strong>المحافظة:</strong> ${emp.governorate || '-'}</p>`;
+            document.getElementById('certEmpDocId').value = docId; renderEmployeeCerts(docId); document.getElementById('profileModal').style.display = 'flex';
+        };
 
-  const label=days<0
-   ?'<span class="status-badge bg-danger">منتهية</span>'
-   :days<=90
-    ?'<span class="status-badge bg-warning">تنتهي قريباً</span>'
-    :'<span class="status-badge bg-success">سارية</span>';
+        function renderEmployeeCerts(docId) {
+            const container = document.getElementById('profileCertsList'); container.innerHTML = '';
+            const userCerts = allCertificatesData.filter(c => c.userId === docId); const today = new Date();
+            if (userCerts.length === 0) { container.innerHTML = '<p style="text-align:center;">لا توجد تصاريح.</p>'; return; }
+            userCerts.forEach(cert => {
+                const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                let statusClass = diffDays < 0 ? 'expired' : (diffDays <= 90 ? 'warning' : '');
+                let color = diffDays < 0 ? 'var(--danger)' : (diffDays <= 90 ? 'var(--warning)' : 'var(--success)');
+                container.innerHTML += `<div class="cert-item ${statusClass}"><div class="cert-details"><h4>${cert.type}</h4><p>انتهاء: ${cert.expiryDate} | <span style="color:${color}; font-weight:bold;">${diffDays < 0 ? 'منتهية' : `متبقي ${diffDays} يوم`}</span></p></div><button class="btn-sm btn-delete" onclick="deleteCert('${cert.id}', '${docId}')">حذف</button></div>`;
+            });
+        }
 
-  return `
-   <tr>
-    <td>${esc(u.fullName||"غير معروف")}</td>
-    <td>${esc(u.employeeId||c.userId||"-")}</td>
-    <td>${esc(u.rank||"-")}</td>
-    <td>${esc(c.type)}</td>
-    <td>${esc(c.issueDate)}</td>
-    <td>${esc(c.expiryDate)}</td>
-    <td>${label}</td>
-   </tr>
-  `;
- }).join(""):'<tr><td colspan="7" style="text-align:center">لا توجد نتائج مطابقة.</td></tr>';
-};
+        window.deleteCert = async (certId, docId) => { if(confirm('هل أنت متأكد من الحذف؟')) { await deleteDoc(doc(db, "certificates", certId)); showToast('تم الحذف'); setTimeout(() => renderEmployeeCerts(docId), 500); } };
 
-window.exportToExcel=()=>{
- try{
-  const wb=XLSX.utils.table_to_book($("reportTable"),{sheet:"التقارير"});
-  XLSX.writeFile(wb,`تقرير_الشهادات_${new Date().toISOString().slice(0,10)}.xlsx`);
- }catch(e){
-  showToast("تعذر تصدير Excel.",true);
- }
-};
+        function calculateExpiry() { const issue = document.getElementById('certIssueDate').value; const duration = parseInt(document.getElementById('certDuration').value); if (issue && duration) { const date = new Date(issue); date.setMonth(date.getMonth() + duration); document.getElementById('certExpiryDate').value = date.toISOString().split('T')[0]; } }
+        const certIssueDate = document.getElementById('certIssueDate'); const certDuration = document.getElementById('certDuration');
+        if(certIssueDate) certIssueDate.addEventListener('input', calculateExpiry); if(certDuration) certDuration.addEventListener('input', calculateExpiry);
 
-window.exportToPDF=()=>{
- const opt={
-  margin:10,
-  filename:`تقرير_الشهادات_${new Date().toISOString().slice(0,10)}.pdf`,
-  image:{type:"jpeg",quality:.98},
-  html2canvas:{scale:2},
-  jsPDF:{unit:"mm",format:"a4",orientation:"landscape"}
- };
+        const addCertForm = document.getElementById('addCertForm');
+        if(addCertForm) addCertForm.addEventListener('submit', async (e) => { e.preventDefault(); const docId = document.getElementById('certEmpDocId').value; try { await addDoc(collection(db, "certificates"), { userId: docId, type: document.getElementById('certType').value, issueDate: document.getElementById('certIssueDate').value, expiryDate: document.getElementById('certExpiryDate').value, durationMonths: parseInt(document.getElementById('certDuration').value), createdAt: serverTimestamp() }); showToast('تم الإضافة!'); document.getElementById('addCertForm').reset(); document.getElementById('certExpiryDate').value = ''; } catch (error) { showToast('خطأ', true); } });
 
- html2pdf().set(opt).from($("reportTableContainer")).save();
-};
+        // ================= الدورات =================
+        function renderCoursesTable(courses) {
+            const tbody = document.getElementById('coursesTableBody'); if(!tbody) return; tbody.innerHTML = '';
+            if (courses.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد دورات.</td></tr>'; return; }
+            courses.forEach((d) => {
+                const courseRegs = allRegistrationsData.filter(r => r.courseId === d.id);
+                const confirmedCount = courseRegs.filter(r => r.status === 'confirmed').length;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${d.code}</strong></td><td>${d.type}</td><td>${d.startDate} إلى ${d.endDate}</td><td>${d.location}</td><td>${d.capacity}</td>
+                        <td><button class="btn-sm btn-view" onclick="viewAttendance('${d.id}')">👁️ عرض (${confirmedCount}/${d.capacity})</button></td>
+                        <td><button class="btn-sm btn-edit" onclick='editCourse("${d.id}", ${JSON.stringify(d)})'>تعديل</button><button class="btn-sm btn-delete" onclick="deleteCourse('${d.id}')">حذف</button></td>
+                    </tr>`;
+            });
+        }
 
-// إغلاق النوافذ عند الضغط على الخلفية
-document.querySelectorAll(".modal-overlay").forEach(modal=>{
- modal.addEventListener("click",e=>{
-  if(e.target===modal){
-   modal.style.display="none";
-   if(modal.id==="accessCodeModal"){
-    currentAccessCode="";
-    $("newAccessCode").textContent="";
-   }
-  }
- });
-});
+        window.viewAttendance = (courseId) => {
+            const list = document.getElementById('attendanceList'); list.innerHTML = '';
+            const courseRegs = allRegistrationsData.filter(r => r.courseId === courseId);
+            if(courseRegs.length === 0) { list.innerHTML = '<p style="text-align:center;">لا توجد تفاعلات.</p>'; } 
+            else {
+                courseRegs.forEach(reg => {
+                    const emp = allUsersDict[reg.userId] || { fullName: 'غير معروف', rank: '-' };
+                    if(reg.status === 'confirmed') list.innerHTML += `<div class="attendance-item confirmed"><span>✔ ${emp.rank} / ${emp.fullName}</span> <span style="color:green; font-weight:bold;">مؤكد</span></div>`;
+                    else list.innerHTML += `<div class="attendance-item declined"><span>✖ ${emp.rank} / ${emp.fullName}</span> <span style="color:red; font-weight:bold;">معتذر (${reg.reason})</span></div>`;
+                });
+            }
+            document.getElementById('attendanceModal').style.display = 'flex';
+        };
 
-</script>
+        const courseTypeSelect = document.getElementById('courseType');
+        if(courseTypeSelect) courseTypeSelect.addEventListener('change', async (e) => {
+            const type = e.target.value; const codeInput = document.getElementById('courseCode'); const editId = document.getElementById('editCourseId').value;
+            if(!type || editId) return;
+            const q = query(collection(db, "courses"), where("type", "==", type)); const snapshot = await getDocs(q);
+            codeInput.value = `${type}-${currentYear}-${(snapshot.size + 1).toString().padStart(3, '0')}`;
+        });
+
+        const saveCourseBtn = document.getElementById('saveCourseBtn');
+        if(saveCourseBtn) {
+            saveCourseBtn.addEventListener('click', async () => {
+                const editId = document.getElementById('editCourseId').value;
+                const data = { type: document.getElementById('courseType').value, code: document.getElementById('courseCode').value, instructor: document.getElementById('courseInstructor').value, location: document.getElementById('courseLocation').value, startDate: document.getElementById('courseStartDate').value, endDate: document.getElementById('courseEndDate').value, time: document.getElementById('courseTime').value, capacity: parseInt(document.getElementById('courseCapacity').value), createdAt: new Date() };
+                if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول', true);
+                try {
+                    if (editId) { await updateDoc(doc(db, "courses", editId), data); showToast('تم التعديل'); document.getElementById('editCourseId').value = ''; }
+                    else { await addDoc(collection(db, "courses"), data); showToast('تم الإضافة'); }
+                    document.querySelectorAll('.form-control').forEach(el => el.value = '');
+                } catch (error) { showToast('خطأ: ' + error.message, true); }
+            });
+        }
+
+        window.editCourse = (id, data) => {
+            document.getElementById('editCourseId').value = id; document.getElementById('courseType').value = data.type; document.getElementById('courseCode').value = data.code; document.getElementById('courseInstructor').value = data.instructor;
+            document.getElementById('courseLocation').value = data.location; document.getElementById('courseStartDate').value = data.startDate; document.getElementById('courseEndDate').value = data.endDate;
+            document.getElementById('courseTime').value = data.time; document.getElementById('courseCapacity').value = data.capacity; window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.deleteCourse = async (id) => { if(confirm('هل أنت متأكد من الحذف؟')) { await deleteDoc(doc(db, "courses", id)); showToast('تم الحذف'); } };
+
+        // ================= التقارير =================
+        function populateReportFilters() {
+            const filterType = document.getElementById('filterCertType');
+            filterType.innerHTML = '<option value="">كل الأنواع</option>';
+            globalSettings.courseTypes.forEach(type => {
+                filterType.innerHTML += `<option value="${type.name}">${type.name}</option>`;
+            });
+        }
+
+        window.applyFilters = () => {
+            const filterType = document.getElementById('filterCertType').value;
+            const filterStatus = document.getElementById('filterCertStatus').value;
+            const searchTerm = document.getElementById('filterSearch').value.toLowerCase();
+            
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '';
+            
+            const today = new Date();
+            let filteredData = allCertificatesData;
+
+            if (filterType) filteredData = filteredData.filter(c => c.type === filterType);
+
+            if (filterStatus) {
+                filteredData = filteredData.filter(c => {
+                    const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                    if (filterStatus === 'valid') return diffDays > 90;
+                    if (filterStatus === 'warning') return diffDays >= 0 && diffDays <= 90;
+                    if (filterStatus === 'expired') return diffDays < 0;
+                    return true;
+                });
+            }
+
+            if (searchTerm) {
+                filteredData = filteredData.filter(c => {
+                    const emp = allUsersDict[c.userId] || { fullName: '', employeeId: '' };
+                    return (emp.fullName && emp.fullName.toLowerCase().includes(searchTerm)) || 
+                           (emp.employeeId && emp.employeeId.includes(searchTerm));
+                });
+            }
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
+                return;
+            }
+
+            filteredData.forEach(c => {
+                const emp = allUsersDict[c.userId] || { fullName: 'غير معروف', employeeId: '-', rank: '-' };
+                const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                
+                let statusBadge = `<span class="status-badge bg-success">سارية</span>`;
+                if (diffDays < 0) statusBadge = `<span class="status-badge bg-danger">منتهية</span>`;
+                else if (diffDays <= 90) statusBadge = `<span class="status-badge bg-warning">تنتهي قريباً</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${emp.fullName}</strong></td>
+                        <td>${emp.employeeId}</td>
+                        <td>${emp.rank}</td>
+                        <td>${c.type}</td>
+                        <td>${c.issueDate}</td>
+                        <td>${c.expiryDate}</td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+            });
+        };
+
+        window.exportToExcel = () => {
+            const table = document.getElementById('reportTable');
+            const wb = XLSX.utils.table_to_book(table, {sheet: "التقارير"});
+            XLSX.writeFile(wb, `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.xlsx`);
+        };
+
+        window.exportToPDF = () => {
+            const element = document.getElementById('reportTableContainer');
+            const opt = {
+                margin:       10,
+                filename:     `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+            html2pdf().set(opt).from(element).save();
+        };
+    </script>
 </body>
 </html>
