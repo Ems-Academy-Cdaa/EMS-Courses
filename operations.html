@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,145 +6,923 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>غرفة العمليات - نظام التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root { --bg-dark: #0f172a; --card-bg: #1e293b; --text-light: #f8fafc; --text-muted: #94a3b8; --accent-gold: #c5a059; --accent-green: #10b981; --accent-red: #ef4444; --accent-yellow: #f59e0b; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-dark); color: var(--text-light); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-        .header { background-color: #0b1120; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent-gold); box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        .header-brand { display: flex; align-items: center; gap: 20px; }
-        .header-brand img { height: 60px; background: white; padding: 5px; border-radius: 8px;}
-        .header-brand h1 { font-size: 24px; font-weight: 800; color: var(--accent-gold); letter-spacing: 1px;}
-        .clock { font-size: 24px; font-weight: 700; color: var(--text-light); font-variant-numeric: tabular-nums; }
-        .btn-exit { background: var(--accent-red); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; margin-right: 20px; text-decoration: none;}
-        
-        .main-content { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-        .stat-card { background-color: var(--card-bg); padding: 20px; border-radius: 12px; border-right: 5px solid var(--accent-gold); box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .stat-card h3 { font-size: 14px; color: var(--text-muted); font-weight: 500; }
-        .stat-card .value { font-size: 28px; font-weight: 800; color: var(--text-light); }
 
-        .tabs { display: flex; gap: 10px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
-        .tab-btn { background: transparent; border: none; color: var(--text-muted); font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; padding: 10px 20px; border-radius: 8px; }
-        .tab-btn.active { background: var(--card-bg); color: var(--accent-gold); border: 1px solid #334155; }
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-gold: #c5a059;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: #0b1120;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent-gold);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .header-brand { display: flex; align-items: center; gap: 20px; }
+        .header-brand img {
+            height: 60px;
+            background: white;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .header-brand h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--accent-gold);
+            letter-spacing: 1px;
+        }
+
+        .clock {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-light);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-exit {
+            background: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            margin-right: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border-right: 5px solid var(--accent-gold);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: var(--accent-gold);
+            border: 1px solid #334155;
+        }
+
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        .search-bar { width: 100%; padding: 12px 20px; border-radius: 8px; border: 1px solid #334155; background: #0b1120; color: white; font-family: inherit; font-size: 15px; margin-bottom: 15px; }
-        .table-responsive { background: var(--card-bg); border-radius: 12px; overflow-x: auto; border: 1px solid #334155; max-height: 500px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 15px; text-align: right; border-bottom: 1px solid #334155; white-space: nowrap; }
-        th { background-color: #0b1120; color: var(--accent-gold); font-weight: 700; position: sticky; top: 0; }
-        .badge { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block; min-width: 80px; text-align: center; }
-        .badge-green { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .badge-yellow { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-        .badge-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-        .badge-gray { background: rgba(71, 85, 105, 0.2); color: #94a3b8; border: 1px solid rgba(71, 85, 105, 0.3); }
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0b1120;
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
 
-        .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
-        .op-card { background-color: var(--card-bg); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); border: 1px solid #334155; }
-        .op-card-header { display: flex; justify-content: space-between; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 10px;}
-        .op-card-title { font-size: 20px; font-weight: 800; color: var(--accent-gold); }
-        .progress-bar-bg { background: #334155; height: 10px; border-radius: 10px; overflow: hidden; margin-top:10px;}
-        .progress-bar-fill { height: 100%; border-radius: 10px; }
+        .table-responsive {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px solid #334155;
+            max-height: 500px;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        th, td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #334155;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #0b1120;
+            color: var(--accent-gold);
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .badge-green {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-yellow {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge-gray {
+            background: rgba(71, 85, 105, 0.2);
+            color: #94a3b8;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .op-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+
+        .op-card-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .op-card-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--accent-gold);
+        }
+
+        .progress-bar-bg {
+            background: #334155;
+            height: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+        }
+
         .fill-green { background: var(--accent-green); }
         .fill-red { background: var(--accent-red); }
+
+        .loading-message {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 30px;
+            color: #f87171;
+        }
+
+        @media (max-width: 600px) {
+            .header { padding: 12px; }
+            .header-brand { gap: 10px; }
+            .header-brand h1 { font-size: 18px; }
+            .header-brand img { height: 45px; }
+            .clock { font-size: 17px; }
+            .courses-grid { grid-template-columns: 1fr; }
+            .main-content { padding: 12px; }
+            .tab-btn { padding: 8px 10px; font-size: 14px; }
+        }
+
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
+
 <body>
-    <header class="header">
-        <div class="header-brand">
-            <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
-            <h1>غرفة العمليات</h1>
-        </div>
-        <div style="display:flex; align-items:center;">
-            <div class="clock" id="liveClock" style="margin-left:20px;">--:--:--</div>
-            <button class="btn-exit" onclick="window.location.href='admin.html'">خروج</button>
-        </div>
-    </header>
 
-    <main class="main-content">
-        <div class="stats-grid">
-            <div class="stat-card"><h3>إجمالي المسعفين</h3><div class="value" id="totalEmployees">0</div></div>
-            <div class="stat-card"><h3>الشهادات السارية</h3><div class="value" id="totalValidCerts" style="color: var(--accent-green);">0</div></div>
-            <div class="stat-card"><h3>شهادات تنتهي قريباً</h3><div class="value" id="totalWarningCerts" style="color: var(--accent-yellow);">0</div></div>
-            <div class="stat-card"><h3>شهادات منتهية</h3><div class="value" id="totalExpiredCerts" style="color: var(--accent-red);">0</div></div>
-        </div>
+<header class="header">
+    <div class="header-brand">
+        <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
+        <h1>غرفة العمليات</h1>
+    </div>
 
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('readinessTab', this)">📊 جاهزية المسعفين</button>
-            <button class="tab-btn" onclick="switchTab('coursesTab', this)">📚 الدورات</button>
+    <div style="display:flex; align-items:center;">
+        <div class="clock" id="liveClock" style="margin-left:20px;">--:--:--</div>
+        <button class="btn-exit" id="logoutBtn">خروج</button>
+    </div>
+</header>
+
+<main class="main-content">
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>إجمالي المسعفين</h3>
+            <div class="value" id="totalEmployees">0</div>
         </div>
 
-        <div id="readinessTab" class="tab-content active">
-            <input type="text" id="searchReadiness" class="search-bar" placeholder="🔍 ابحث عن مسعف...">
-            <div class="table-responsive">
-                <table>
-                    <thead><tr><th>الرقم</th><th>الاسم</th><th>الرتبة</th><th>ACLS</th><th>BLS</th><th>PHTLS</th></tr></thead>
-                    <tbody id="readinessTableBody"><tr><td colspan="6" style="text-align:center;">جاري التحميل...</td></tr></tbody>
-                </table>
-            </div>
+        <div class="stat-card">
+            <h3>الشهادات السارية</h3>
+            <div class="value" id="totalValidCerts" style="color:var(--accent-green);">0</div>
         </div>
 
-        <div id="coursesTab" class="tab-content">
-            <div class="courses-grid" id="operationsGrid"></div>
+        <div class="stat-card">
+            <h3>شهادات تنتهي قريباً</h3>
+            <div class="value" id="totalWarningCerts" style="color:var(--accent-yellow);">0</div>
         </div>
-    </main>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        <div class="stat-card">
+            <h3>شهادات منتهية</h3>
+            <div class="value" id="totalExpiredCerts" style="color:var(--accent-red);">0</div>
+        </div>
+    </div>
 
-        const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
-        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="readinessTab">📊 جاهزية المسعفين</button>
+        <button class="tab-btn" data-tab="coursesTab">📚 الدورات</button>
+    </div>
 
-        setInterval(() => { document.getElementById('liveClock').innerText = new Date().toLocaleTimeString('ar-OM', { hour12: false }); }, 1000);
-        window.switchTab = (tabId, btn) => { document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.getElementById(tabId).classList.add('active'); btn.classList.add('active'); };
+    <div id="readinessTab" class="tab-content active">
+        <input
+            type="text"
+            id="searchReadiness"
+            class="search-bar"
+            placeholder="🔍 ابحث عن مسعف..."
+        >
 
-        let allUsers = {}, allCourses = {}, allRegistrations = {}, allCertificates = [], loadedCount = 0;
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الرقم</th>
+                        <th>الاسم</th>
+                        <th>الرتبة</th>
+                        <th>ACLS</th>
+                        <th>BLS</th>
+                        <th>PHTLS</th>
+                    </tr>
+                </thead>
 
-        onSnapshot(collection(db, "users"), (snapshot) => { allUsers = {}; snapshot.forEach(doc => allUsers[doc.id] = doc.data()); document.getElementById('totalEmployees').innerText = snapshot.size; loadedCount=1; tryRender(); });
-        onSnapshot(collection(db, "courses"), (snapshot) => { allCourses = {}; snapshot.forEach(doc => allCourses[doc.id] = doc.data()); loadedCount=2; tryRender(); });
-        onSnapshot(collection(db, "registrations"), (snapshot) => { allRegistrations = {}; snapshot.forEach(doc => { const d = doc.data(); if(!allRegistrations[d.courseId]) allRegistrations[d.courseId] = []; allRegistrations[d.courseId].push(d); }); loadedCount=3; tryRender(); });
-        onSnapshot(collection(db, "certificates"), (snapshot) => {
-            allCertificates = []; let valid = 0, warning = 0, expired = 0; const today = new Date();
-            snapshot.forEach(doc => {
-                const cert = doc.data(); allCertificates.push(cert);
-                const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
-                if (diffDays < 0) expired++; else if (diffDays <= 90) warning++; else valid++;
+                <tbody id="readinessTableBody">
+                    <tr>
+                        <td colspan="6" class="loading-message">جاري التحقق من الصلاحيات...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="coursesTab" class="tab-content">
+        <div class="courses-grid" id="operationsGrid"></div>
+    </div>
+
+</main>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
+    authDomain: "ems-courses-3f90d.firebaseapp.com",
+    projectId: "ems-courses-3f90d",
+    storageBucket: "ems-courses-3f90d.firebasestorage.app",
+    messagingSenderId: "164619640421",
+    appId: "1:164619640421:web:94342aa932d996e415308c"
+};
+
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ALLOWED_ROLES = [
+    "admin",
+    "super_admin",
+    "training_manager"
+];
+
+let allUsers = {};
+let allCourses = {};
+let allRegistrations = {};
+let allCertificates = [];
+
+let loadedCount = 0;
+let unsubscribeListeners = [];
+let accessGranted = false;
+
+
+// الساعة
+function updateClock() {
+    document.getElementById("liveClock").textContent =
+        new Date().toLocaleTimeString("ar-OM", { hour12: false });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+
+// حماية النصوص قبل عرضها داخل HTML
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+// التحقق من صلاحية التاريخ
+function getDaysRemaining(dateValue) {
+    if (!dateValue) return null;
+
+    const expiryDate = new Date(dateValue);
+
+    if (Number.isNaN(expiryDate.getTime())) return null;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    expiryDate.setHours(0, 0, 0, 0);
+
+    return Math.ceil((expiryDate - today) / 86400000);
+}
+
+
+// حالة الشهادة
+function getCertStatus(type, userId) {
+
+    const userCerts = allCertificates.filter(cert =>
+        cert.userId === userId &&
+        cert.type === type
+    );
+
+    if (!userCerts.length) {
+        return '<span class="badge badge-gray">غير موجودة</span>';
+    }
+
+    // نختار أحدث تاريخ انتهاء
+    userCerts.sort((a, b) =>
+        new Date(b.expiryDate) - new Date(a.expiryDate)
+    );
+
+    const days = getDaysRemaining(userCerts[0].expiryDate);
+
+    if (days === null) {
+        return '<span class="badge badge-gray">تاريخ غير صحيح</span>';
+    }
+
+    if (days < 0) {
+        return '<span class="badge badge-red">منتهية</span>';
+    }
+
+    if (days <= 90) {
+        return '<span class="badge badge-yellow">تنتهي قريباً</span>';
+    }
+
+    return '<span class="badge badge-green">سارية</span>';
+}
+
+
+// تغيير التبويبات
+document.querySelectorAll(".tab-btn").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const tabId = button.dataset.tab;
+
+        document.querySelectorAll(".tab-content")
+            .forEach(tab => tab.classList.remove("active"));
+
+        document.querySelectorAll(".tab-btn")
+            .forEach(btn => btn.classList.remove("active"));
+
+        document.getElementById(tabId).classList.add("active");
+        button.classList.add("active");
+    });
+
+});
+
+
+// البحث
+document.getElementById("searchReadiness").addEventListener("input", event => {
+    renderReadinessTable(event.target.value.trim().toLowerCase());
+});
+
+
+// إيقاف جميع مستمعي البيانات
+function stopListeners() {
+    unsubscribeListeners.forEach(unsubscribe => {
+        try {
+            unsubscribe();
+        } catch (error) {
+            console.error("Listener cleanup error:", error);
+        }
+    });
+
+    unsubscribeListeners = [];
+}
+
+
+// إظهار رسالة
+function showMessage(message, isError = false) {
+    const tbody = document.getElementById("readinessTableBody");
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" class="${isError ? "error-message" : "loading-message"}">
+                ${escapeHTML(message)}
+            </td>
+        </tr>
+    `;
+}
+
+
+// قراءة البيانات بعد التحقق من الصلاحيات فقط
+function startDataListeners() {
+
+    if (!accessGranted) return;
+
+    stopListeners();
+
+    loadedCount = 0;
+    allUsers = {};
+    allCourses = {};
+    allRegistrations = {};
+    allCertificates = [];
+
+    // الموظفون
+    const usersUnsubscribe = onSnapshot(
+        collection(db, "users"),
+
+        snapshot => {
+
+            allUsers = {};
+
+            snapshot.forEach(documentSnapshot => {
+
+                const user = documentSnapshot.data();
+
+                // عرض الموظفين النشطين فقط
+                if (user.status === "active") {
+                    allUsers[documentSnapshot.id] = user;
+                }
+
             });
-            document.getElementById('totalValidCerts').innerText = valid; document.getElementById('totalWarningCerts').innerText = warning; document.getElementById('totalExpiredCerts').innerText = expired;
-            loadedCount=4; tryRender();
-        });
 
-        function tryRender() { if(loadedCount >= 4) { renderReadinessTable(); renderCourses(); } }
-        function renderReadinessTable(filterText = '') {
-            const tbody = document.getElementById('readinessTableBody'); tbody.innerHTML = ''; const today = new Date();
-            for (const [uid, user] of Object.entries(allUsers)) {
-                if (filterText && !user.fullName?.toLowerCase().includes(filterText) && !user.employeeId?.includes(filterText)) continue;
-                const userCerts = allCertificates.filter(c => c.userId === uid);
-                const getCertStatus = (type) => {
-                    const cert = userCerts.find(c => c.type === type); if (!cert) return '<span class="badge badge-gray">غير موجودة</span>';
-                    const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
-                    if (diffDays < 0) return `<span class="badge badge-red">منتهية</span>`;
-                    if (diffDays <= 90) return `<span class="badge badge-yellow">تنتهي قريباً</span>`;
-                    return `<span class="badge badge-green">سارية</span>`;
-                };
-                tbody.innerHTML += `<tr><td><strong>${user.employeeId || '-'}</strong></td><td>${user.fullName || '-'}</td><td>${user.rank || '-'}</td><td>${getCertStatus('ACLS')}</td><td>${getCertStatus('BLS')}</td><td>${getCertStatus('PHTLS')}</td></tr>`;
-            }
-        }
-        document.getElementById('searchReadiness').addEventListener('input', (e) => renderReadinessTable(e.target.value.trim()));
+            document.getElementById("totalEmployees").textContent =
+                Object.keys(allUsers).length;
 
-        function renderCourses() {
-            const grid = document.getElementById('operationsGrid'); grid.innerHTML = '';
-            if (Object.keys(allCourses).length === 0) { grid.innerHTML = '<p style="color: var(--text-muted);">لا توجد دورات.</p>'; return; }
-            for (const [courseId, course] of Object.entries(allCourses)) {
-                const confirmedCount = (allRegistrations[courseId] || []).filter(r => r.status === 'confirmed').length;
-                const percentage = Math.min((confirmedCount / (course.capacity || 1)) * 100, 100);
-                grid.innerHTML += `<div class="op-card"><div class="op-card-header"><span class="op-card-title">${course.type}</span><span style="color:var(--text-muted);">${course.code}</span></div><div style="font-size:14px; color:var(--text-muted); margin-bottom:10px;">📅 ${course.startDate} | 📍 ${course.location}</div><div style="display:flex; justify-content:space-between; font-size:14px;"><span>المؤكدون:</span><span>${confirmedCount} / ${course.capacity}</span></div><div class="progress-bar-bg"><div class="progress-bar-fill ${percentage >= 100 ? 'fill-red' : 'fill-green'}" style="width: ${percentage}%"></div></div></div>`;
-            }
+            loadedCount = Math.max(loadedCount, 1);
+            tryRender();
+
+        },
+
+        error => handleReadError(error)
+    );
+
+    unsubscribeListeners.push(usersUnsubscribe);
+
+
+    // الدورات
+    const coursesUnsubscribe = onSnapshot(
+        collection(db, "courses"),
+
+        snapshot => {
+
+            allCourses = {};
+
+            snapshot.forEach(documentSnapshot => {
+                allCourses[documentSnapshot.id] = documentSnapshot.data();
+            });
+
+            loadedCount = Math.max(loadedCount, 2);
+            tryRender();
+
+        },
+
+        error => handleReadError(error)
+    );
+
+    unsubscribeListeners.push(coursesUnsubscribe);
+
+
+    // التسجيلات
+    const registrationsUnsubscribe = onSnapshot(
+        collection(db, "registrations"),
+
+        snapshot => {
+
+            allRegistrations = {};
+
+            snapshot.forEach(documentSnapshot => {
+
+                const registration = documentSnapshot.data();
+
+                if (!registration.courseId) return;
+
+                if (!allRegistrations[registration.courseId]) {
+                    allRegistrations[registration.courseId] = [];
+                }
+
+                allRegistrations[registration.courseId].push(registration);
+
+            });
+
+            loadedCount = Math.max(loadedCount, 3);
+            tryRender();
+
+        },
+
+        error => handleReadError(error)
+    );
+
+    unsubscribeListeners.push(registrationsUnsubscribe);
+
+
+    // الشهادات
+    const certificatesUnsubscribe = onSnapshot(
+        collection(db, "certificates"),
+
+        snapshot => {
+
+            allCertificates = [];
+
+            let valid = 0;
+            let warning = 0;
+            let expired = 0;
+
+            snapshot.forEach(documentSnapshot => {
+
+                const cert = documentSnapshot.data();
+                allCertificates.push(cert);
+
+                const days = getDaysRemaining(cert.expiryDate);
+
+                if (days === null) return;
+
+                if (days < 0) {
+                    expired++;
+                } else if (days <= 90) {
+                    warning++;
+                } else {
+                    valid++;
+                }
+
+            });
+
+            document.getElementById("totalValidCerts").textContent = valid;
+            document.getElementById("totalWarningCerts").textContent = warning;
+            document.getElementById("totalExpiredCerts").textContent = expired;
+
+            loadedCount = Math.max(loadedCount, 4);
+            tryRender();
+
+        },
+
+        error => handleReadError(error)
+    );
+
+    unsubscribeListeners.push(certificatesUnsubscribe);
+
+}
+
+
+// معالجة أخطاء قراءة البيانات
+function handleReadError(error) {
+
+    console.error("Firestore error:", error);
+
+    if (error.code === "permission-denied") {
+
+        stopListeners();
+        accessGranted = false;
+
+        showMessage("ليس لديك إذن لقراءة بيانات غرفة العمليات.", true);
+
+        return;
+    }
+
+    showMessage("تعذر تحميل البيانات. يرجى المحاولة لاحقاً.", true);
+}
+
+
+// تحديث الواجهة بعد اكتمال التحميل
+function tryRender() {
+
+    if (loadedCount >= 4 && accessGranted) {
+        renderReadinessTable();
+        renderCourses();
+    }
+
+}
+
+
+// جدول جاهزية المسعفين
+function renderReadinessTable(filterText = "") {
+
+    if (!accessGranted) return;
+
+    const tbody = document.getElementById("readinessTableBody");
+
+    const users = Object.entries(allUsers).filter(([uid, user]) => {
+
+        const name = String(user.fullName || "").toLowerCase();
+        const employeeId = String(user.employeeId || uid).toLowerCase();
+
+        return !filterText ||
+            name.includes(filterText) ||
+            employeeId.includes(filterText);
+
+    });
+
+    if (!users.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="loading-message">
+                    لا توجد نتائج مطابقة.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = users.map(([uid, user]) => {
+
+        return `
+            <tr>
+                <td><strong>${escapeHTML(user.employeeId || uid)}</strong></td>
+                <td>${escapeHTML(user.fullName || "-")}</td>
+                <td>${escapeHTML(user.rank || "-")}</td>
+                <td>${getCertStatus("ACLS", uid)}</td>
+                <td>${getCertStatus("BLS", uid)}</td>
+                <td>${getCertStatus("PHTLS", uid)}</td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+// بطاقات الدورات
+function renderCourses() {
+
+    if (!accessGranted) return;
+
+    const grid = document.getElementById("operationsGrid");
+
+    const courses = Object.entries(allCourses);
+
+    if (!courses.length) {
+        grid.innerHTML = `
+            <p style="color:var(--text-muted);">
+                لا توجد دورات.
+            </p>
+        `;
+        return;
+    }
+
+    grid.innerHTML = courses.map(([courseId, course]) => {
+
+        const registrations = allRegistrations[courseId] || [];
+
+        const confirmedCount = registrations.filter(
+            registration => registration.status === "confirmed"
+        ).length;
+
+        const capacity = Math.max(Number(course.capacity) || 0, 0);
+
+        const percentage = capacity > 0
+            ? Math.min((confirmedCount / capacity) * 100, 100)
+            : 0;
+
+        const progressClass = percentage >= 100 ? "fill-red" : "fill-green";
+
+        return `
+            <div class="op-card">
+
+                <div class="op-card-header">
+
+                    <span class="op-card-title">
+                        ${escapeHTML(course.type || "دورة تدريبية")}
+                    </span>
+
+                    <span style="color:var(--text-muted);">
+                        ${escapeHTML(course.code || "-")}
+                    </span>
+
+                </div>
+
+                <div style="font-size:14px;color:var(--text-muted);margin-bottom:10px;">
+                    📅 ${escapeHTML(course.startDate || "-")}
+                    |
+                    📍 ${escapeHTML(course.location || "-")}
+                </div>
+
+                <div style="display:flex;justify-content:space-between;font-size:14px;">
+                    <span>المؤكدون:</span>
+                    <span>${confirmedCount} / ${capacity || "غير محدد"}</span>
+                </div>
+
+                <div class="progress-bar-bg">
+                    <div
+                        class="progress-bar-fill ${progressClass}"
+                        style="width:${percentage}%">
+                    </div>
+                </div>
+
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+
+// تسجيل الخروج
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+
+    stopListeners();
+
+    try {
+        await signOut(auth);
+        window.location.replace("index.html");
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("تعذر تسجيل الخروج. يرجى المحاولة مرة أخرى.");
+    }
+
+});
+
+
+// ======================================
+// التحقق من هوية وصلاحية المستخدم
+// ======================================
+
+let authCheckInProgress = false;
+
+onAuthStateChanged(auth, async user => {
+
+    if (authCheckInProgress) return;
+
+    if (!user) {
+
+        accessGranted = false;
+        stopListeners();
+
+        window.location.replace("index.html");
+        return;
+    }
+
+    authCheckInProgress = true;
+
+    try {
+
+        // تحديث بيانات الصلاحيات من Firebase
+        const tokenResult = await user.getIdTokenResult(true);
+
+        const role = tokenResult.claims.role;
+
+        // السماح للأدوار الإدارية المعتمدة فقط
+        if (!ALLOWED_ROLES.includes(role)) {
+
+            accessGranted = false;
+            stopListeners();
+
+            await signOut(auth);
+
+            window.location.replace("index.html");
+            return;
         }
-    </script>
+
+        // السماح بتحميل البيانات بعد التحقق
+        accessGranted = true;
+
+        startDataListeners();
+
+    } catch (error) {
+
+        console.error("Authentication verification error:", error);
+
+        accessGranted = false;
+        stopListeners();
+
+        showMessage("تعذر التحقق من صلاحيات الحساب.", true);
+
+        try {
+            await signOut(auth);
+        } catch (signOutError) {
+            console.error(signOutError);
+        }
+
+        window.location.replace("index.html");
+
+    } finally {
+        authCheckInProgress = false;
+    }
+
+});
+
+</script>
+
 </body>
 </html>
