@@ -391,19 +391,120 @@ tr:hover{background:#fafcf9}
  .sidebar{width:235px;min-width:235px}
  .main-content{padding:22px}
 }
-@media(max-width:768px){
- body{flex-direction:column}
- .sidebar{width:100%;height:auto;display:none;min-width:0}
- .sidebar.open{display:flex;position:absolute;top:58px;left:0;right:0;z-index:999;max-height:calc(100vh - 58px)}
- .mobile-navbar{display:flex}
- .form-grid,.profile-info{grid-template-columns:1fr}
- .main-content{padding:15px;overflow-y:auto}
- .page-title{font-size:21px}
- .card{padding:15px}
- .input-group{flex-direction:column}
- .input-group .btn-primary{padding:12px}
- .header-date{display:none}
- .page-header{margin-bottom:18px}
+
+/* إصلاح التمرير واللمس على الآيفون */
+html {
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media(max-width:768px) {
+    html {
+        height: auto;
+        overflow-y: auto;
+        touch-action: pan-y;
+    }
+
+    body {
+        display: block;
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+    }
+
+    .mobile-navbar {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 1001;
+        width: 100%;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        display: none;
+        min-width: 0;
+    }
+
+    .sidebar.open {
+        display: flex;
+        position: fixed;
+        top: 58px;
+        left: 0;
+        right: 0;
+        z-index: 999;
+        max-height: calc(100dvh - 58px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .sidebar-menu {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .main-content {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: calc(100dvh - 58px);
+        overflow: visible;
+        padding: 15px;
+        touch-action: pan-y;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .form-grid,
+    .profile-info {
+        grid-template-columns: 1fr;
+    }
+
+    .page-title {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .input-group {
+        flex-direction: column;
+    }
+
+    .input-group .btn-primary {
+        padding: 12px;
+    }
+
+    .header-date {
+        display: none;
+    }
+
+    .page-header {
+        margin-bottom: 18px;
+    }
+
+    .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+    }
+
+    .modal-content {
+        max-height: 85dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+    }
 }
 </style>
 </head>
