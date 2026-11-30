@@ -376,7 +376,7 @@
                 <div class="supervisor-grid">
                     <div class="form-group"><label>اسم المشرف</label><input id="supervisorName" class="form-control" type="text" placeholder="الاسم الكامل"></div>
                     <div class="form-group"><label>البريد الإلكتروني</label><input id="supervisorEmail" class="form-control" type="email" placeholder="name@example.com"></div>
-                    <div class="form-group"><label>كلمة المرور <span class="muted">(مطلوبة عند الإنشاء فقط، وعند التغيير)</span></label><input id="supervisorPassword" class="form-control" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>
+                    <div class="form-group"><label>كلمة المرور <span class="muted">(مطلوبة عند الإنشاء؛ وعند التعديل اتركها فارغة أو أدخلها لإرسال رابط إعادة التعيين)</span></label><input id="supervisorPassword" class="form-control" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>
                     <div class="form-group"><label>حالة الحساب</label><select id="supervisorStatus" class="form-control"><option value="active">نشط</option><option value="inactive">موقوف</option></select></div>
                 </div>
                 <div class="notice" style="margin-top:15px">الصلاحية الممنوحة للمشرف هي «مشرف تدريب» فقط. لا يمكن من هذه الصفحة إنشاء مشرف عام أو ترقية أي حساب إلى صلاحية المشرف العام.</div>
@@ -466,7 +466,7 @@
     <div class="modal-overlay" id="accessCodeModal">
         <div class="modal-content" style="max-width:430px;text-align:center">
             <div class="modal-header"><h3>رمز دخول المسعف</h3><button class="close-btn" id="closeAccessCodeModal">×</button></div>
-            <p>انسخ الرمز وسلمه للمسعف الآن. لن يتم حفظ الرمز بصورته الأصلية ولن يظهر مرة أخرى بعد إغلاق النافذة.</p>
+            <p>انسخ الرمز وسلمه للمسعف الآن. يُحفظ الرمز الحالي في سجل المسعف للتحقق عند تسجيل الدخول، ولن يظهر في هذه النافذة بعد إغلاقها.</p>
             <div class="code-display" id="issuedAccessCode">—</div>
             <div class="action-row" style="justify-content:center"><button class="btn-primary" id="copyAccessCodeBtn" style="width:auto">نسخ الرمز</button><button class="btn-sm btn-view" id="dismissAccessCodeBtn">إغلاق</button></div>
         </div>
@@ -475,12 +475,14 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signOut, updatePassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where, updateDoc, serverTimestamp, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-        import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
 
         const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
-        const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app); const functions = getFunctions(app, 'me-central1');
+        const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
+        // تطبيق Auth ثانوي لإنشاء حساب المشرف دون إخراج المشرف العام من جلسته الحالية.
+        const supervisorAuthApp = initializeApp(firebaseConfig, 'supervisor-account-creator');
+        const supervisorAuth = getAuth(supervisorAuthApp);
         const currentYear = new Date().getFullYear();
         
         let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let allRegistrationsData = []; let allCoursesData = []; let allSupervisorsData = [];
@@ -552,7 +554,7 @@
                     <td dir="ltr" style="text-align:right">${escapeHtml(s.email || '—')}</td>
                     <td><span class="status-badge">مشرف تدريب</span></td>
                     <td><span class="status-badge ${s.status === 'active' ? '' : 'off'}">${s.status === 'active' ? 'نشط' : 'موقوف'}</span></td>
-                    <td><div class="action-row"><button class="btn-sm btn-edit" data-supervisor-edit="${escapeHtml(s.id)}">تعديل</button><button class="btn-sm btn-delete" data-supervisor-delete="${escapeHtml(s.id)}">حذف</button></div></td>
+                    <td><div class="action-row"><button class="btn-sm btn-edit" data-supervisor-edit="${escapeHtml(s.id)}">تعديل</button><button class="btn-sm btn-delete" data-supervisor-delete="${escapeHtml(s.id)}">إيقاف</button></div></td>
                 </tr>`).join('') || '<tr><td colspan="5" style="text-align:center">لا توجد حسابات مشرفين مسجلة.</td></tr>';
         }
 
@@ -580,16 +582,33 @@
             btn.disabled = true;
             try {
                 if (uid) {
-                    await httpsCallable(functions, 'updateSupervisor')({ uid, fullName, email, password, status });
-                    showToast('تم تحديث حساب المشرف.');
+                    const oldSupervisor = allSupervisorsData.find(item => item.id === uid);
+                    if (oldSupervisor && oldSupervisor.email && oldSupervisor.email.toLowerCase() !== email.toLowerCase()) {
+                        throw new Error('لا يمكن تغيير بريد تسجيل الدخول من لوحة الإدارة المباشرة. أبقِ البريد الحالي كما هو.');
+                    }
+                    await setDoc(doc(db, 'supervisors', uid), {
+                        uid, fullName, email, status, role: 'supervisor', updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    if (password) {
+                        await sendPasswordResetEmail(auth, email);
+                        showToast('تم تحديث بيانات المشرف. أرسلنا رابط إعادة تعيين كلمة المرور إلى بريده.');
+                    } else {
+                        showToast('تم تحديث بيانات المشرف.');
+                    }
                 } else {
-                    await httpsCallable(functions, 'createSupervisor')({ fullName, email, password });
-                    showToast('تم إنشاء حساب المشرف بصلاحية مشرف تدريب.');
+                    const credential = await createUserWithEmailAndPassword(supervisorAuth, email, password);
+                    const newUid = credential.user.uid;
+                    await setDoc(doc(db, 'supervisors', newUid), {
+                        uid: newUid, fullName, email, status: 'active', role: 'supervisor', createdAt: serverTimestamp()
+                    });
+                    await signOut(supervisorAuth);
+                    showToast('تم إنشاء حساب المشرف وتسجيل بيانات صلاحياته.');
                 }
                 resetSupervisorForm();
                 await loadSupervisors();
             } catch (error) {
                 console.error(error);
+                try { if (supervisorAuth.currentUser) await signOut(supervisorAuth); } catch (_) {}
                 showToast(error.message || 'تعذر حفظ حساب المشرف.', true);
             } finally { btn.disabled = false; }
         });
@@ -612,31 +631,18 @@
             }
             if (deleteButton) {
                 const uid = deleteButton.dataset.supervisorDelete;
-                if (!confirm('سيتم حذف حساب هذا المشرف نهائياً. هل تريد المتابعة؟')) return;
+                if (!confirm('سيتم إيقاف حساب المشرف وإلغاء وصوله من النظام. لن يُحذف حساب تسجيل الدخول نهائياً من Firebase. هل تريد المتابعة؟')) return;
                 try {
-                    await httpsCallable(functions, 'deleteSupervisor')({ uid });
-                    showToast('تم حذف حساب المشرف.');
+                    await updateDoc(doc(db, 'supervisors', uid), { status: 'inactive', updatedAt: serverTimestamp() });
+                    showToast('تم إيقاف المشرف.');
                     await loadSupervisors();
-                } catch (error) { console.error(error); showToast(error.message || 'تعذر حذف المشرف.', true); }
+                } catch (error) { console.error(error); showToast(error.message || 'تعذر إيقاف المشرف.', true); }
             }
         });
 
-        // ================= تنظيف بيانات التجربة =================
-        document.getElementById('cleanTestDataBtn')?.addEventListener('click', async () => {
-            const phrase = document.getElementById('cleanConfirmation').value.trim();
-            if (phrase !== 'DELETE_ALL_TEST_DATA') return showToast('عبارة التأكيد غير مطابقة.', true);
-            if (!confirm('تحذير أخير: سيُحذف جميع محتوى التجربة المحدد. هل أنت متأكد تماماً؟')) return;
-            const btn = document.getElementById('cleanTestDataBtn');
-            btn.disabled = true; btn.textContent = 'جارٍ تنظيف البيانات...';
-            try {
-                const result = await httpsCallable(functions, 'cleanTestData')({ confirmation: 'DELETE_ALL_TEST_DATA' });
-                showToast(result.data?.message || 'اكتملت عملية التنظيف.');
-                document.getElementById('cleanConfirmation').value = '';
-                await loadSupervisors();
-            } catch (error) {
-                console.error(error);
-                showToast(error.message || 'تعذر تنفيذ التنظيف. تأكد من نشر وظيفة الخادم أولاً.', true);
-            } finally { btn.disabled = false; btn.textContent = 'حذف جميع بيانات التجربة'; }
+        // ================= حماية بيانات النظام =================
+        document.getElementById('cleanTestDataBtn')?.addEventListener('click', () => {
+            showToast('تم تعطيل الحذف الشامل حفاظاً على بيانات النظام. احذف السجلات المطلوبة بشكل منفصل بعد مراجعتها.', true);
         });
 
         // One-time access code modal helpers
@@ -744,6 +750,23 @@
         window.addCourseType = async () => { const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); globalSettings.courseTypes.push({ name: name, validity: validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
         window.deleteSettingItem = async (key, index) => { if(confirm('هل أنت متأكد من الحذف؟')) { globalSettings[key].splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); } };
 
+        function generateEmployeeAccessCode() {
+            const values = new Uint32Array(1);
+            crypto.getRandomValues(values);
+            return String(10000000 + (values[0] % 90000000));
+        }
+
+        async function issueEmployeeAccessCode(militaryId) {
+            const employeeRef = doc(db, 'users', String(militaryId));
+            const employeeSnap = await getDoc(employeeRef);
+            if (!employeeSnap.exists()) throw new Error('لم يتم العثور على ملف الرقم العسكري.');
+            const employeeData = employeeSnap.data();
+            if (employeeData.status === 'inactive') throw new Error('حساب المسعف موقوف؛ فعّله أولاً قبل إصدار الرمز.');
+            const accessCode = generateEmployeeAccessCode();
+            await updateDoc(employeeRef, { accessCode, accessCodeUpdatedAt: serverTimestamp() });
+            return accessCode;
+        }
+
         // ================= المسعفين =================
         window.loadUsersAndCerts = () => {
             onSnapshot(collection(db, "users"), (snapshot) => {
@@ -774,9 +797,7 @@
                 addEmpBtn.disabled = true;
                 try {
                     await setDoc(doc(db, 'users', empId), { employeeId: empId, fullName: name, rank, jobTitle: job, governorate: gov, status: 'active', createdAt: serverTimestamp() });
-                    const issued = await httpsCallable(functions, 'issueEmployeeAccessCode')({ militaryId: empId });
-                    const code = issued.data?.accessCode;
-                    if (!code) throw new Error('تم إنشاء ملف المسعف لكن تعذر استلام رمز الدخول. استخدم زر إصدار رمز جديد.');
+                    const code = await issueEmployeeAccessCode(empId);
                     showIssuedAccessCode(code);
                     showToast('تم إنشاء حساب المسعف وإصدار الرمز.');
                     document.getElementById('newEmpId').value = '';
@@ -789,10 +810,9 @@
         window.issueNewEmployeeCode = async (militaryId) => {
             if (!confirm('سيتم إصدار رمز جديد وإلغاء الرمز السابق. هل تريد المتابعة؟')) return;
             try {
-                const result = await httpsCallable(functions, 'issueEmployeeAccessCode')({ militaryId });
-                if (!result.data?.accessCode) throw new Error('لم يتم استلام رمز الدخول.');
-                showIssuedAccessCode(result.data.accessCode);
-                showToast('تم إصدار رمز جديد.');
+                const code = await issueEmployeeAccessCode(militaryId);
+                showIssuedAccessCode(code);
+                showToast('تم إصدار رمز جديد وإلغاء الرمز السابق.');
             } catch (error) { console.error(error); showToast(error.message || 'تعذر إصدار الرمز.', true); }
         };
 
@@ -826,13 +846,13 @@
         };
 
         window.deleteEmployee = async (docId) => {
-            if (!confirm('سيتم حذف ملف المسعف وحسابه ورموز دخوله وسجلاته المرتبطة. هل تريد المتابعة؟')) return;
+            if (!confirm('سيتم إيقاف حساب المسعف وإلغاء رمز دخوله فقط. لن تُحذف بياناته أو شهاداته أو سجلاته. هل تريد المتابعة؟')) return;
             try {
-                await httpsCallable(functions, 'deleteEmployeeAccount')({ militaryId: docId });
-                showToast('تم حذف حساب المسعف وبياناته المرتبطة.');
+                await updateDoc(doc(db, 'users', docId), { status: 'inactive', accessCode: null, accessCodeUpdatedAt: serverTimestamp() });
+                showToast('تم إيقاف حساب المسعف وإلغاء رمز الدخول مع الحفاظ على سجلاته.');
             } catch (error) {
                 console.error(error);
-                showToast(error.message || 'تعذر الحذف. سيتم ربط خدمة الحذف الآمن في تحديث Functions.', true);
+                showToast(error.message || 'تعذر إيقاف حساب المسعف.', true);
             }
         };
 
