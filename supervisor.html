@@ -1,0 +1,638 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة المشرف - نظام التدريب EMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --green:#244b3b;--green2:#32634d;--gold:#c6a45b;
+ --bg:#f3f5f2;--white:#fff;--text:#24342c;--muted:#78847c;
+ --border:#e3e9e4;--red:#b64242;--blue:#416b91;
+ --shadow:0 5px 20px rgba(25,55,40,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:'Tajawal',sans-serif;color:var(--text)}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--green);color:white;padding:24px 15px;flex-shrink:0}
+.brand{text-align:center;padding:10px 5px 25px;border-bottom:1px solid #ffffff25}
+.brand-mark{width:58px;height:58px;margin:auto auto 10px;border:2px solid var(--gold);border-radius:17px;display:grid;place-items:center;font-size:27px}
+.brand h2{font-size:18px;margin:5px 0}
+.brand p{font-size:12px;color:#d4dfd7;margin:0}
+.nav-title{font-size:11px;color:#b9cbbf;margin:24px 12px 9px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#e8eee9;padding:13px 14px;border-radius:10px;text-align:right;font-size:15px;margin:4px 0}
+.nav button:hover,.nav button.active{background:#ffffff1b;color:#fff}
+.nav button.active{border-right:3px solid var(--gold)}
+.side-bottom{margin-top:35px;border-top:1px solid #ffffff25;padding:17px 8px;font-size:12px;color:#c9d7cd;line-height:1.8}
+.main{flex:1;min-width:0}
+.topbar{height:76px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:15px}
+.top-title{font-size:19px;font-weight:800;color:var(--green)}
+.user-info{display:flex;align-items:center;gap:10px;font-size:13px}
+.avatar{width:39px;height:39px;border-radius:50%;background:#e7eee8;color:var(--green);display:grid;place-items:center;font-weight:800}
+.content{padding:26px;max-width:1500px;margin:auto}
+.page{display:none}.page.active{display:block}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.page-heading h1{font-size:23px;margin:0;color:var(--green)}
+.page-heading p{color:var(--muted);margin:5px 0 0;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat{background:white;border:1px solid var(--border);border-radius:14px;padding:19px;box-shadow:var(--shadow)}
+.stat-label{font-size:13px;color:var(--muted)}
+.stat-value{font-size:29px;font-weight:800;color:var(--green);margin-top:8px}
+.stat-icon{float:left;font-size:22px}
+.panel{background:white;border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:19px;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.panel-head h3{margin:0;color:var(--green);font-size:17px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:700;color:#43554a}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #dce4dd;border-radius:9px;background:#fff;color:var(--text);font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px #32634d15}
+textarea{min-height:85px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-weight:700;font-size:13px}
+.btn-primary{background:var(--green);color:white}
+.btn-primary:hover{background:var(--green2)}
+.btn-gold{background:var(--gold);color:#24342c}
+.btn-light{background:#edf2ee;color:var(--green)}
+.btn-danger{background:#faeaea;color:var(--red)}
+.btn-small{padding:7px 10px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.search{max-width:300px}
+.table-wrap{width:100%;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+th{background:#f4f7f4;color:#4b5c51;font-weight:800;white-space:nowrap}
+th,td{padding:12px 10px;border-bottom:1px solid #edf0ed;text-align:right;vertical-align:middle}
+tbody tr:hover{background:#fafcf9}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-green{background:#e4f3e8;color:#247342}
+.badge-red{background:#fbe8e8;color:#a63e3e}
+.badge-gold{background:#f8f0dc;color:#87691f}
+.badge-blue{background:#e8f0f8;color:#3d6489}
+.muted{color:var(--muted)}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:22px;background:#243e31;color:white;padding:13px 19px;border-radius:10px;z-index:99;box-shadow:var(--shadow);display:none;max-width:90%}
+.toast.error{background:#9d3737}
+.modal{display:none;position:fixed;inset:0;background:#17251dcc;z-index:80;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:white;width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h3{margin:0;color:var(--green)}
+.close{border:0;background:#f0f2f0;border-radius:8px;padding:7px 11px}
+.code-display{font-size:25px;letter-spacing:3px;text-align:center;background:#f2f6f2;border:1px dashed var(--green);padding:18px;border-radius:12px;font-weight:800;direction:ltr;margin:15px 0;overflow-wrap:anywhere}
+.code-note{font-size:13px;line-height:1.8;color:#6d786f}
+.mobile-menu{display:none;border:0;background:#edf2ee;border-radius:8px;padding:8px 11px}
+.access-denied{max-width:500px;margin:80px auto;background:white;padding:30px;border-radius:15px;text-align:center}
+.loading{text-align:center;padding:60px;color:var(--muted)}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .app{display:block}.sidebar{display:none;position:fixed;z-index:60;top:0;bottom:0;right:0;width:270px;overflow:auto}
+ .sidebar.open{display:block}.topbar{height:65px;padding:0 14px}
+ .top-title{font-size:15px}.mobile-menu{display:block}
+ .content{padding:15px 12px}.grid{gap:9px}
+ .stat{padding:14px}.stat-value{font-size:24px}
+ .panel{padding:14px}.form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}.page-heading h1{font-size:20px}
+ .user-info span{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loadingScreen" class="loading">جارٍ التحقق من صلاحية الدخول...</div>
+
+<div id="app" class="app" style="display:none">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="brand-mark">✚</div>
+  <h2>نظام التدريب</h2>
+  <p>هيئة الدفاع المدني والإسعاف</p>
+  <p>EMS COURSES</p>
+ </div>
+ <div class="nav-title">القائمة الرئيسية</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard">▦ <span>الرئيسية</span></button>
+  <button data-page="courses">▤ <span>الدورات التدريبية</span></button>
+  <button data-page="registrations">☷ <span>تسجيلات المسعفين</span></button>
+  <button data-page="employees">♙ <span>إدارة المسعفين</span></button>
+ </nav>
+ <div class="side-bottom">
+  بوابة المشرفين<br>
+  الصلاحيات محدودة وفق دور المشرف<br>
+  <button class="btn btn-light" id="logoutBtn" style="width:100%;margin-top:12px">تسجيل الخروج</button>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+   <button class="mobile-menu" id="mobileMenu">☰</button>
+   <div class="top-title">بوابة تنسيق الدورات التدريبية</div>
+  </div>
+  <div class="user-info">
+   <div class="avatar">م</div>
+   <div><strong id="supervisorName">المشرف</strong><br><span class="muted">مشرف تدريب</span></div>
+  </div>
+ </header>
+
+ <div class="content">
+  <section class="page active" id="dashboard">
+   <div class="page-heading">
+    <div><h1>مرحباً بك في بوابة المشرف</h1><p>متابعة وتنظيم الدورات والبيانات التدريبية</p></div>
+   </div>
+   <div class="grid">
+    <div class="stat"><span class="stat-icon">▤</span><div class="stat-label">إجمالي الدورات</div><div class="stat-value" id="statCourses">0</div></div>
+    <div class="stat"><span class="stat-icon">♙</span><div class="stat-label">عدد المسعفين</div><div class="stat-value" id="statEmployees">0</div></div>
+    <div class="stat"><span class="stat-icon">☷</span><div class="stat-label">طلبات التسجيل</div><div class="stat-value" id="statRegistrations">0</div></div>
+    <div class="stat"><span class="stat-icon">✓</span><div class="stat-label">التسجيلات المؤكدة</div><div class="stat-value" id="statConfirmed">0</div></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>آخر الدورات المضافة</h3><button class="btn btn-light" onclick="showPage('courses')">عرض الدورات</button></div>
+    <div class="table-wrap"><table><thead><tr><th>اسم الدورة</th><th>النوع</th><th>الموقع</th><th>التاريخ</th></tr></thead><tbody id="recentCourses"><tr><td colspan="4" class="empty">جارٍ التحميل...</td></tr></tbody></table></div>
+   </div>
+  </section>
+
+  <section class="page" id="courses">
+   <div class="page-heading">
+    <div><h1>إدارة الدورات التدريبية</h1><p>إضافة الدورات وتحديث بياناتها ومتابعة جدولتها</p></div>
+    <button class="btn btn-primary" id="newCourseBtn">＋ إضافة دورة</button>
+   </div>
+   <div class="panel" id="courseFormPanel" style="display:none">
+    <div class="panel-head"><h3 id="courseFormTitle">إضافة دورة تدريبية</h3><button class="close" id="closeCourseForm">✕</button></div>
+    <form id="courseForm">
+     <input type="hidden" id="courseId">
+     <div class="form-grid">
+      <div class="field"><label>اسم الدورة</label><input id="courseName" required placeholder="مثال: ACLS"></div>
+      <div class="field"><label>نوع الدورة</label><input id="courseType" required placeholder="BLS / ACLS / PHTLS"></div>
+      <div class="field"><label>تاريخ بداية الدورة</label><input id="courseDate" type="date" required></div>
+      <div class="field"><label>تاريخ نهاية الدورة</label><input id="courseEndDate" type="date"></div>
+      <div class="field"><label>موقع إقامة الدورة</label><input id="courseLocation" required placeholder="الموقع أو المركز"></div>
+      <div class="field"><label>عدد المقاعد</label><input id="courseCapacity" type="number" min="1" value="20"></div>
+      <div class="field"><label>مدة الدورة</label><input id="courseDuration" placeholder="مثال: 3 أيام"></div>
+      <div class="field"><label>حالة الدورة</label><select id="courseStatus"><option value="open">متاحة للتسجيل</option><option value="closed">مغلقة</option><option value="completed">منتهية</option></select></div>
+      <div class="field full"><label>ملاحظات / وصف الدورة</label><textarea id="courseDescription" placeholder="تفاصيل إضافية عن الدورة..."></textarea></div>
+     </div>
+     <div class="actions"><button class="btn btn-primary" type="submit">حفظ بيانات الدورة</button><button class="btn btn-light" type="button" id="cancelCourse">إلغاء</button></div>
+    </form>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>قائمة الدورات</h3><input class="search" id="courseSearch" placeholder="بحث عن دورة..."></div>
+    <div class="table-wrap"><table><thead><tr><th>اسم الدورة</th><th>النوع</th><th>التاريخ</th><th>الموقع</th><th>المقاعد</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="coursesTable"><tr><td colspan="7" class="empty">جارٍ تحميل الدورات...</td></tr></tbody></table></div>
+   </div>
+  </section>
+
+  <section class="page" id="registrations">
+   <div class="page-heading"><div><h1>تسجيلات المسعفين</h1><p>متابعة طلبات الالتحاق بالدورات وتحديث حالتها</p></div></div>
+   <div class="panel">
+    <div class="panel-head"><h3>طلبات التسجيل</h3><input class="search" id="registrationSearch" placeholder="بحث بالاسم أو الدورة..."></div>
+    <div class="table-wrap"><table><thead><tr><th>اسم المسعف</th><th>الرقم العسكري</th><th>الدورة</th><th>تاريخ الطلب</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="registrationsTable"><tr><td colspan="6" class="empty">جارٍ تحميل التسجيلات...</td></tr></tbody></table></div>
+   </div>
+  </section>
+
+  <section class="page" id="employees">
+   <div class="page-heading">
+    <div><h1>إدارة المسعفين</h1><p>إضافة وتحديث بيانات المسعفين وإصدار رموز الدخول</p></div>
+    <button class="btn btn-primary" id="newEmployeeBtn">＋ إضافة مسعف</button>
+   </div>
+   <div class="panel" id="employeeFormPanel" style="display:none">
+    <div class="panel-head"><h3 id="employeeFormTitle">إضافة مسعف جديد</h3><button class="close" id="closeEmployeeForm">✕</button></div>
+    <form id="employeeForm">
+     <input type="hidden" id="employeeDocId">
+     <div class="form-grid">
+      <div class="field"><label>الرقم العسكري</label><input id="employeeNumber" required inputmode="numeric" placeholder="الرقم العسكري"></div>
+      <div class="field"><label>الاسم الكامل</label><input id="employeeFullName" required></div>
+      <div class="field"><label>الرتبة</label><input id="employeeRank" placeholder="الرتبة"></div>
+      <div class="field"><label>المسمى الوظيفي</label><input id="employeeJob" placeholder="مسعف / فني إسعاف"></div>
+      <div class="field"><label>المحافظة</label><input id="employeeGovernorate" placeholder="المحافظة"></div>
+      <div class="field"><label>حالة الحساب</label><select id="employeeStatus"><option value="active">نشط</option><option value="inactive">موقوف</option></select></div>
+     </div>
+     <div class="actions"><button class="btn btn-primary" type="submit">حفظ بيانات المسعف</button><button class="btn btn-light" type="button" id="cancelEmployee">إلغاء</button></div>
+    </form>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>سجل المسعفين</h3><input class="search" id="employeeSearch" placeholder="بحث بالاسم أو الرقم العسكري..."></div>
+    <div class="table-wrap"><table><thead><tr><th>الرقم العسكري</th><th>الاسم</th><th>الرتبة</th><th>المحافظة</th><th>الحالة</th><th>رمز الدخول</th><th>الإجراءات</th></tr></thead><tbody id="employeesTable"><tr><td colspan="7" class="empty">جارٍ تحميل المسعفين...</td></tr></tbody></table></div>
+   </div>
+  </section>
+ </div>
+</main>
+</div>
+
+<div class="modal" id="codeModal">
+ <div class="modal-box" style="max-width:440px">
+  <div class="modal-head"><h3>رمز دخول المسعف</h3><button class="close" onclick="closeCodeModal()">✕</button></div>
+  <p class="code-note">تم إصدار رمز الدخول بنجاح. يرجى نسخه وتسليمه للمسعف بطريقة آمنة. لن تتمكن من عرض الرمز مرة أخرى بعد إغلاق هذه النافذة.</p>
+  <div class="code-display" id="issuedCode">--------</div>
+  <div class="actions"><button class="btn btn-primary" style="flex:1" id="copyCodeBtn">نسخ الرمز</button><button class="btn btn-light" onclick="closeCodeModal()">إغلاق</button></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+ getFirestore,collection,doc,getDoc,getDocs,addDoc,setDoc,updateDoc,
+ query,orderBy,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
+
+/* إعدادات Firebase الخاصة بالمشروع */
+const firebaseConfig={
+ apiKey:"REPLACE_WITH_YOUR_FIREBASE_API_KEY",
+ authDomain:"ems-courses-3f90d.firebaseapp.com",
+ projectId:"ems-courses-3f90d",
+ storageBucket:"ems-courses-3f90d.firebasestorage.app",
+ messagingSenderId:"REPLACE_WITH_YOUR_MESSAGING_SENDER_ID",
+ appId:"REPLACE_WITH_YOUR_FIREBASE_APP_ID"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const functions=getFunctions(app,"me-central1");
+
+let currentUser=null;
+let employees=[];
+let courses=[];
+let registrations=[];
+let supervisorProfile=null;
+
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(message,error=false){
+ const el=$("toast");
+ el.textContent=message;
+ el.className="toast"+(error?" error":"");
+ el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",3500);
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ $(id)?.classList.add("active");
+ $("sidebar").classList.remove("open");
+}
+window.showPage=showPage;
+
+document.querySelectorAll(".nav button").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+$("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+
+async function startApp(user){
+ currentUser=user;
+ const token=await user.getIdTokenResult(true);
+ if(token.claims.role!=="training_manager"){
+  await signOut(auth);
+  $("loadingScreen").innerHTML="<div class='access-denied'><h2>غير مصرح بالدخول</h2><p>هذه الصفحة مخصصة لحسابات المشرفين المعتمدة فقط.</p><button class='btn btn-primary' onclick=\"location.href='index.html'\">العودة لتسجيل الدخول</button></div>";
+  return;
+ }
+
+ const supervisorSnap=await getDoc(doc(db,"supervisors",user.uid));
+ if(!supervisorSnap.exists()||supervisorSnap.data().status==="inactive"){
+  await signOut(auth);
+  $("loadingScreen").innerHTML="<div class='access-denied'><h2>الحساب غير مفعل</h2><p>يرجى التواصل مع المشرف العام لتفعيل حسابك.</p><button class='btn btn-primary' onclick=\"location.href='index.html'\">العودة</button></div>";
+  return;
+ }
+
+ supervisorProfile=supervisorSnap.data();
+ $("supervisorName").textContent=supervisorProfile.fullName||user.email||"المشرف";
+ $("loadingScreen").style.display="none";
+ $("app").style.display="flex";
+
+ await Promise.all([loadEmployees(),loadCourses(),loadRegistrations()]);
+ updateDashboard();
+}
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  location.replace("index.html");
+  return;
+ }
+ try{await startApp(user);}
+ catch(error){
+  console.error(error);
+  $("loadingScreen").innerHTML="<div class='access-denied'><h3>تعذر تحميل بيانات الحساب</h3><p>تحقق من الاتصال والصلاحيات ثم حاول مجدداً.</p><button class='btn btn-primary' onclick=\"location.reload()\">إعادة المحاولة</button></div>";
+ }
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+ if(confirm("هل تريد تسجيل الخروج؟")){
+  await signOut(auth);
+  location.replace("index.html");
+ }
+});
+
+/* تحميل بيانات المسعفين */
+async function loadEmployees(){
+ const snap=await getDocs(collection(db,"users"));
+ employees=snap.docs.map(d=>({id:d.id,...d.data()}));
+ renderEmployees();
+}
+
+/* تحميل الدورات */
+async function loadCourses(){
+ const snap=await getDocs(collection(db,"courses"));
+ courses=snap.docs.map(d=>({id:d.id,...d.data()}));
+ courses.sort((a,b)=>{
+  const da=a.date||a.startDate||"";
+  const dbb=b.date||b.startDate||"";
+  return String(da).localeCompare(String(dbb));
+ });
+ renderCourses();
+ renderRecentCourses();
+}
+
+/* تحميل التسجيلات */
+async function loadRegistrations(){
+ const snap=await getDocs(collection(db,"registrations"));
+ registrations=snap.docs.map(d=>({id:d.id,...d.data()}));
+ renderRegistrations();
+}
+
+function updateDashboard(){
+ $("statCourses").textContent=courses.length;
+ $("statEmployees").textContent=employees.length;
+ $("statRegistrations").textContent=registrations.length;
+ $("statConfirmed").textContent=registrations.filter(r=>r.status==="confirmed").length;
+}
+
+function renderRecentCourses(){
+ const list=[...courses].slice(-5).reverse();
+ $("recentCourses").innerHTML=list.length?list.map(c=>`
+ <tr><td>${esc(c.name||c.title||"—")}</td>
+ <td>${esc(c.type||"—")}</td>
+ <td>${esc(c.location||"—")}</td>
+ <td>${esc(c.date||c.startDate||"—")}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">لا توجد دورات مسجلة</td></tr>`;
+}
+
+/* الدورات */
+function renderCourses(){
+ const term=($("courseSearch").value||"").trim().toLowerCase();
+ const list=courses.filter(c=>`${c.name||""} ${c.title||""} ${c.type||""} ${c.location||""}`.toLowerCase().includes(term));
+ $("coursesTable").innerHTML=list.length?list.map(c=>{
+  const status=c.status||"open";
+  const statusText=status==="closed"?"مغلقة":status==="completed"?"منتهية":"متاحة";
+  const badge=status==="open"?"badge-green":status==="completed"?"badge-blue":"badge-gold";
+  return `<tr>
+   <td><strong>${esc(c.name||c.title||"—")}</strong></td>
+   <td>${esc(c.type||"—")}</td>
+   <td>${esc(c.date||c.startDate||"—")}</td>
+   <td>${esc(c.location||"—")}</td>
+   <td>${esc(c.capacity??"—")}</td>
+   <td><span class="badge ${badge}">${statusText}</span></td>
+   <td><button class="btn btn-light btn-small" data-edit-course="${esc(c.id)}">تعديل</button></td>
+  </tr>`;
+ }).join(""):`<tr><td colspan="7" class="empty">لا توجد دورات مطابقة</td></tr>`;
+}
+
+function openCourseForm(course=null){
+ $("courseForm").reset();
+ $("courseId").value=course?.id||"";
+ $("courseFormTitle").textContent=course?"تعديل بيانات الدورة":"إضافة دورة تدريبية";
+ $("courseName").value=course?.name||course?.title||"";
+ $("courseType").value=course?.type||"";
+ $("courseDate").value=course?.date||course?.startDate||"";
+ $("courseEndDate").value=course?.endDate||"";
+ $("courseLocation").value=course?.location||"";
+ $("courseCapacity").value=course?.capacity??20;
+ $("courseDuration").value=course?.duration||"";
+ $("courseStatus").value=course?.status||"open";
+ $("courseDescription").value=course?.description||"";
+ $("courseFormPanel").style.display="block";
+ $("courseFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeCourseForm(){$("courseFormPanel").style.display="none";$("courseForm").reset();}
+$("newCourseBtn").addEventListener("click",()=>openCourseForm());
+$("closeCourseForm").addEventListener("click",closeCourseForm);
+$("cancelCourse").addEventListener("click",closeCourseForm);
+$("courseSearch").addEventListener("input",renderCourses);
+
+$("coursesTable").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-edit-course]");
+ if(!btn)return;
+ const item=courses.find(c=>c.id===btn.dataset.editCourse);
+ if(item)openCourseForm(item);
+});
+
+$("courseForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=$("courseId").value;
+ const data={
+  name:$("courseName").value.trim(),
+  title:$("courseName").value.trim(),
+  type:$("courseType").value.trim(),
+  date:$("courseDate").value,
+  startDate:$("courseDate").value,
+  endDate:$("courseEndDate").value,
+  location:$("courseLocation").value.trim(),
+  capacity:Number($("courseCapacity").value||0),
+  duration:$("courseDuration").value.trim(),
+  status:$("courseStatus").value,
+  description:$("courseDescription").value.trim(),
+  updatedAt:serverTimestamp()
+ };
+ try{
+  if(id)await updateDoc(doc(db,"courses",id),data);
+  else await addDoc(collection(db,"courses"),{...data,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+  toast(id?"تم تحديث الدورة":"تمت إضافة الدورة");
+  closeCourseForm();
+  await loadCourses();
+  updateDashboard();
+ }catch(error){
+  console.error(error);
+  toast("تعذر حفظ الدورة. تحقق من صلاحيات قاعدة البيانات.",true);
+ }
+});
+
+/* المسعفون */
+function renderEmployees(){
+ const term=($("employeeSearch").value||"").trim().toLowerCase();
+ const list=employees.filter(u=>`${u.fullName||""} ${u.employeeId||""} ${u.rank||""} ${u.governorate||""}`.toLowerCase().includes(term));
+ $("employeesTable").innerHTML=list.length?list.map(u=>{
+  const status=u.status==="inactive"?"موقوف":"نشط";
+  return `<tr>
+   <td>${esc(u.employeeId||u.id)}</td>
+   <td><strong>${esc(u.fullName||"—")}</strong></td>
+   <td>${esc(u.rank||"—")}</td>
+   <td>${esc(u.governorate||"—")}</td>
+   <td><span class="badge ${u.status==="inactive"?"badge-red":"badge-green"}">${status}</span></td>
+   <td><button class="btn btn-gold btn-small" data-issue-code="${esc(u.employeeId||u.id)}">إصدار / إعادة إصدار</button></td>
+   <td><button class="btn btn-light btn-small" data-edit-employee="${esc(u.id)}">تعديل</button></td>
+  </tr>`;
+ }).join(""):`<tr><td colspan="7" class="empty">لا توجد بيانات مطابقة</td></tr>`;
+}
+
+function openEmployeeForm(emp=null){
+ $("employeeForm").reset();
+ $("employeeDocId").value=emp?.id||"";
+ $("employeeNumber").value=emp?.employeeId||emp?.id||"";
+ $("employeeNumber").readOnly=!!emp;
+ $("employeeFullName").value=emp?.fullName||"";
+ $("employeeRank").value=emp?.rank||"";
+ $("employeeJob").value=emp?.jobTitle||"";
+ $("employeeGovernorate").value=emp?.governorate||"";
+ $("employeeStatus").value=emp?.status||"active";
+ $("employeeFormTitle").textContent=emp?"تعديل بيانات المسعف":"إضافة مسعف جديد";
+ $("employeeFormPanel").style.display="block";
+ $("employeeFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeEmployeeForm(){
+ $("employeeFormPanel").style.display="none";
+ $("employeeForm").reset();
+ $("employeeNumber").readOnly=false;
+}
+$("newEmployeeBtn").addEventListener("click",()=>openEmployeeForm());
+$("closeEmployeeForm").addEventListener("click",closeEmployeeForm);
+$("cancelEmployee").addEventListener("click",closeEmployeeForm);
+$("employeeSearch").addEventListener("input",renderEmployees);
+
+$("employeesTable").addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit-employee]");
+ const issue=e.target.closest("[data-issue-code]");
+ if(edit){
+  const emp=employees.find(u=>u.id===edit.dataset.editEmployee);
+  if(emp)openEmployeeForm(emp);
+ }
+ if(issue)await issueAccessCode(issue.dataset.issueCode);
+});
+
+$("employeeForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const docId=$("employeeDocId").value;
+ const militaryId=$("employeeNumber").value.trim();
+ const fullName=$("employeeFullName").value.trim();
+ if(!militaryId||!fullName)return toast("أدخل الرقم العسكري والاسم الكامل",true);
+ const data={
+  employeeId:militaryId,
+  fullName,
+  rank:$("employeeRank").value.trim(),
+  jobTitle:$("employeeJob").value.trim(),
+  governorate:$("employeeGovernorate").value.trim(),
+  status:$("employeeStatus").value,
+  updatedAt:serverTimestamp()
+ };
+ try{
+  if(docId){
+   await updateDoc(doc(db,"users",docId),data);
+   toast("تم تحديث بيانات المسعف");
+  }else{
+   const existing=await getDoc(doc(db,"users",militaryId));
+   if(existing.exists())return toast("هذا الرقم العسكري مسجل مسبقاً",true);
+   await setDoc(doc(db,"users",militaryId),{...data,createdAt:serverTimestamp()});
+   toast("تمت إضافة المسعف. أصدر رمز الدخول من الجدول.");
+  }
+  closeEmployeeForm();
+  await loadEmployees();
+  updateDashboard();
+ }catch(error){
+  console.error(error);
+  toast("تعذر حفظ بيانات المسعف. تحقق من صلاحيات Firestore.",true);
+ }
+});
+
+/* إصدار رمز الدخول من Cloud Function */
+async function issueAccessCode(militaryId){
+ if(!confirm("هل تريد إصدار رمز دخول جديد؟ إذا كان للمسعف رمز سابق فسيتم استبداله."))return;
+ try{
+  const callable=httpsCallable(functions,"issueEmployeeAccessCode");
+  const result=await callable({militaryId});
+  const code=result.data?.accessCode||result.data?.code;
+  if(!code)throw new Error("لم يتم إرجاع رمز الدخول من الخادم");
+  $("issuedCode").textContent=code;
+  $("codeModal").classList.add("show");
+  $("copyCodeBtn").onclick=async()=>{
+   try{
+    await navigator.clipboard.writeText(code);
+    toast("تم نسخ رمز الدخول");
+   }catch{
+    toast("تعذر النسخ تلقائياً. حدد الرمز وانسخه يدوياً.",true);
+   }
+  };
+ }catch(error){
+  console.error(error);
+  const message=error.code==="functions/permission-denied"
+   ?"ليس لديك صلاحية إصدار الرموز. تحقق من صلاحيات المشرف."
+   :error.code==="functions/not-found"
+   ?"المسعف غير موجود في قاعدة البيانات."
+   :"تعذر إصدار الرمز. تحقق من اتصال Firebase وإعدادات الوظيفة.";
+  toast(message,true);
+ }
+}
+window.closeCodeModal=()=>{
+ $("codeModal").classList.remove("show");
+ $("issuedCode").textContent="--------";
+};
+$("codeModal").addEventListener("click",e=>{
+ if(e.target===$("codeModal"))window.closeCodeModal();
+});
+
+/* التسجيلات */
+function renderRegistrations(){
+ const term=($("registrationSearch").value||"").trim().toLowerCase();
+ const list=registrations.filter(r=>{
+  const emp=employees.find(u=>u.id===r.userId||u.employeeId===r.userId)||{};
+  const course=courses.find(c=>c.id===r.courseId)||{};
+  return `${emp.fullName||""} ${emp.employeeId||""} ${course.name||course.title||""}`.toLowerCase().includes(term);
+ });
+ $("registrationsTable").innerHTML=list.length?list.map(r=>{
+  const emp=employees.find(u=>u.id===r.userId||u.employeeId===r.userId)||{};
+  const course=courses.find(c=>c.id===r.courseId)||{};
+  const status=r.status||"pending";
+  const statusText=status==="confirmed"?"مؤكد":status==="declined"?"معتذر":status==="cancelled"?"ملغى":"قيد المراجعة";
+  const badge=status==="confirmed"?"badge-green":status==="declined"||status==="cancelled"?"badge-red":"badge-gold";
+  const date=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString("ar-OM"):"—";
+  return `<tr>
+   <td>${esc(emp.fullName||"غير معروف")}</td>
+   <td>${esc(emp.employeeId||r.userId||"—")}</td>
+   <td>${esc(course.name||course.title||r.courseName||"—")}</td>
+   <td>${date}</td>
+   <td><span class="badge ${badge}">${statusText}</span></td>
+   <td>
+    <button class="btn btn-primary btn-small" data-reg-status="${esc(r.id)}" data-status="confirmed">قبول</button>
+    <button class="btn btn-danger btn-small" data-reg-status="${esc(r.id)}" data-status="declined">اعتذار</button>
+   </td>
+  </tr>`;
+ }).join(""):`<tr><td colspan="6" class="empty">لا توجد تسجيلات مطابقة</td></tr>`;
+}
+
+$("registrationsTable").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-reg-status]");
+ if(!btn)return;
+ const id=btn.dataset.regStatus;
+ const status=btn.dataset.status;
+ const label=status==="confirmed"?"قبول طلب التسجيل":"تسجيل الاعتذار عن الطلب";
+ if(!confirm(`هل تريد ${label}؟`))return;
+ try{
+  await updateDoc(doc(db,"registrations",id),{
+   status,
+   reviewedAt:serverTimestamp(),
+   reviewedBy:currentUser.uid
+  });
+  toast("تم تحديث حالة التسجيل");
+  await loadRegistrations();
+  updateDashboard();
+ }catch(error){
+  console.error(error);
+  toast("تعذر تحديث التسجيل. تحقق من الصلاحيات.",true);
+ }
+});
+$("registrationSearch").addEventListener("input",renderRegistrations);
+
+/* إعادة رسم البيانات المرتبطة */
+const originalLoadEmployees=loadEmployees;
+const originalLoadCourses=loadCourses;
+const originalLoadRegistrations=loadRegistrations;
+
+$("employeeSearch").addEventListener("input",renderEmployees);
+</script>
+</body>
+</html>
