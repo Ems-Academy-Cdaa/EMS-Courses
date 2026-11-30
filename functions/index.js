@@ -1,360 +1,350 @@
 
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { initializeApp } = require("firebase-admin/app");
-const { getAuth } = require("firebase-admin/auth");
-const {
-  getFirestore,
-  FieldValue,
-  Timestamp
-} = require("firebase-admin/firestore");
+const admin = require("firebase-admin");
 const crypto = require("crypto");
+const { promisify } = require("util");
 
-initializeApp();
+admin.initializeApp();
 
-const db = getFirestore();
-const auth = getAuth();
+const db = admin.firestore();
+const auth = admin.auth();
+const scryptAsync = promisify(crypto.scrypt);
 
-const REGION = "us-central1";
-const MAX_ATTEMPTS = 5;
-const WINDOW_MS = 15 * 60 * 1000;
+const HASH_BYTES = 64;
+const SALT_BYTES = 16;
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
+
+const callableOptions = {
+  region: "me-central1",
+  enforceAppCheck: true,
+};
 
 function normalizeMilitaryId(value) {
   return String(value || "").trim();
 }
 
-function makeHash(code, salt) {
-  return crypto.scryptSync(code, salt, 64).toString("hex");
+function normalizeAccessCode(value) {
+  return String(value || "").trim();
 }
 
-function safeCompare(a, b) {
-  const first = Buffer.from(a, "hex");
-  const second = Buffer.from(b, "hex");
-
-  return first.length === second.length &&
-    crypto.timingSafeEqual(first, second);
+function isValidMilitaryId(value) {
+  return /^[0-9]{3,20}$/.test(value);
 }
 
-function rateLimitId(id) {
-  return crypto.createHash("sha256").update(id).digest("hex");
+async function hashAccessCode(code) {
+  const salt = crypto.randomBytes(SALT_BYTES);
+  const derivedKey = await scryptAsync(code, salt, HASH_BYTES);
+
+  return {
+    algorithm: "scrypt",
+    salt: salt.toString("hex"),
+    hash: Buffer.from(derivedKey).toString("hex"),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
 }
 
-function employeeUid(id) {
-  return `ems_${id}`;
+async function verifyAccessCode(code, credential) {
+  try {
+    if (
+      !credential ||
+      credential.algorithm !== "scrypt" ||
+      typeof credential.salt !== "string" ||
+      typeof credential.hash !== "string"
+    ) {
+      return false;
+    }
+
+    const salt = Buffer.from(credential.salt, "hex");
+    const storedHash = Buffer.from(credential.hash, "hex");
+
+    if (
+      salt.length !== SALT_BYTES ||
+      storedHash.length !== HASH_BYTES
+    ) {
+      return false;
+    }
+
+    const derivedKey = Buffer.from(
+      await scryptAsync(code, salt, HASH_BYTES)
+    );
+
+    return crypto.timingSafeEqual(derivedKey, storedHash);
+  } catch {
+    return false;
+  }
 }
 
-function validateMilitaryId(id) {
-  return /^[0-9]{3,20}$/.test(id);
+function getEmployeeUid(militaryId) {
+  return `ems_${militaryId}`;
 }
 
-function isAdmin(request) {
-  const role = request.auth?.token?.role;
-
-  return Boolean(
-    request.auth &&
-    ["admin", "super_admin", "training_manager"].includes(role)
+async function checkLoginLock(militaryId) {
+  const ref = db.collection("loginAttempts").doc(
+    crypto.createHash("sha256").update(militaryId).digest("hex")
   );
+
+  const snapshot = await ref.get();
+
+  if (!snapshot.exists) return;
+
+  const data = snapshot.data();
+  const now = Date.now();
+  const lockedUntil = data.lockedUntil?.toMillis?.() || 0;
+
+  if (lockedUntil > now) {
+    throw new HttpsError(
+      "resource-exhausted",
+      "تم تجاوز عدد محاولات الدخول. يرجى المحاولة لاحقاً."
+    );
+  }
 }
 
-async function checkRateLimit(militaryId) {
-  const ref = db.collection("loginAttempts")
-    .doc(rateLimitId(militaryId));
+async function recordFailedLogin(militaryId) {
+  const ref = db.collection("loginAttempts").doc(
+    crypto.createHash("sha256").update(militaryId).digest("hex")
+  );
 
-  return db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
+  await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
     const now = Date.now();
 
     let attempts = 0;
     let windowStart = now;
 
-    if (snap.exists) {
-      const data = snap.data();
-      const previousStart = data.windowStart?.toMillis?.() || 0;
+    if (snapshot.exists) {
+      const data = snapshot.data();
+      const oldWindow = data.windowStart?.toMillis?.() || 0;
 
-      if (now - previousStart < WINDOW_MS) {
+      if (now - oldWindow < LOCK_MINUTES * 60 * 1000) {
         attempts = Number(data.attempts || 0);
-        windowStart = previousStart;
+        windowStart = oldWindow;
       }
     }
 
-    if (attempts >= MAX_ATTEMPTS) {
-      return false;
+    attempts += 1;
+
+    const update = {
+      attempts,
+      windowStart: admin.firestore.Timestamp.fromMillis(windowStart),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+
+    if (attempts >= MAX_LOGIN_ATTEMPTS) {
+      update.lockedUntil = admin.firestore.Timestamp.fromMillis(
+        now + LOCK_MINUTES * 60 * 1000
+      );
     }
 
-    tx.set(ref, {
-      attempts: attempts + 1,
-      windowStart: Timestamp.fromMillis(windowStart),
-      updatedAt: FieldValue.serverTimestamp()
-    });
-
-    return true;
+    transaction.set(ref, update);
   });
 }
 
-async function clearRateLimit(militaryId) {
-  await db.collection("loginAttempts")
-    .doc(rateLimitId(militaryId))
-    .delete();
+async function clearLoginAttempts(militaryId) {
+  const ref = db.collection("loginAttempts").doc(
+    crypto.createHash("sha256").update(militaryId).digest("hex")
+  );
+
+  await ref.delete();
+}
+
+function requireAdminRole(request, allowedRoles) {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
+  }
+
+  const role = request.auth.token.role;
+
+  if (!allowedRoles.includes(role)) {
+    throw new HttpsError(
+      "permission-denied",
+      "ليست لديك الصلاحية لتنفيذ هذا الإجراء."
+    );
+  }
 }
 
 /*
- * Employee login
- * Username = Military ID
- * Password = Administration-issued access code
+ * Employee login:
+ * Military ID + access code
+ * Returns a Firebase custom token.
  */
+exports.loginEmployee = onCall(callableOptions, async (request) => {
+  const militaryId = normalizeMilitaryId(request.data?.militaryId);
+  const accessCode = normalizeAccessCode(request.data?.accessCode);
 
-exports.loginEmployee = onCall(
-  {
-    region: REGION,
-    enforceAppCheck: true,
-    maxInstances: 10
-  },
-  async (request) => {
-    const militaryId = normalizeMilitaryId(
-      request.data?.militaryId
+  if (!isValidMilitaryId(militaryId) || !accessCode) {
+    throw new HttpsError(
+      "invalid-argument",
+      "يرجى إدخال الرقم العسكري ورمز الدخول بصورة صحيحة."
     );
+  }
 
-    const accessCode = String(
-      request.data?.accessCode || ""
-    ).trim();
+  await checkLoginLock(militaryId);
 
-    if (
-      !validateMilitaryId(militaryId) ||
-      accessCode.length < 1 ||
-      accessCode.length > 100
-    ) {
-      throw new HttpsError(
-        "invalid-argument",
-        "يرجى إدخال الرقم العسكري وكود الدخول بصورة صحيحة."
-      );
-    }
+  const userRef = db.collection("users").doc(militaryId);
+  const credentialRef = db.collection("employeeCredentials").doc(militaryId);
 
-    const allowed = await checkRateLimit(militaryId);
+  const [userSnapshot, credentialSnapshot] = await Promise.all([
+    userRef.get(),
+    credentialRef.get(),
+  ]);
 
-    if (!allowed) {
-      throw new HttpsError(
-        "resource-exhausted",
-        "تم تجاوز عدد المحاولات. حاول بعد 15 دقيقة."
-      );
-    }
+  if (!userSnapshot.exists) {
+    await recordFailedLogin(militaryId);
+    throw new HttpsError("unauthenticated", "بيانات الدخول غير صحيحة.");
+  }
 
-    const userRef = db.collection("users").doc(militaryId);
-    const credentialRef = db.collection("employeeCredentials")
-      .doc(militaryId);
+  const employee = userSnapshot.data();
 
-    try {
-      const [userSnap, credentialSnap] = await Promise.all([
-        userRef.get(),
-        credentialRef.get()
-      ]);
+  if (
+    employee.employeeId !== militaryId ||
+    employee.status !== "active"
+  ) {
+    await recordFailedLogin(militaryId);
+    throw new HttpsError("unauthenticated", "بيانات الدخول غير صحيحة.");
+  }
 
-      if (!userSnap.exists) {
-        throw new HttpsError(
-          "permission-denied",
-          "بيانات الدخول غير صحيحة أو الحساب غير متاح."
-        );
-      }
+  let isValid = false;
 
-      const employee = userSnap.data();
+  if (credentialSnapshot.exists) {
+    isValid = await verifyAccessCode(
+      accessCode,
+      credentialSnapshot.data()
+    );
+  } else if (
+    typeof employee.accessCode === "string" &&
+    employee.accessCode.length > 0
+  ) {
+    // Securely migrate this employee's old plaintext code on first login.
+    isValid = employee.accessCode === accessCode;
 
-      if (
-        String(employee.employeeId || "") !== militaryId ||
-        employee.status !== "active"
-      ) {
-        throw new HttpsError(
-          "permission-denied",
-          "بيانات الدخول غير صحيحة أو الحساب غير متاح."
-        );
-      }
+    if (isValid) {
+      const hashedCredential = await hashAccessCode(accessCode);
 
-      let validCode = false;
+      await db.runTransaction(async (transaction) => {
+        const [latestUser, latestCredential] = await Promise.all([
+          transaction.get(userRef),
+          transaction.get(credentialRef),
+        ]);
 
-      if (credentialSnap.exists) {
-        const credential = credentialSnap.data();
-
-        const calculatedHash = makeHash(
-          accessCode,
-          credential.salt
-        );
-
-        validCode = safeCompare(
-          calculatedHash,
-          credential.hash
-        );
-      } else {
-        // انتقال آمن من كود الدخول التجريبي القديم
-        const oldCode = String(employee.accessCode || "");
-
-        validCode =
-          oldCode.length > 0 &&
-          oldCode === accessCode;
-
-        if (validCode) {
-          const salt = crypto.randomBytes(16).toString("hex");
-          const hash = makeHash(accessCode, salt);
-
-          await db.runTransaction(async (tx) => {
-            const latestCredential = await tx.get(credentialRef);
-            const latestUser = await tx.get(userRef);
-
-            if (!latestUser.exists) {
-              throw new HttpsError(
-                "permission-denied",
-                "الحساب غير متاح."
-              );
-            }
-
-            if (!latestCredential.exists) {
-              tx.set(credentialRef, {
-                salt,
-                hash,
-                updatedAt: FieldValue.serverTimestamp()
-              });
-
-              tx.update(userRef, {
-                accessCode: FieldValue.delete()
-              });
-            }
-          });
-        }
-      }
-
-      if (!validCode) {
-        throw new HttpsError(
-          "permission-denied",
-          "بيانات الدخول غير صحيحة أو الحساب غير متاح."
-        );
-      }
-
-      const uid = employeeUid(militaryId);
-      let authUser;
-
-      try {
-        authUser = await auth.getUser(uid);
-
-        if (authUser.disabled) {
-          throw new HttpsError(
-            "permission-denied",
-            "الحساب غير متاح. يرجى مراجعة الإدارة."
-          );
-        }
-      } catch (error) {
-        if (error.code !== "auth/user-not-found") {
-          throw error;
+        if (!latestUser.exists) {
+          throw new HttpsError("unauthenticated", "تعذر التحقق من الحساب.");
         }
 
-        authUser = await auth.createUser({
-          uid,
-          displayName: String(
-            employee.fullName || militaryId
-          ),
-          disabled: false
+        if (latestCredential.exists) {
+          return;
+        }
+
+        const latestEmployee = latestUser.data();
+
+        if (
+          latestEmployee.employeeId !== militaryId ||
+          latestEmployee.status !== "active" ||
+          latestEmployee.accessCode !== accessCode
+        ) {
+          throw new HttpsError("unauthenticated", "بيانات الدخول غير صحيحة.");
+        }
+
+        transaction.set(credentialRef, hashedCredential);
+        transaction.update(userRef, {
+          accessCode: admin.firestore.FieldValue.delete(),
         });
-      }
-
-      await auth.setCustomUserClaims(uid, {
-        role: "employee",
-        employeeId: militaryId
       });
-
-      await userRef.set({
-        authUid: uid,
-        migrationStatus: "completed",
-        lastLoginAt: FieldValue.serverTimestamp()
-      }, { merge: true });
-
-      const customToken = await auth.createCustomToken(uid);
-
-      await clearRateLimit(militaryId);
-
-      return {
-        success: true,
-        customToken,
-        employeeId: militaryId,
-        profile: {
-          fullName: employee.fullName || "",
-          rank: employee.rank || "",
-          jobTitle: employee.jobTitle || "",
-          governorate: employee.governorate || "",
-          phone: employee.phone || "",
-          email: employee.email || ""
-        }
-      };
-
-    } catch (error) {
-      if (error instanceof HttpsError) {
-        throw error;
-      }
-
-      console.error("Employee login error:", error);
-
-      throw new HttpsError(
-        "internal",
-        "تعذر تسجيل الدخول حالياً. يرجى المحاولة لاحقاً."
-      );
     }
   }
-);
+
+  if (!isValid) {
+    await recordFailedLogin(militaryId);
+    throw new HttpsError("unauthenticated", "بيانات الدخول غير صحيحة.");
+  }
+
+  await clearLoginAttempts(militaryId);
+
+  const uid = getEmployeeUid(militaryId);
+
+  try {
+    await auth.getUser(uid);
+  } catch (error) {
+    if (error.code === "auth/user-not-found") {
+      await auth.createUser({
+        uid,
+        displayName: employee.fullName || militaryId,
+        disabled: false,
+      });
+    } else {
+      throw error;
+    }
+  }
+
+  await auth.setCustomUserClaims(uid, {
+    role: "employee",
+    employeeId: militaryId,
+  });
+
+  const customToken = await auth.createCustomToken(uid, {
+    role: "employee",
+    employeeId: militaryId,
+  });
+
+  return {
+    success: true,
+    token: customToken,
+    employeeId: militaryId,
+    fullName: employee.fullName || "",
+  };
+});
 
 /*
- * Administration: issue a new employee access code.
- * Only authenticated administrators with approved claims.
+ * Issue a new employee access code.
+ * The plaintext code is returned only to the authorized administrator.
  */
-
 exports.issueEmployeeAccessCode = onCall(
-  {
-    region: REGION,
-    enforceAppCheck: true,
-    maxInstances: 5
-  },
+  callableOptions,
   async (request) => {
-    if (!isAdmin(request)) {
-      throw new HttpsError(
-        "permission-denied",
-        "ليس لديك صلاحية إصدار أكواد الدخول."
-      );
-    }
+    requireAdminRole(request, [
+      "admin",
+      "super_admin",
+      "training_manager",
+    ]);
 
-    const militaryId = normalizeMilitaryId(
-      request.data?.militaryId
-    );
+    const militaryId = normalizeMilitaryId(request.data?.militaryId);
 
-    if (!validateMilitaryId(militaryId)) {
-      throw new HttpsError(
-        "invalid-argument",
-        "الرقم العسكري غير صحيح."
-      );
+    if (!isValidMilitaryId(militaryId)) {
+      throw new HttpsError("invalid-argument", "الرقم العسكري غير صحيح.");
     }
 
     const userRef = db.collection("users").doc(militaryId);
-    const credentialRef = db.collection("employeeCredentials")
-      .doc(militaryId);
+    const userSnapshot = await userRef.get();
 
-    const userSnap = await userRef.get();
+    if (!userSnapshot.exists) {
+      throw new HttpsError("not-found", "الموظف غير موجود.");
+    }
 
-    if (!userSnap.exists || userSnap.data().status !== "active") {
+    const employee = userSnapshot.data();
+
+    if (
+      employee.employeeId !== militaryId ||
+      employee.status !== "active"
+    ) {
       throw new HttpsError(
-        "not-found",
-        "الموظف غير موجود أو حسابه غير نشط."
+        "failed-precondition",
+        "حساب الموظف غير نشط أو بياناته غير متطابقة."
       );
     }
 
-    // كود عشوائي يصدر مرة واحدة ويُعرض للإدارة
-    const accessCode = crypto.randomBytes(6)
-      .toString("hex")
-      .toUpperCase();
+    const accessCode = crypto.randomBytes(6).toString("hex");
+    const credential = await hashAccessCode(accessCode);
 
-    const salt = crypto.randomBytes(16).toString("hex");
-    const hash = makeHash(accessCode, salt);
+    await db.collection("employeeCredentials").doc(militaryId).set(
+      credential
+    );
 
-    await credentialRef.set({
-      salt,
-      hash,
-      updatedAt: FieldValue.serverTimestamp(),
-      issuedBy: request.auth.uid
+    // Remove any old plaintext code from the employee document.
+    await userRef.update({
+      accessCode: admin.firestore.FieldValue.delete(),
     });
 
-    // إبطال جلسات الموظف السابقة بعد تغيير الكود
-    const uid = employeeUid(militaryId);
+    const uid = getEmployeeUid(militaryId);
 
     try {
       await auth.revokeRefreshTokens(uid);
@@ -368,7 +358,101 @@ exports.issueEmployeeAccessCode = onCall(
       success: true,
       militaryId,
       accessCode,
-      message: "تم إصدار كود الدخول. أرسله للموظف بصورة آمنة."
+      message: "تم إصدار رمز الدخول الجديد بنجاح.",
+    };
+  }
+);
+
+/*
+ * Migrate existing employee accounts in batches.
+ * Only a super administrator can run this function.
+ *
+ * Existing employee documents and their IDs are preserved.
+ * Plaintext accessCode fields are removed only after the hash is prepared.
+ */
+exports.migrateEmployeeAccounts = onCall(
+  {
+    ...callableOptions,
+    timeoutSeconds: 540,
+    memory: "1GiB",
+  },
+  async (request) => {
+    requireAdminRole(request, ["super_admin"]);
+
+    const startAfterId = normalizeMilitaryId(
+      request.data?.startAfterId
+    );
+
+    const requestedBatchSize = Number(request.data?.batchSize || 100);
+    const batchSize = Math.min(
+      Math.max(requestedBatchSize, 1),
+      200
+    );
+
+    let query = db.collection("users")
+      .orderBy(admin.firestore.FieldPath.documentId())
+      .limit(batchSize);
+
+    if (startAfterId) {
+      query = query.startAfter(startAfterId);
+    }
+
+    const snapshot = await query.get();
+
+    if (snapshot.empty) {
+      return {
+        success: true,
+        migrated: 0,
+        nextCursor: null,
+        finished: true,
+      };
+    }
+
+    const batch = db.batch();
+    let migrated = 0;
+
+    for (const userDoc of snapshot.docs) {
+      const employee = userDoc.data();
+      const militaryId = userDoc.id;
+
+      if (
+        employee.employeeId !== militaryId ||
+        typeof employee.accessCode !== "string" ||
+        employee.accessCode.length === 0
+      ) {
+        continue;
+      }
+
+      const credentialRef = db
+        .collection("employeeCredentials")
+        .doc(militaryId);
+
+      const credentialSnapshot = await credentialRef.get();
+
+      if (!credentialSnapshot.exists) {
+        const credential = await hashAccessCode(employee.accessCode);
+        batch.set(credentialRef, credential);
+      }
+
+      batch.update(userDoc.ref, {
+        accessCode: admin.firestore.FieldValue.delete(),
+      });
+
+      migrated += 1;
+    }
+
+    if (migrated > 0) {
+      await batch.commit();
+    }
+
+    const lastDocument = snapshot.docs[snapshot.docs.length - 1];
+    const finished = snapshot.size < batchSize;
+
+    return {
+      success: true,
+      migrated,
+      nextCursor: finished ? null : lastDocument.id,
+      finished,
     };
   }
 );
