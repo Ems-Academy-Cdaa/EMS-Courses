@@ -10,6 +10,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
     <style>
+        /* نفس التنسيقات السابقة */
         :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #f4f6f5; --card-bg: #ffffff; --text-dark: #2c3e50; --danger: #d32f2f; --success: #2e7d32; --warning: #ef6c00; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
@@ -25,6 +26,8 @@
         .btn-logout:hover { background: #ff6b6b; color: white; }
         .btn-pass { border-color: var(--primary-gold); color: var(--primary-gold); }
         .btn-pass:hover { background: var(--primary-gold); color: white; }
+        .btn-supervisor { border-color: #17a2b8; color: #17a2b8; }
+        .btn-supervisor:hover { background: #17a2b8; color: white; }
         
         .mobile-navbar { display: none; background: var(--primary-green); color: white; padding: 15px; justify-content: space-between; align-items: center; }
         .menu-toggle { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
@@ -138,13 +141,14 @@
             <div class="menu-item" onclick="window.location.href='operations.html'"><span>📺</span> غرفة العمليات</div>
         </div>
         <div class="sidebar-footer">
+            <button class="btn-logout btn-supervisor" onclick="window.location.href='supervisor.html'">دخول المشرفين</button>
             <button class="btn-logout btn-pass" onclick="changeAdminPassword()">تغيير كلمة المرور</button>
             <button class="btn-logout" id="logoutBtn">تسجيل خروج</button>
         </div>
     </aside>
 
     <main class="main-content">
-        <!-- الرئيسية -->
+        <!-- ... (الرئيسية والدورات والمسعفين كما هي) ... -->
         <div id="dashboard" class="tab-content active">
             <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة التحكم</h1></div>
             <div class="dash-grid">
@@ -164,7 +168,6 @@
             </div>
         </div>
 
-        <!-- الدورات -->
         <div id="courses" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
             <div class="card">
@@ -193,7 +196,6 @@
             </div>
         </div>
 
-        <!-- المسعفين -->
         <div id="employees" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
             
@@ -253,7 +255,6 @@
             </div>
         </div>
 
-        <!-- التقارير -->
         <div id="reports" class="tab-content">
             <div class="page-header"><h1 class="page-title">التقارير والسجلات الشاملة</h1></div>
             <div class="card">
@@ -298,7 +299,6 @@
             </div>
         </div>
 
-        <!-- الإعدادات وإدارة البيانات -->
         <div id="settings" class="tab-content">
             <div class="page-header"><h1 class="page-title">الإعدادات العامة وإدارة البيانات</h1></div>
             
@@ -334,8 +334,9 @@
                         <button class="btn-danger-action" onclick="clearData('users')">حذف كل المسعفين</button>
                     </div>
                     <div>
-                        <h4 style="margin-bottom:10px;">حذف شامل</h4>
-                        <button class="btn-danger-action" style="background: #000; border: 2px solid var(--danger);" onclick="clearData('all')">تصفير النظام بالكامل (حذف كل شيء)</button>
+                        <h4 style="margin-bottom:10px;">تنظيف شامل (لحل مشكلة "مسعف محذوف")</h4>
+                        <button class="btn-danger-action" style="background: #000; border: 2px solid var(--danger);" onclick="cleanOrphanedData()">تنظيف البيانات اليتيمة فقط</button>
+                        <button class="btn-danger-action" style="background: #b71c1c;" onclick="clearData('all')">تصفير النظام بالكامل (حذف كل شيء)</button>
                     </div>
                 </div>
             </div>
@@ -448,6 +449,46 @@
             }
         };
 
+        // دالة تنظيف البيانات اليتيمة (لحل مشكلة "مسعف محذوف")
+        window.cleanOrphanedData = async () => {
+            if(!confirm('سيقوم النظام بالبحث عن أي شهادة أو تأكيد مرتبط بمسعف محذوف، وسيتم حذفها نهائياً. هل أنت متأكد؟')) return;
+            
+            try {
+                const usersSnapshot = await getDocs(collection(db, "users"));
+                const existingUserIds = new Set();
+                usersSnapshot.forEach(doc => existingUserIds.add(doc.id));
+
+                let deletedCerts = 0;
+                const certsSnapshot = await getDocs(collection(db, "certificates"));
+                const certBatch = writeBatch(db);
+                certsSnapshot.forEach(doc => {
+                    const cert = doc.data();
+                    if (!existingUserIds.has(cert.userId)) {
+                        certBatch.delete(doc.ref);
+                        deletedCerts++;
+                    }
+                });
+                if(deletedCerts > 0) await certBatch.commit();
+
+                let deletedRegs = 0;
+                const regsSnapshot = await getDocs(collection(db, "registrations"));
+                const regBatch = writeBatch(db);
+                regsSnapshot.forEach(doc => {
+                    const reg = doc.data();
+                    if (!existingUserIds.has(reg.userId)) {
+                        regBatch.delete(doc.ref);
+                        deletedRegs++;
+                    }
+                });
+                if(deletedRegs > 0) await regBatch.commit();
+
+                showToast(`تم التنظيف! حذف ${deletedCerts} شهادة و ${deletedRegs} تأكيد يتيم.`);
+            } catch (error) {
+                showToast('خطأ في التنظيف: ' + error.message, true);
+                console.error(error);
+            }
+        };
+
         function loadRegistrations() {
             onSnapshot(collection(db, "registrations"), (snapshot) => {
                 allRegistrationsData = [];
@@ -463,16 +504,11 @@
                 allCoursesData = [];
                 snapshot.forEach(doc => allCoursesData.push({ id: doc.id, ...doc.data() }));
                 renderDashboardStats();
-                // تحديث الجدول فقط إذا كنا في تبويب الدورات
                 if(document.getElementById('courses').classList.contains('active')) {
                     renderCoursesTable(allCoursesData);
                 } else {
-                    // تحديث الجدول في الخلفية حتى يكون جاهزاً عند الفتح
                     const tbody = document.getElementById('coursesTableBody');
-                    if(tbody) {
-                        // نقوم باستدعاء الدالة لرسم الجدول بالبيانات الجديدة
-                        renderCoursesTable(allCoursesData);
-                    }
+                    if(tbody) renderCoursesTable(allCoursesData);
                 }
             });
         }
