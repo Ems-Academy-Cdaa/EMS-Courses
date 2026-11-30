@@ -14,15 +14,13 @@ service cloud.firestore {
     }
 
     function isSuperAdmin() {
-      return signedIn() && request.auth.token.role == 'super_admin';
+      return signedIn()
+        && request.auth.token.role == 'super_admin';
     }
 
-    // Matches supervisor.html: role and status are read from supervisors/{uid}.
     function isSupervisor() {
       return signedIn()
-        && exists(/databases/$(database)/documents/supervisors/$(request.auth.uid))
-        && get(/databases/$(database)/documents/supervisors/$(request.auth.uid)).data.role == 'supervisor'
-        && get(/databases/$(database)/documents/supervisors/$(request.auth.uid)).data.status == 'active';
+        && request.auth.token.role == 'supervisor';
     }
 
     function isManagement() {
@@ -30,13 +28,13 @@ service cloud.firestore {
     }
 
     function isOwnEmployee(employeeId) {
-      return isEmployee() && request.auth.token.employeeId == employeeId;
+      return isEmployee()
+        && request.auth.token.employeeId == employeeId;
     }
 
     match /users/{employeeId} {
       allow read: if isManagement() || isOwnEmployee(employeeId);
 
-      // updatedAt is permitted because supervisor.html sends it on creation.
       allow create: if isManagement()
         && request.resource.data.employeeId == employeeId
         && request.resource.data.fullName is string
@@ -46,35 +44,37 @@ service cloud.firestore {
           'status', 'createdAt', 'updatedAt'
         ]);
 
-      allow update: if isManagement()
-        && request.resource.data.employeeId == resource.data.employeeId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'fullName', 'rank', 'jobTitle', 'governorate', 'status', 'updatedAt'
-        ]);
+      // الإدارة تعدّل البيانات الوظيفية؛ إصدار/إلغاء الرمز للمشرف العام فقط.
+      allow update: if request.resource.data.employeeId == resource.data.employeeId
+        && (
+          (isManagement()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'fullName', 'rank', 'jobTitle', 'governorate', 'status', 'updatedAt'
+            ]))
+          ||
+          (isSuperAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'fullName', 'rank', 'jobTitle', 'governorate', 'status', 'updatedAt',
+              'accessCode', 'accessCodeUpdatedAt'
+            ]))
+        );
 
+      // الحذف النهائي لسجل المسعف متاح للمشرف العام فقط.
       allow delete: if isSuperAdmin();
     }
 
     match /supervisors/{supervisorId} {
       allow read: if isSuperAdmin()
         || (isSupervisor() && request.auth.uid == supervisorId);
-
-      // Super-admin manages supervisor profiles directly, without Cloud Functions.
-      allow create: if isSuperAdmin()
-        && request.resource.data.role == 'supervisor'
-        && request.resource.data.status in ['active', 'inactive'];
-      allow update, delete: if isSuperAdmin();
+      allow create, update, delete: if false;
     }
 
-    // Credentials remain inaccessible to browser clients.
-    // This must be reconciled with the chosen access-code login implementation.
     match /employeeCredentials/{employeeId} {
       allow read, write: if false;
     }
 
     match /courses/{courseId} {
       allow read: if signedIn();
-
       allow create: if isManagement()
         && request.resource.data.name is string
         && request.resource.data.status in ['open', 'closed', 'completed']
@@ -86,7 +86,6 @@ service cloud.firestore {
           'description', 'createdAt', 'createdBy', 'updatedAt'
         ])
         && (!isSupervisor() || request.resource.data.createdBy == request.auth.uid);
-
       allow update: if isManagement()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'name', 'title', 'type', 'code', 'date', 'startDate', 'endDate',
@@ -96,16 +95,15 @@ service cloud.firestore {
         && request.resource.data.status in ['open', 'closed', 'completed']
         && request.resource.data.capacity is int
         && request.resource.data.capacity > 0;
-
       allow delete: if isSuperAdmin();
     }
 
     match /registrations/{registrationId} {
       allow read: if isManagement()
-        || (isEmployee()
-          && (resource.data.userId == request.auth.token.employeeId
-            || resource.data.employeeId == request.auth.token.employeeId));
-
+        || (isEmployee() && (
+          resource.data.userId == request.auth.token.employeeId
+          || resource.data.employeeId == request.auth.token.employeeId
+        ));
       allow create: if isEmployee()
         && request.resource.data.userId == request.auth.token.employeeId
         && request.resource.data.courseId is string
@@ -115,9 +113,7 @@ service cloud.firestore {
           'courseId', 'userId', 'status', 'updatedAt', 'reason', 'note'
         ])
         && (request.resource.data.status != 'declined'
-          || (request.resource.data.reason is string
-            && request.resource.data.note is string));
-
+          || (request.resource.data.reason is string && request.resource.data.note is string));
       allow update: if isManagement()
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.courseId == resource.data.courseId
@@ -126,7 +122,6 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'reviewedAt', 'reviewedBy'
         ]);
-
       allow delete: if isSuperAdmin();
     }
 
@@ -158,7 +153,6 @@ service cloud.firestore {
       allow read: if isSuperAdmin();
       allow write: if false;
     }
-
     match /loginAttempts/{attemptId} {
       allow read, write: if false;
     }
