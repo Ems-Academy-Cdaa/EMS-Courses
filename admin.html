@@ -846,13 +846,15 @@
         };
 
         window.deleteEmployee = async (docId) => {
-            if (!confirm('سيتم إيقاف حساب المسعف وإلغاء رمز دخوله فقط. لن تُحذف بياناته أو شهاداته أو سجلاته. هل تريد المتابعة؟')) return;
+            const employee = allUsersDict[docId];
+            const employeeName = employee?.fullName || docId;
+            if (!confirm(`تأكيد حذف سجل المسعف: ${employeeName}؟\n\nسيُحذف سجل المسعف ورمز دخوله من users نهائياً. لن تُحذف التسجيلات أو الشهادات التاريخية المرتبطة به.`)) return;
             try {
-                await updateDoc(doc(db, 'users', docId), { status: 'inactive', accessCode: null, accessCodeUpdatedAt: serverTimestamp() });
-                showToast('تم إيقاف حساب المسعف وإلغاء رمز الدخول مع الحفاظ على سجلاته.');
+                await deleteDoc(doc(db, 'users', docId));
+                showToast('تم حذف سجل المسعف. بقيت سجلاته التاريخية محفوظة.');
             } catch (error) {
-                console.error(error);
-                showToast(error.message || 'تعذر إيقاف حساب المسعف.', true);
+                console.error('Delete employee failed:', error);
+                showToast(error.message || 'تعذر حذف سجل المسعف. تحقق من صلاحية المشرف العام.', true);
             }
         };
 
