@@ -273,18 +273,7 @@
                 window.location.href = 'employee.html';
 
             } catch (error) {
-                console.error('Employee login error:', error);
-                msg.style.color = 'red';
-                const code = error?.code || '';
-                if (code === 'permission-denied' || code === 'firestore/permission-denied') {
-                    msg.innerText = 'تعذر التحقق بسبب صلاحيات قاعدة البيانات. راجع قواعد Firestore.';
-                } else if (code === 'unavailable' || code === 'firestore/unavailable') {
-                    msg.innerText = 'تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وحاول مجددًا.';
-                } else if (code === 'failed-precondition') {
-                    msg.innerText = 'إعداد قاعدة البيانات يحتاج إلى مراجعة.';
-                } else {
-                    msg.innerText = error?.message || 'حدث خطأ أثناء تسجيل الدخول.';
-                }
+                msg.style.color = 'red'; msg.innerText = error.message;
             }
         };
 
