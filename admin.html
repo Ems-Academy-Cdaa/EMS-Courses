@@ -116,63 +116,6 @@
             .input-group { flex-direction: column; }
             .input-group .btn-primary { padding: 12px; }
         }
-
-        /* EMS COURSES — premium administration interface */
-        :root { --primary-green:#183f34; --primary-gold:#c6a45b; --bg-color:#f2f5f2; --card-bg:#ffffff; --text-dark:#20332b; --danger:#b83e43; --success:#28734b; --warning:#b87920; }
-        body { background:radial-gradient(circle at 85% 0%,#e7eee8 0,transparent 28%),var(--bg-color); }
-        .sidebar { background:linear-gradient(180deg,#173c32 0%,#102e27 100%); box-shadow:8px 0 35px #0d2d241c; }
-        .sidebar-header { padding:25px 18px 22px; }
-        .sidebar-header img { height:76px; max-width:100%; }
-        .sidebar-header h2 { font-size:19px; letter-spacing:.2px; }
-        .menu-item { margin:3px 10px; border-radius:12px; padding:13px 17px; font-weight:700; }
-        .menu-item.active { background:linear-gradient(90deg,#ffffff1b,#ffffff09); box-shadow:inset -3px 0 var(--primary-gold); }
-        .main-content { padding:30px clamp(16px,3vw,42px) 60px; }
-        .page-header { padding:22px 25px; background:linear-gradient(110deg,#fff 0%,#f8faf7 100%); border:1px solid #e5ebe5; border-radius:18px; box-shadow:0 8px 28px #1b392b09; }
-        .page-title { font-size:clamp(22px,2.2vw,30px); letter-spacing:-.3px; }
-        .card { border:1px solid #e5ebe5; border-top:3px solid var(--primary-gold); border-radius:17px; box-shadow:0 8px 28px #1b392b08; padding:clamp(17px,2vw,27px); }
-        .card h3 { font-size:19px; }
-        .dash-card { border:1px solid #e4eae4; border-bottom:0; border-radius:17px; position:relative; overflow:hidden; box-shadow:0 8px 28px #1b392b0a; }
-        .dash-card:before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg,var(--primary-green),var(--primary-gold)); }
-        .dash-card .number { font-size:clamp(29px,3vw,40px); }
-        .form-control,.search-bar { border:1px solid #dce5dd; border-radius:11px; background:#fff; min-height:45px; transition:.2s; }
-        .form-control:focus,.search-bar:focus { border-color:var(--primary-gold); box-shadow:0 0 0 3px #c6a45b20; }
-        .btn-primary { background:linear-gradient(135deg,#214f40,#173b31); border-radius:11px; box-shadow:0 5px 14px #183f3422; }
-        .btn-primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
-        .btn-sm { border-radius:9px; }
-        th { background:#f1f5f1; }
-        tbody tr:hover { background:#f7faf7; }
-        .table-responsive { border:1px solid #e4eae4; border-radius:13px; }
-        .modal-content { border:1px solid #e5ebe5; border-radius:18px; }
-        .mobile-navbar { box-shadow:0 5px 20px #102e2724; }
-        .admin-subtitle { color:#738178; font-size:13px; margin-top:6px; }
-        .section-kicker { color:#a48343; font-weight:800; font-size:12px; letter-spacing:.7px; margin-bottom:7px; }
-        .security-panel { border:1px solid #efd8d8; background:linear-gradient(120deg,#fff8f7,#fff); border-right:5px solid #b83e43; border-radius:14px; padding:18px; line-height:1.9; }
-        .supervisor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
-        .action-row { display:flex; gap:8px; flex-wrap:wrap; }
-        .status-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:30px; font-size:12px; font-weight:800; background:#e9f5ed; color:#28734b; }
-        .status-badge.off { background:#faebeb; color:#a53e42; }
-        .code-display { direction:ltr; font-size:26px; letter-spacing:3px; font-weight:900; text-align:center; padding:18px; background:#f5f7f3; border:1px dashed var(--primary-gold); border-radius:12px; margin:14px 0; }
-        @media(max-width:900px){ .sidebar{width:230px}.main-content{padding:20px 18px}.supervisor-grid{grid-template-columns:1fr} }
-        @media(max-width:768px){
-          html,body{min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-          body{display:block}
-          .mobile-navbar{display:flex;position:sticky;top:0;z-index:1001;width:100%;}
-          .sidebar{display:none;position:fixed;top:0;bottom:0;right:0;width:min(310px,86vw);height:100dvh;overflow-y:auto;z-index:1000;padding-top:72px;-webkit-overflow-scrolling:touch}
-          .sidebar.open{display:flex}
-          .sidebar-menu{overflow-y:auto;-webkit-overflow-scrolling:touch}
-          .main-content{display:block;width:100%;min-width:0;height:auto;min-height:calc(100dvh - 58px);overflow:visible;padding:14px 12px 35px;touch-action:pan-y}
-          .page-header{padding:17px 15px;margin-bottom:17px;align-items:flex-start;gap:10px;flex-direction:column}
-          .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-          .dash-card{padding:17px 10px}
-          .card{padding:15px;margin-bottom:16px}
-          .form-grid,.profile-info{grid-template-columns:1fr}
-          .table-responsive{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
-          .modal-content{max-height:86dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-          .input-group{flex-direction:column}
-          .input-group .btn-primary{width:100%;min-height:44px}
-          .sidebar-footer{position:static;margin-top:auto}
-        }
-
     </style>
 </head>
 <body>
@@ -189,10 +132,8 @@
             <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
             <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
             <!-- التبويب الجديد -->
-            <div class="menu-item" onclick="switchTab('supervisors', this)"><span>🛡️</span> إدارة المشرفين</div>
             <div class="menu-item" onclick="switchTab('reports', this)"><span>📑</span> التقارير والسجلات</div>
             <div class="menu-item" onclick="switchTab('settings', this)"><span>⚙️</span> الإعدادات</div>
-            <div class="menu-item" onclick="switchTab('dataManagement', this)"><span>🧹</span> إدارة بيانات النظام</div>
             <div class="menu-item" onclick="window.location.href='operations.html'"><span>📺</span> غرفة العمليات</div>
         </div>
         <div class="sidebar-footer">
@@ -204,7 +145,7 @@
     <main class="main-content">
         <!-- ... (الرئيسية كما هي) ... -->
         <div id="dashboard" class="tab-content active">
-            <div class="page-header"><div><div class="section-kicker">EMS COURSES · CONTROL CENTER</div><h1 class="page-title">مرحباً بك في لوحة المشرف العام</h1><div class="admin-subtitle">مركز التحكم والإشراف على منظومة التدريب وإدارة بياناتها</div></div></div>
+            <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة التحكم</h1></div>
             <div class="dash-grid">
                 <div class="dash-card"><h3>إجمالي المسعفين</h3><div class="number" id="statEmployees">0</div></div>
                 <div class="dash-card"><h3>الدورات المضافة</h3><div class="number" id="statCourses">0</div></div>
@@ -224,7 +165,7 @@
 
         <!-- ... (الدورات كما هي) ... -->
         <div id="courses" class="tab-content">
-            <div class="page-header"><div><div class="section-kicker">COURSE MANAGEMENT</div><h1 class="page-title">إدارة الدورات</h1><div class="admin-subtitle">إنشاء الدورات ومتابعة المقاعد والتسجيلات</div></div></div>
+            <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
             <div class="card">
                 <h3>إضافة / تعديل دورة</h3>
                 <input type="hidden" id="editCourseId">
@@ -253,7 +194,7 @@
 
         <!-- ... (المسعفين كما هي) ... -->
         <div id="employees" class="tab-content">
-            <div class="page-header"><div><div class="section-kicker">EMPLOYEE DIRECTORY</div><h1 class="page-title">إدارة المسعفين</h1><div class="admin-subtitle">ملفات الموظفين، الحالة الوظيفية، ورموز الدخول الآمنة</div></div></div>
+            <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
             
             <div class="card" id="addEmployeeCard">
                 <h3>إضافة مسعف جديد للنظام</h3>
@@ -273,7 +214,7 @@
                         </select>
                     </div>
                     <div class="form-group"><label>المسمى الوظيفي</label><select id="newEmpJob" class="form-control"><option value="فني طوارئ طبية">فني طوارئ طبية</option><option value="مساعد صحي">مساعد صحي</option></select></div>
-                    <div class="form-group"><label>رمز الدخول</label><input type="text" class="form-control" value="يصدر تلقائياً بعد إنشاء الحساب ويعرض مرة واحدة" readonly></div>
+                    <div class="form-group"><label>كود الدخول (تلقائي)</label><input type="text" id="newEmpCode" class="form-control" readonly style="background:#f0f0f0; font-weight:bold; color:var(--primary-green);"></div>
                 </div>
                 <button class="btn-primary" id="addEmpBtn">إنشاء الحساب وإعطاء الكود</button>
             </div>
@@ -283,8 +224,8 @@
                 <input type="hidden" id="editEmpDocId">
                 <div class="form-grid">
                     <div class="form-group"><label>الاسم</label><input type="text" id="editEmpName" class="form-control" required></div>
-                    <div class="form-group"><label>الرقم العسكري (غير قابل للتغيير)</label><input type="text" id="editEmpId" class="form-control" readonly></div>
-                    <div class="form-group"><label>رمز الدخول</label><input type="text" class="form-control" value="يُصدر بشكل آمن عند الطلب" readonly></div>
+                    <div class="form-group"><label>الرقم العسكري</label><input type="text" id="editEmpId" class="form-control" required></div>
+                    <div class="form-group"><label>كود الدخول</label><input type="text" id="editEmpCode" class="form-control" required></div>
                     <div class="form-group">
                         <label>المحافظة / الولاية</label>
                         <select id="editEmpGov" class="form-control">
@@ -304,7 +245,7 @@
                 <input type="text" id="searchEmployee" class="search-bar" placeholder="🔍 ابحث بالاسم، الرقم، أو المحافظة...">
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>الرقم العسكري</th><th>الاسم</th><th>الرتبة</th><th>المحافظة</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                        <thead><tr><th>الرقم</th><th>الاسم</th><th>الرتبة</th><th>المحافظة</th><th>كود الدخول</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
                         <tbody id="employeesTableBody"></tbody>
                     </table>
                 </div>
@@ -365,37 +306,6 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
-
-        <div id="supervisors" class="tab-content">
-            <div class="page-header"><div><div class="section-kicker">ACCESS MANAGEMENT</div><h1 class="page-title">إدارة المشرفين</h1><div class="admin-subtitle">إنشاء حسابات المشرفين ومتابعة حالتها وتحديث بياناتها</div></div></div>
-            <div class="card">
-                <h3>إنشاء مشرف جديد / تعديل حساب</h3>
-                <input type="hidden" id="supervisorUid">
-                <div class="supervisor-grid">
-                    <div class="form-group"><label>اسم المشرف</label><input id="supervisorName" class="form-control" type="text" placeholder="الاسم الكامل"></div>
-                    <div class="form-group"><label>البريد الإلكتروني</label><input id="supervisorEmail" class="form-control" type="email" placeholder="name@example.com"></div>
-                    <div class="form-group"><label>كلمة المرور <span class="muted">(مطلوبة عند الإنشاء؛ وعند التعديل اتركها فارغة أو أدخلها لإرسال رابط إعادة التعيين)</span></label><input id="supervisorPassword" class="form-control" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div>
-                    <div class="form-group"><label>حالة الحساب</label><select id="supervisorStatus" class="form-control"><option value="active">نشط</option><option value="inactive">موقوف</option></select></div>
-                </div>
-                <div class="notice" style="margin-top:15px">الصلاحية الممنوحة للمشرف هي «مشرف تدريب» فقط. لا يمكن من هذه الصفحة إنشاء مشرف عام أو ترقية أي حساب إلى صلاحية المشرف العام.</div>
-                <div class="action-row"><button class="btn-primary" id="saveSupervisorBtn" style="width:auto;min-width:180px">حفظ بيانات المشرف</button><button class="btn-sm btn-view" id="resetSupervisorBtn" type="button">تفريغ الحقول</button></div>
-            </div>
-            <div class="card">
-                <div class="panel-heading"><h3>قائمة المشرفين</h3><input id="supervisorSearch" class="search-bar" style="max-width:320px;margin:0" placeholder="بحث بالاسم أو البريد"></div>
-                <div class="table-responsive"><table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الصلاحية</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="supervisorsTableBody"><tr><td colspan="5" style="text-align:center">جارٍ تحميل المشرفين...</td></tr></tbody></table></div>
-            </div>
-        </div>
-
-        <div id="dataManagement" class="tab-content">
-            <div class="page-header"><div><div class="section-kicker">SYSTEM MAINTENANCE</div><h1 class="page-title">إدارة بيانات النظام</h1><div class="admin-subtitle">أدوات الصيانة والتنظيف لبيئة التجربة</div></div></div>
-            <div class="card">
-                <h3>تنظيف بيانات التجربة بالكامل</h3>
-                <div class="security-panel"><strong>تحذير: إجراء نهائي لا يمكن التراجع عنه</strong><br>سيؤدي هذا الإجراء إلى حذف حسابات المسعفين والمشرفين التجريبية، وبياناتهم، والدورات، والتسجيلات، والشهادات، والحضور، وسجلات الدخول والعمليات. سيحتفظ النظام بحسابات المشرف العام وإعدادات النظام الأساسية في <b>settings/systemConfig</b>.</div>
-                <div class="form-group" style="margin-top:18px;max-width:560px"><label>اكتب العبارة التالية لتأكيد العملية: <b dir="ltr">DELETE_ALL_TEST_DATA</b></label><input id="cleanConfirmation" class="form-control" type="text" dir="ltr" autocomplete="off" placeholder="DELETE_ALL_TEST_DATA"></div>
-                <button class="btn-primary" id="cleanTestDataBtn" style="width:auto;background:linear-gradient(135deg,#a83238,#7d2028)">حذف جميع بيانات التجربة</button>
-                <p class="muted" style="margin-top:12px">لن يتم تنفيذ الحذف بمجرد فتح هذه الصفحة. يتطلب الإجراء تأكيداً صريحاً، وحساب المشرف العام، وتوفر وظيفة الحماية على الخادم.</p>
             </div>
         </div>
 
@@ -463,29 +373,18 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="accessCodeModal">
-        <div class="modal-content" style="max-width:430px;text-align:center">
-            <div class="modal-header"><h3>رمز دخول المسعف</h3><button class="close-btn" id="closeAccessCodeModal">×</button></div>
-            <p>انسخ الرمز وسلمه للمسعف الآن. يُحفظ الرمز الحالي في سجل المسعف للتحقق عند تسجيل الدخول، ولن يظهر في هذه النافذة بعد إغلاقها.</p>
-            <div class="code-display" id="issuedAccessCode">—</div>
-            <div class="action-row" style="justify-content:center"><button class="btn-primary" id="copyAccessCodeBtn" style="width:auto">نسخ الرمز</button><button class="btn-sm btn-view" id="dismissAccessCodeBtn">إغلاق</button></div>
-        </div>
-    </div>
     <div id="toast"></div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut, updatePassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, getDocs, where, updateDoc, serverTimestamp, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
         const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
-        // تطبيق Auth ثانوي لإنشاء حساب المشرف دون إخراج المشرف العام من جلسته الحالية.
-        const supervisorAuthApp = initializeApp(firebaseConfig, 'supervisor-account-creator');
-        const supervisorAuth = getAuth(supervisorAuthApp);
         const currentYear = new Date().getFullYear();
         
-        let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let allRegistrationsData = []; let allCoursesData = []; let allSupervisorsData = [];
+        let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let allRegistrationsData = []; let allCoursesData = [];
         let globalSettings = { locations: [], courseTypes: [], logoUrl: 'logo.png', stampUrl: '' };
 
         window.switchTab = (tabId, element) => {
@@ -494,8 +393,7 @@
             document.getElementById(tabId).classList.add('active'); if(element) element.classList.add('active');
             if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
             if(tabId === 'settings') renderSettings();
-            if(tabId === 'reports') { populateReportFilters(); applyFilters(); }
-            if(tabId === 'supervisors') loadSupervisors();
+            if(tabId === 'reports') { populateReportFilters(); applyFilters(); } // تحديث التقارير عند فتحها
         };
 
         function showToast(message, isError = false) {
@@ -504,22 +402,9 @@
             toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) { window.location.replace('index.html'); return; }
-            try {
-                const tokenResult = await user.getIdTokenResult(true);
-                if (tokenResult.claims.role !== 'super_admin') {
-                    await signOut(auth);
-                    alert('هذه الصفحة مخصصة للمشرف العام فقط.');
-                    window.location.replace('index.html');
-                    return;
-                }
-                loadSettingsFromDB(); loadUsersAndCerts(); loadCourses(); loadRegistrations(); loadSupervisors();
-            } catch (error) {
-                console.error('Admin authorization failed:', error);
-                await signOut(auth);
-                window.location.replace('index.html');
-            }
+        onAuthStateChanged(auth, (user) => {
+            if (!user) window.location.href = 'index.html';
+            else { loadSettingsFromDB(); loadUsersAndCerts(); loadCourses(); loadRegistrations(); }
         });
         document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth).then(() => window.location.href = 'index.html'));
 
@@ -528,139 +413,6 @@
             if(!newPass || newPass.length < 6) return alert("كلمة المرور قصيرة جداً!");
             updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
         };
-
-        // ================= إدارة المشرفين =================
-        async function loadSupervisors() {
-            const tbody = document.getElementById('supervisorsTableBody');
-            if (!tbody) return;
-            try {
-                const snap = await getDocs(collection(db, 'supervisors'));
-                allSupervisorsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderSupervisorsTable();
-            } catch (error) {
-                console.error(error);
-                tbody.innerHTML = '<tr><td colspan="5">تعذر تحميل المشرفين. تحقق من قواعد Firestore ثم أعد المحاولة.</td></tr>';
-            }
-        }
-
-        function renderSupervisorsTable() {
-            const tbody = document.getElementById('supervisorsTableBody');
-            if (!tbody) return;
-            const term = (document.getElementById('supervisorSearch')?.value || '').trim().toLowerCase();
-            const rows = allSupervisorsData.filter(s => `${s.fullName || ''} ${s.email || ''}`.toLowerCase().includes(term));
-            tbody.innerHTML = rows.map(s => `
-                <tr>
-                    <td><strong>${escapeHtml(s.fullName || '—')}</strong></td>
-                    <td dir="ltr" style="text-align:right">${escapeHtml(s.email || '—')}</td>
-                    <td><span class="status-badge">مشرف تدريب</span></td>
-                    <td><span class="status-badge ${s.status === 'active' ? '' : 'off'}">${s.status === 'active' ? 'نشط' : 'موقوف'}</span></td>
-                    <td><div class="action-row"><button class="btn-sm btn-edit" data-supervisor-edit="${escapeHtml(s.id)}">تعديل</button><button class="btn-sm btn-delete" data-supervisor-delete="${escapeHtml(s.id)}">إيقاف</button></div></td>
-                </tr>`).join('') || '<tr><td colspan="5" style="text-align:center">لا توجد حسابات مشرفين مسجلة.</td></tr>';
-        }
-
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-        }
-
-        function resetSupervisorForm() {
-            document.getElementById('supervisorUid').value = '';
-            document.getElementById('supervisorName').value = '';
-            document.getElementById('supervisorEmail').value = '';
-            document.getElementById('supervisorPassword').value = '';
-            document.getElementById('supervisorStatus').value = 'active';
-            document.getElementById('saveSupervisorBtn').textContent = 'إنشاء حساب المشرف';
-        }
-
-        document.getElementById('saveSupervisorBtn')?.addEventListener('click', async () => {
-            const uid = document.getElementById('supervisorUid').value.trim();
-            const fullName = document.getElementById('supervisorName').value.trim();
-            const email = document.getElementById('supervisorEmail').value.trim();
-            const password = document.getElementById('supervisorPassword').value;
-            const status = document.getElementById('supervisorStatus').value;
-            if (!fullName || !email || (!uid && password.length < 8)) return showToast('أكمل الاسم والبريد وكلمة مرور من 8 أحرف على الأقل عند الإنشاء.', true);
-            const btn = document.getElementById('saveSupervisorBtn');
-            btn.disabled = true;
-            try {
-                if (uid) {
-                    const oldSupervisor = allSupervisorsData.find(item => item.id === uid);
-                    if (oldSupervisor && oldSupervisor.email && oldSupervisor.email.toLowerCase() !== email.toLowerCase()) {
-                        throw new Error('لا يمكن تغيير بريد تسجيل الدخول من لوحة الإدارة المباشرة. أبقِ البريد الحالي كما هو.');
-                    }
-                    await setDoc(doc(db, 'supervisors', uid), {
-                        uid, fullName, email, status, role: 'supervisor', updatedAt: serverTimestamp()
-                    }, { merge: true });
-                    if (password) {
-                        await sendPasswordResetEmail(auth, email);
-                        showToast('تم تحديث بيانات المشرف. أرسلنا رابط إعادة تعيين كلمة المرور إلى بريده.');
-                    } else {
-                        showToast('تم تحديث بيانات المشرف.');
-                    }
-                } else {
-                    const credential = await createUserWithEmailAndPassword(supervisorAuth, email, password);
-                    const newUid = credential.user.uid;
-                    await setDoc(doc(db, 'supervisors', newUid), {
-                        uid: newUid, fullName, email, status: 'active', role: 'supervisor', createdAt: serverTimestamp()
-                    });
-                    await signOut(supervisorAuth);
-                    showToast('تم إنشاء حساب المشرف وتسجيل بيانات صلاحياته.');
-                }
-                resetSupervisorForm();
-                await loadSupervisors();
-            } catch (error) {
-                console.error(error);
-                try { if (supervisorAuth.currentUser) await signOut(supervisorAuth); } catch (_) {}
-                showToast(error.message || 'تعذر حفظ حساب المشرف.', true);
-            } finally { btn.disabled = false; }
-        });
-
-        document.getElementById('resetSupervisorBtn')?.addEventListener('click', resetSupervisorForm);
-        document.getElementById('supervisorSearch')?.addEventListener('input', renderSupervisorsTable);
-        document.getElementById('supervisorsTableBody')?.addEventListener('click', async (event) => {
-            const editButton = event.target.closest('[data-supervisor-edit]');
-            const deleteButton = event.target.closest('[data-supervisor-delete]');
-            if (editButton) {
-                const item = allSupervisorsData.find(s => s.id === editButton.dataset.supervisorEdit);
-                if (!item) return;
-                document.getElementById('supervisorUid').value = item.id;
-                document.getElementById('supervisorName').value = item.fullName || '';
-                document.getElementById('supervisorEmail').value = item.email || '';
-                document.getElementById('supervisorPassword').value = '';
-                document.getElementById('supervisorStatus').value = item.status || 'active';
-                document.getElementById('saveSupervisorBtn').textContent = 'حفظ التعديلات';
-                document.getElementById('supervisorName').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            if (deleteButton) {
-                const uid = deleteButton.dataset.supervisorDelete;
-                if (!confirm('سيتم إيقاف حساب المشرف وإلغاء وصوله من النظام. لن يُحذف حساب تسجيل الدخول نهائياً من Firebase. هل تريد المتابعة؟')) return;
-                try {
-                    await updateDoc(doc(db, 'supervisors', uid), { status: 'inactive', updatedAt: serverTimestamp() });
-                    showToast('تم إيقاف المشرف.');
-                    await loadSupervisors();
-                } catch (error) { console.error(error); showToast(error.message || 'تعذر إيقاف المشرف.', true); }
-            }
-        });
-
-        // ================= حماية بيانات النظام =================
-        document.getElementById('cleanTestDataBtn')?.addEventListener('click', () => {
-            showToast('تم تعطيل الحذف الشامل حفاظاً على بيانات النظام. احذف السجلات المطلوبة بشكل منفصل بعد مراجعتها.', true);
-        });
-
-        // One-time access code modal helpers
-        function showIssuedAccessCode(code) {
-            document.getElementById('issuedAccessCode').textContent = code;
-            document.getElementById('accessCodeModal').style.display = 'flex';
-        }
-        function closeIssuedAccessCode() {
-            document.getElementById('accessCodeModal').style.display = 'none';
-            document.getElementById('issuedAccessCode').textContent = '';
-        }
-        document.getElementById('closeAccessCodeModal')?.addEventListener('click', closeIssuedAccessCode);
-        document.getElementById('dismissAccessCodeBtn')?.addEventListener('click', closeIssuedAccessCode);
-        document.getElementById('copyAccessCodeBtn')?.addEventListener('click', async () => {
-            const code = document.getElementById('issuedAccessCode').textContent;
-            try { await navigator.clipboard.writeText(code); showToast('تم نسخ رمز الدخول.'); }
-            catch { showToast('تعذر النسخ التلقائي؛ حدد الرمز وانسخه يدوياً.', true); }
-        });
 
         function loadRegistrations() {
             onSnapshot(collection(db, "registrations"), (snapshot) => {
@@ -750,23 +502,6 @@
         window.addCourseType = async () => { const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); globalSettings.courseTypes.push({ name: name, validity: validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
         window.deleteSettingItem = async (key, index) => { if(confirm('هل أنت متأكد من الحذف؟')) { globalSettings[key].splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); } };
 
-        function generateEmployeeAccessCode() {
-            const values = new Uint32Array(1);
-            crypto.getRandomValues(values);
-            return String(10000000 + (values[0] % 90000000));
-        }
-
-        async function issueEmployeeAccessCode(militaryId) {
-            const employeeRef = doc(db, 'users', String(militaryId));
-            const employeeSnap = await getDoc(employeeRef);
-            if (!employeeSnap.exists()) throw new Error('لم يتم العثور على ملف الرقم العسكري.');
-            const employeeData = employeeSnap.data();
-            if (employeeData.status === 'inactive') throw new Error('حساب المسعف موقوف؛ فعّله أولاً قبل إصدار الرمز.');
-            const accessCode = generateEmployeeAccessCode();
-            await updateDoc(employeeRef, { accessCode, accessCodeUpdatedAt: serverTimestamp() });
-            return accessCode;
-        }
-
         // ================= المسعفين =================
         window.loadUsersAndCerts = () => {
             onSnapshot(collection(db, "users"), (snapshot) => {
@@ -784,59 +519,48 @@
             });
         };
 
+        function generateAccessCode() { return 'EMP-' + Math.floor(100000 + Math.random() * 900000); }
+        const codeInput = document.getElementById('newEmpCode'); if(codeInput) codeInput.value = generateAccessCode();
+
         const addEmpBtn = document.getElementById('addEmpBtn');
         if(addEmpBtn) {
             addEmpBtn.addEventListener('click', async () => {
-                const empId = document.getElementById('newEmpId').value.trim();
-                const name = document.getElementById('newEmpName').value.trim();
-                const rank = document.getElementById('newEmpRank').value;
-                const job = document.getElementById('newEmpJob').value;
+                const empId = document.getElementById('newEmpId').value; const code = document.getElementById('newEmpCode').value;
+                const name = document.getElementById('newEmpName').value; const rank = document.getElementById('newEmpRank').value; const job = document.getElementById('newEmpJob').value;
                 const gov = document.getElementById('newEmpGov').value;
-                if(!/^\d{3,20}$/.test(empId) || !name) return showToast('أدخل رقماً عسكرياً صحيحاً والاسم.', true);
+                
+                if(!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
                 if(allUsersDict[empId]) return showToast('هذا الرقم العسكري مسجل مسبقاً!', true);
-                addEmpBtn.disabled = true;
+
                 try {
-                    await setDoc(doc(db, 'users', empId), { employeeId: empId, fullName: name, rank, jobTitle: job, governorate: gov, status: 'active', createdAt: serverTimestamp() });
-                    const code = await issueEmployeeAccessCode(empId);
-                    showIssuedAccessCode(code);
-                    showToast('تم إنشاء حساب المسعف وإصدار الرمز.');
-                    document.getElementById('newEmpId').value = '';
-                    document.getElementById('newEmpName').value = '';
-                } catch(e) { console.error(e); showToast(e.message || 'تعذر إنشاء حساب المسعف.', true); }
-                finally { addEmpBtn.disabled = false; }
+                    await setDoc(doc(db, "users", empId), { employeeId: empId, accessCode: code, fullName: name, rank: rank, jobTitle: job, governorate: gov, status: 'active', createdAt: serverTimestamp() });
+                    showToast(`تم الإضافة. الكود: ${code}`);
+                    document.getElementById('newEmpId').value = ''; document.getElementById('newEmpName').value = ''; document.getElementById('newEmpCode').value = generateAccessCode();
+                } catch(e) { showToast('خطأ: ' + e.message, true); }
             });
         }
 
-        window.issueNewEmployeeCode = async (militaryId) => {
-            if (!confirm('سيتم إصدار رمز جديد وإلغاء الرمز السابق. هل تريد المتابعة؟')) return;
-            try {
-                const code = await issueEmployeeAccessCode(militaryId);
-                showIssuedAccessCode(code);
-                showToast('تم إصدار رمز جديد وإلغاء الرمز السابق.');
-            } catch (error) { console.error(error); showToast(error.message || 'تعذر إصدار الرمز.', true); }
-        };
-
         function renderEmployeesTable(dataArray) {
             const tbody = document.getElementById('employeesTableBody'); if(!tbody) return; tbody.innerHTML = '';
-            if(dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد نتائج.</td></tr>'; return; }
+            if(dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج.</td></tr>'; return; }
             dataArray.forEach((u) => {
-                const id = String(u.id || u.employeeId || '');
-                const safeId = id.replace(/[^0-9]/g, '');
-                const isActive = u.status === 'active';
                 tbody.innerHTML += `
                     <tr>
-                        <td><strong>${escapeHtml(u.employeeId || id || 'غير محدد')}</strong></td>
-                        <td>${escapeHtml(u.fullName || 'غير مكتمل')}</td>
-                        <td>${escapeHtml(u.rank || '-')}</td>
-                        <td>${escapeHtml(u.governorate || '-')}</td>
-                        <td><span class="status-badge ${isActive ? '' : 'off'}">${isActive ? 'نشط' : 'موقوف'}</span></td>
-                        <td><div class="action-row">
-                            <button class="btn-sm btn-profile" onclick='openProfile("${escapeHtml(id)}")'>الملف</button>
-                            <button class="btn-sm btn-edit" onclick='editEmployee("${escapeHtml(id)}")'>تعديل</button>
-                            <button class="btn-sm btn-qr" onclick='showQRCode("${escapeHtml(id)}")'>باركود</button>
-                            ${isActive ? `<button class="btn-sm btn-view" onclick='issueNewEmployeeCode("${safeId}")'>إصدار رمز</button>` : ''}
-                            <button class="btn-sm btn-delete" onclick='deleteEmployee("${escapeHtml(id)}")'>حذف</button>
-                        </div></td>
+                        <td><strong>${u.employeeId || 'غير محدد'}</strong></td>
+                        <td>${u.fullName || 'غير مكتمل'}</td>
+                        <td>${u.rank || '-'}</td>
+                        <td>${u.governorate || '-'}</td>
+                        <td>
+                            <span style="background:#f0f0f0; padding:4px 8px; border-radius:4px; font-weight:bold; color:var(--primary-green);">${u.accessCode || '-'}</span>
+                            <button class="btn-copy" onclick="copyToClipboard('${u.accessCode}')">نسخ</button>
+                        </td>
+                        <td>${u.status === 'active' ? '<span style="color:green">نشط</span>' : '<span style="color:red">موقوف</span>'}</td>
+                        <td>
+                            <button class="btn-sm btn-profile" onclick='openProfile("${u.id}")'>الملف</button>
+                            <button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>
+                            <button class="btn-sm btn-qr" onclick='showQRCode("${u.id}")'>باركود</button>
+                            <button class="btn-sm btn-delete" onclick='deleteEmployee("${u.id}")'>حذف</button>
+                        </td>
                     </tr>`;
             });
         }
@@ -846,15 +570,8 @@
         };
 
         window.deleteEmployee = async (docId) => {
-            const employee = allUsersDict[docId];
-            const employeeName = employee?.fullName || docId;
-            if (!confirm(`تأكيد حذف سجل المسعف: ${employeeName}؟\n\nسيُحذف سجل المسعف ورمز دخوله من users نهائياً. لن تُحذف التسجيلات أو الشهادات التاريخية المرتبطة به.`)) return;
-            try {
-                await deleteDoc(doc(db, 'users', docId));
-                showToast('تم حذف سجل المسعف. بقيت سجلاته التاريخية محفوظة.');
-            } catch (error) {
-                console.error('Delete employee failed:', error);
-                showToast(error.message || 'تعذر حذف سجل المسعف. تحقق من صلاحية المشرف العام.', true);
+            if(confirm(`هل أنت متأكد من حذف هذا المسعف نهائياً؟`)) {
+                try { await deleteDoc(doc(db, "users", docId)); showToast('تم الحذف'); } catch(e) { showToast('خطأ في الحذف', true); }
             }
         };
 
@@ -873,6 +590,7 @@
             document.getElementById('editEmpDocId').value = docId; 
             document.getElementById('editEmpName').value = emp.fullName || ''; 
             document.getElementById('editEmpId').value = emp.employeeId || '';
+            document.getElementById('editEmpCode').value = emp.accessCode || ''; 
             document.getElementById('editEmpGov').value = emp.governorate || 'مسقط';
             document.getElementById('editEmpRank').value = emp.rank || 'جندي'; 
             document.getElementById('editEmpJob').value = emp.jobTitle || 'فني طوارئ طبية'; 
@@ -888,6 +606,8 @@
                 const newId = document.getElementById('editEmpId').value;
                 try {
                     await updateDoc(doc(db, "users", docId), { 
+                        employeeId: newId, 
+                        accessCode: document.getElementById('editEmpCode').value, 
                         fullName: document.getElementById('editEmpName').value, 
                         governorate: document.getElementById('editEmpGov').value,
                         rank: document.getElementById('editEmpRank').value, 
@@ -903,7 +623,7 @@
             const emp = allUsersDict[docId]; if(!emp) return;
             document.getElementById('qrEmployeeName').innerText = `${emp.rank} / ${emp.fullName}`;
             const qrContainer = document.getElementById('qrcode'); qrContainer.innerHTML = '';
-            new QRCode(qrContainer, { text: `EMS Courses\nالرقم العسكري: ${emp.employeeId}\nبوابة المسعف: ${location.origin}/index.html`, width: 200, height: 200, colorDark : "#183f34", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
+            new QRCode(qrContainer, { text: `كود الدخول: ${emp.accessCode}\nالرقم: ${emp.employeeId}`, width: 200, height: 200, colorDark : "#3b4d3a", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
             document.getElementById('qrModal').style.display = 'flex';
         };
 
