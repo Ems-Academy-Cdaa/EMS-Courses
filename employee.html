@@ -92,284 +92,81 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, doc, getDoc, setDoc, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE",
-            authDomain: "ems-courses-3f90d.firebaseapp.com",
-            projectId: "ems-courses-3f90d",
-            storageBucket: "ems-courses-3f90d.firebasestorage.app",
-            messagingSenderId: "164619640421",
-            appId: "1:164619640421:web:94342aa932d996e415308c"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        let currentUser = null;
-        let currentCourseToDecline = null;
-        let myRegistrations = {};
-        let coursesCache = [];
-        let unsubscribeRegistrations = null;
-        const unsubscribeListeners = [];
+        const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+        let currentUser = null; let currentCourseToDecline = null; let myRegistrations = {};
 
         function showToast(message, isError = false) {
-            const toast = document.getElementById('toast');
-            toast.innerText = message;
-            toast.style.background = isError ? 'var(--danger)' : 'var(--primary-green)';
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
+            const toast = document.getElementById('toast'); toast.innerText = message; toast.style.background = isError ? 'var(--danger)' : 'var(--primary-green)';
+            toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
         }
-
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, char => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[char]);
-        }
-
-        function clearEmployeeSession() {
-            localStorage.removeItem('employeeId');
-            localStorage.removeItem('accessCode');
-        }
-
-        function showLoginError(message) {
-            const loading = document.getElementById('loadingScreen');
-            loading.style.color = 'var(--danger)';
-            loading.innerText = message;
-        }
-
-        function stopListeners() {
-            unsubscribeListeners.forEach(unsubscribe => {
-                try { unsubscribe(); } catch (_) {}
-            });
-            unsubscribeListeners.length = 0;
-            if (unsubscribeRegistrations) {
-                unsubscribeRegistrations();
-                unsubscribeRegistrations = null;
-            }
-        }
-
-        window.switchTab = (tabId, element) => {
-            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(tabId).style.display = 'block';
-            element.classList.add('active');
-        };
+        window.switchTab = (tabId, element) => { document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none'); document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active')); document.getElementById(tabId).style.display = 'block'; element.classList.add('active'); };
 
         async function checkAuth() {
-            const empId = localStorage.getItem('employeeId');
-            const savedCode = localStorage.getItem('accessCode');
-            if (!empId || !savedCode) {
-                clearEmployeeSession();
-                window.location.replace('index.html');
-                return;
-            }
-
+            const empId = localStorage.getItem('employeeId'); if (!empId) { window.location.href = 'index.html'; return; }
             try {
-                const userDoc = await getDoc(doc(db, 'users', empId));
-                if (!userDoc.exists()) {
-                    clearEmployeeSession();
-                    window.location.replace('index.html');
-                    return;
-                }
-
-                const data = userDoc.data();
-                if (data.status === 'inactive') {
-                    clearEmployeeSession();
-                    showLoginError('هذا الحساب موقوف. سيتم تحويلك إلى صفحة الدخول.');
-                    setTimeout(() => window.location.replace('index.html'), 1200);
-                    return;
-                }
-
-                // Re-check the code so a code changed by administration invalidates an old browser session.
-                if (String(data.accessCode ?? '') !== String(savedCode)) {
-                    clearEmployeeSession();
-                    showLoginError('رمز الدخول غير صالح أو تم تغييره. يرجى تسجيل الدخول مجدداً.');
-                    setTimeout(() => window.location.replace('index.html'), 1600);
-                    return;
-                }
-
-                currentUser = { id: empId, ...data };
-                document.getElementById('displayName').innerText = currentUser.fullName || empId;
-                document.getElementById('displayJob').innerText = [currentUser.rank, currentUser.jobTitle, currentUser.governorate].filter(Boolean).join(' - ');
-                document.getElementById('loadingScreen').style.display = 'none';
-                document.getElementById('mainInterface').style.display = 'block';
-                loadCertificates();
-                loadMyRegistrations();
-                loadCourses();
-            } catch (error) {
-                console.error('Employee authentication check failed:', error);
-                if (error.code === 'permission-denied') {
-                    showLoginError('تعذر التحقق من الحساب بسبب صلاحيات Firestore. يرجى التواصل مع مسؤول النظام.');
-                } else if (error.code === 'unavailable') {
-                    showLoginError('لا يمكن الاتصال بالخدمة حالياً. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.');
-                } else {
-                    showLoginError('تعذر التحقق من بيانات الدخول. (' + (error.code || 'خطأ غير معروف') + ')');
-                }
-            }
+                const userDoc = await getDoc(doc(db, "users", empId));
+                if (userDoc.exists()) {
+                    const data = userDoc.data();
+                    if(data.status === 'inactive') { localStorage.clear(); alert("هذا الحساب موقوف."); window.location.href = 'index.html'; return; }
+                    currentUser = { id: empId, ...data };
+                    document.getElementById('loadingScreen').style.display = 'none'; document.getElementById('mainInterface').style.display = 'block';
+                    document.getElementById('displayName').innerText = currentUser.fullName;
+                    // عرض الرتبة والمحافظة
+                    document.getElementById('displayJob').innerText = `${currentUser.rank} - ${currentUser.jobTitle} | ${currentUser.governorate || ''}`;
+                    loadCertificates(); loadMyRegistrations();
+                } else { localStorage.clear(); window.location.href = 'index.html'; }
+            } catch (error) { localStorage.clear(); window.location.href = 'index.html'; }
         }
-
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            stopListeners();
-            clearEmployeeSession();
-            window.location.replace('index.html');
-        });
-
-        function handleSnapshotError(error, sectionName) {
-            console.error('Firestore listener error - ' + sectionName + ':', error);
-            if (error.code === 'permission-denied') {
-                showToast('لا توجد صلاحية لعرض ' + sectionName + '. راجع إعدادات Firestore.', true);
-            } else if (error.code === 'unavailable') {
-                showToast('تعذر الاتصال بالخادم. تحقق من الإنترنت.', true);
-            } else {
-                showToast('تعذر تحميل ' + sectionName + ': ' + (error.message || error.code), true);
-            }
-        }
+        checkAuth();
+        document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.clear(); window.location.href = 'index.html'; });
 
         function loadCertificates() {
-            const certQuery = query(collection(db, 'certificates'), where('userId', '==', currentUser.id));
-            const unsubscribe = onSnapshot(certQuery, snapshot => {
-                const container = document.getElementById('certsContainer');
-                container.innerHTML = '';
-                if (snapshot.empty) {
-                    container.innerHTML = '<p style="color:#666;">لا توجد تصاريح صادرة لك حتى الآن.</p>';
-                    return;
-                }
-
+            onSnapshot(query(collection(db, "certificates"), where("userId", "==", currentUser.id)), (snapshot) => {
+                const container = document.getElementById('certsContainer'); container.innerHTML = '';
+                if (snapshot.empty) { container.innerHTML = '<p style="color: #666;">لا توجد تصاريح صادرة لك حتى الآن.</p>'; return; }
                 const today = new Date();
-                snapshot.forEach(docSnap => {
-                    const cert = docSnap.data();
-                    const expiry = cert.expiryDate ? new Date(cert.expiryDate) : null;
-                    const diffDays = expiry && !Number.isNaN(expiry.getTime())
-                        ? Math.ceil((expiry - today) / 86400000) : null;
-                    let cardClass = '', badgeClass = 'bg-success', statusText = 'سارية';
-                    let daysText = diffDays === null ? 'تاريخ الانتهاء غير محدد' : `متبقي ${diffDays} يوم`;
-                    if (diffDays !== null && diffDays < 0) {
-                        cardClass = 'danger'; badgeClass = 'bg-danger'; statusText = 'منتهية';
-                        daysText = `انتهت منذ ${Math.abs(diffDays)} يوم`;
-                    } else if (diffDays !== null && diffDays <= 90) {
-                        cardClass = 'warning'; badgeClass = 'bg-warning'; statusText = 'تنتهي قريباً';
-                    }
-                    const daysColor = diffDays === null ? '#666' : (diffDays < 0 ? 'var(--danger)' : (diffDays <= 90 ? 'var(--warning)' : 'var(--success)'));
-                    container.insertAdjacentHTML('beforeend', `
-                        <div class="cert-card ${cardClass}">
-                            <div class="cert-title">${escapeHtml(cert.type)} <span class="cert-badge ${badgeClass}">${statusText}</span></div>
-                            <div class="cert-details"><span>إصدار:</span><span>${escapeHtml(cert.issueDate)}</span></div>
-                            <div class="cert-details"><span>انتهاء:</span><span>${escapeHtml(cert.expiryDate)}</span></div>
-                            <div class="cert-days" style="color:${daysColor}">${daysText}</div>
-                            <a href="certificate.html?id=${encodeURIComponent(docSnap.id)}" target="_blank" rel="noopener" class="btn-view-cert">🖨️ عرض الشهادة</a>
-                        </div>`);
+                snapshot.forEach((docSnap) => {
+                    const cert = docSnap.data(); const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                    let cardClass = '', badgeClass = 'bg-success', statusText = 'سارية', daysText = `متبقي ${diffDays} يوم`;
+                    if (diffDays < 0) { cardClass = 'danger'; badgeClass = 'bg-danger'; statusText = 'منتهية'; daysText = `انتهت منذ ${Math.abs(diffDays)} يوم`; }
+                    else if (diffDays <= 90) { cardClass = 'warning'; badgeClass = 'bg-warning'; statusText = 'تنتهي قريباً'; }
+                    container.innerHTML += `<div class="cert-card ${cardClass}"><div class="cert-title">${cert.type} <span class="cert-badge ${badgeClass}">${statusText}</span></div><div class="cert-details"><span>إصدار:</span><span>${cert.issueDate}</span></div><div class="cert-details"><span>انتهاء:</span><span>${cert.expiryDate}</span></div><div class="cert-days" style="color: ${diffDays < 0 ? 'var(--danger)' : (diffDays <= 90 ? 'var(--warning)' : 'var(--success)')}">${daysText}</div><a href="certificate.html?id=${docSnap.id}" target="_blank" class="btn-view-cert">🖨️ عرض الشهادة</a></div>`;
                 });
-            }, error => handleSnapshotError(error, 'الشهادات والتصاريح'));
-            unsubscribeListeners.push(unsubscribe);
+            });
         }
 
-        function loadMyRegistrations() {
-            const registrationsQuery = query(collection(db, 'registrations'), where('userId', '==', currentUser.id));
-            unsubscribeRegistrations = onSnapshot(registrationsQuery, snapshot => {
-                myRegistrations = {};
-                snapshot.forEach(regDoc => {
-                    const registration = regDoc.data();
-                    if (registration.courseId) myRegistrations[registration.courseId] = registration;
-                });
-                renderCourses();
-            }, error => handleSnapshotError(error, 'سجل الدورات'));
-        }
+        function loadMyRegistrations() { onSnapshot(query(collection(db, "registrations"), where("userId", "==", currentUser.id)), (snapshot) => { myRegistrations = {}; snapshot.forEach(doc => { myRegistrations[doc.data().courseId] = doc.data(); }); loadCourses(); }); }
 
         function loadCourses() {
-            const coursesQuery = query(collection(db, 'courses'), orderBy('createdAt', 'desc'));
-            const unsubscribe = onSnapshot(coursesQuery, snapshot => {
-                coursesCache = snapshot.docs.map(courseDoc => ({ id: courseDoc.id, ...courseDoc.data() }));
-                renderCourses();
-            }, error => handleSnapshotError(error, 'الدورات المتاحة'));
-            unsubscribeListeners.push(unsubscribe);
-        }
-
-        function renderCourses() {
-            const availContainer = document.getElementById('availableCoursesContainer');
-            const archContainer = document.getElementById('archivedCoursesContainer');
-            if (!availContainer || !archContainer) return;
-            availContainer.innerHTML = '';
-            archContainer.innerHTML = '';
-            let availCount = 0, archCount = 0;
-
-            coursesCache.forEach(course => {
-                const courseId = course.id;
-                const reg = myRegistrations[courseId];
-                const cardHTML = `
-                    <div class="course-header">
-                        <div class="course-title">${escapeHtml(course.type)}</div>
-                        <div class="course-badge">${escapeHtml(course.code)}</div>
-                    </div>
-                    <div class="course-details">
-                        <div>📅 من ${escapeHtml(course.startDate)} إلى ${escapeHtml(course.endDate)}</div>
-                        <div>⏰ ${escapeHtml(course.time)}</div>
-                        <div>📍 ${escapeHtml(course.location)}</div>
-                        <div>👨‍🏫 ${escapeHtml(course.instructor)}</div>
-                    </div>`;
-
-                if (reg) {
-                    archCount++;
-                    const statusHTML = reg.status === 'confirmed'
-                        ? '<div class="status-badge status-confirmed">✔ تم تأكيد الحضور</div>'
-                        : `<div class="status-badge status-declined">✖ معتذر (${escapeHtml(reg.reason || '')})</div>`;
-                    archContainer.insertAdjacentHTML('beforeend', `<div class="course-card" style="opacity:.8;">${cardHTML}${statusHTML}</div>`);
-                } else {
-                    availCount++;
-                    const safeId = escapeHtml(courseId);
-                    const actionsHTML = `<div class="actions"><button class="btn btn-confirm" onclick="confirmCourse('${safeId}')">✔ أؤكد حضوري</button><button class="btn btn-decline" onclick="openDeclineModal('${safeId}')">✖ أعتذر</button></div>`;
-                    availContainer.insertAdjacentHTML('beforeend', `<div class="course-card">${cardHTML}${actionsHTML}</div>`);
-                }
+            onSnapshot(query(collection(db, "courses"), orderBy("createdAt", "desc")), (snapshot) => {
+                const availContainer = document.getElementById('availableCoursesContainer'); const archContainer = document.getElementById('archivedCoursesContainer');
+                availContainer.innerHTML = ''; archContainer.innerHTML = ''; let availCount = 0, archCount = 0;
+                snapshot.forEach((courseDoc) => {
+                    const course = courseDoc.data(); const courseId = courseDoc.id; const reg = myRegistrations[courseId];
+                    let cardHTML = `<div class="course-header"><div class="course-title">${course.type}</div><div class="course-badge">${course.code}</div></div><div class="course-details"><div>📅 من ${course.startDate} إلى ${course.endDate}</div><div>⏰ ${course.time}</div><div>📍 ${course.location}</div><div>👨‍🏫 ${course.instructor}</div></div>`;
+                    if (reg) {
+                        archCount++; let statusHTML = reg.status === 'confirmed' ? `<div class="status-badge status-confirmed">✔ تم تأكيد الحضور</div>` : `<div class="status-badge status-declined">✖ معتذر (${reg.reason || ''})</div>`;
+                        archContainer.innerHTML += `<div class="course-card" style="opacity: 0.8;">${cardHTML} ${statusHTML}</div>`;
+                    } else {
+                        availCount++; let actionsHTML = `<div class="actions"><button class="btn btn-confirm" onclick="confirmCourse('${courseId}')">✔ أؤكد حضوري</button><button class="btn btn-decline" onclick="openDeclineModal('${courseId}')">✖ أعتذر</button></div>`;
+                        availContainer.innerHTML += `<div class="course-card">${cardHTML} ${actionsHTML}</div>`;
+                    }
+                });
+                if (availCount === 0) availContainer.innerHTML = '<p style="text-align:center; color:#666;">لا توجد دورات متاحة حالياً.</p>';
+                if (archCount === 0) archContainer.innerHTML = '<p style="text-align:center; color:#666;">لم تقم بأي إجراء بعد.</p>';
             });
-
-            if (availCount === 0) availContainer.innerHTML = '<p style="text-align:center;color:#666;">لا توجد دورات متاحة حالياً.</p>';
-            if (archCount === 0) archContainer.innerHTML = '<p style="text-align:center;color:#666;">لم تقم بأي إجراء بعد.</p>';
         }
 
-        window.confirmCourse = async courseId => {
-            if (!currentUser) return;
-            try {
-                await setDoc(doc(db, 'registrations', `${courseId}_${currentUser.id}`), {
-                    courseId, userId: currentUser.id, status: 'confirmed', updatedAt: serverTimestamp()
-                });
-                showToast('تم تأكيد حضورك بنجاح.');
-            } catch (error) {
-                console.error('Confirm course failed:', error);
-                showToast(error.code === 'permission-denied' ? 'لا توجد صلاحية لتأكيد الحضور.' : 'تعذر تسجيل التأكيد: ' + (error.message || error.code), true);
-            }
+        window.confirmCourse = async (courseId) => {
+            try { await setDoc(doc(db, "registrations", `${courseId}_${currentUser.id}`), { courseId, userId: currentUser.id, status: 'confirmed', updatedAt: serverTimestamp() }); showToast('تم التأكيد!'); } catch (error) { showToast('خطأ: ' + error.message, true); }
         };
-
-        window.openDeclineModal = courseId => {
-            currentCourseToDecline = courseId;
-            document.getElementById('declineModal').style.display = 'flex';
-        };
-
-        document.getElementById('cancelDecline').addEventListener('click', () => {
-            document.getElementById('declineModal').style.display = 'none';
-            currentCourseToDecline = null;
-        });
-
+        window.openDeclineModal = (courseId) => { currentCourseToDecline = courseId; document.getElementById('declineModal').style.display = 'flex'; };
+        document.getElementById('cancelDecline').addEventListener('click', () => document.getElementById('declineModal').style.display = 'none');
         document.getElementById('confirmDecline').addEventListener('click', async () => {
-            if (!currentCourseToDecline || !currentUser) return;
-            const courseId = currentCourseToDecline;
-            try {
-                await setDoc(doc(db, 'registrations', `${courseId}_${currentUser.id}`), {
-                    courseId,
-                    userId: currentUser.id,
-                    status: 'declined',
-                    reason: document.getElementById('declineReason').value,
-                    note: document.getElementById('declineNote').value.trim(),
-                    updatedAt: serverTimestamp()
-                });
-                showToast('تم تسجيل اعتذارك.');
-                document.getElementById('declineModal').style.display = 'none';
-                document.getElementById('declineNote').value = '';
-                currentCourseToDecline = null;
-            } catch (error) {
-                console.error('Decline course failed:', error);
-                showToast(error.code === 'permission-denied' ? 'لا توجد صلاحية لتسجيل الاعتذار.' : 'تعذر تسجيل الاعتذار: ' + (error.message || error.code), true);
-            }
+            if(!currentCourseToDecline) return;
+            try { await setDoc(doc(db, "registrations", `${currentCourseToDecline}_${currentUser.id}`), { courseId: currentCourseToDecline, userId: currentUser.id, status: 'declined', reason: document.getElementById('declineReason').value, note: document.getElementById('declineNote').value, updatedAt: serverTimestamp() }); showToast('تم تسجيل اعتذارك'); document.getElementById('declineModal').style.display = 'none'; } catch (error) { showToast('خطأ: ' + error.message, true); }
         });
-
-        checkAuth();
     </script>
 </body>
 </html>
