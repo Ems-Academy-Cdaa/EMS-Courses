@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مركز القيادة والتحكم - غرفة العمليات</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <!-- مكتبة الرسوم البيانية Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <style>
@@ -30,7 +29,10 @@
         .header-brand img { height: 50px; background: white; padding: 5px; border-radius: 8px;}
         .header-brand h1 { font-size: 22px; font-weight: 800; color: var(--accent-gold); letter-spacing: 1px;}
         .header-info { display: flex; align-items: center; gap: 20px; }
-        .clock { font-size: 22px; font-weight: 700; color: var(--text-light); font-variant-numeric: tabular-nums; background: rgba(255,255,255,0.05); padding: 5px 15px; border-radius: 8px;}
+        .user-info { display: flex; flex-direction: column; text-align: left; margin-left: 20px; }
+        .user-info .name { font-size: 15px; font-weight: 700; color: var(--text-light); }
+        .user-info .role { font-size: 12px; color: var(--accent-gold); }
+        .clock { font-size: 22px; font-weight: 700; color: var(--text-light); font-variant-numeric: tabular-nums; background: rgba(255,255,255,0.05); padding: 8px 15px; border-radius: 8px;}
         .btn-exit { background: var(--accent-red); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: bold; text-decoration: none; transition: 0.3s;}
         .btn-exit:hover { background: #b91c1c; }
 
@@ -110,8 +112,12 @@
             <h1>مركز القيادة والتحكم | غرفة العمليات</h1>
         </div>
         <div class="header-info">
+            <div class="user-info">
+                <span class="name" id="opsUserName">-</span>
+                <span class="role">غرفة العمليات</span>
+            </div>
             <div class="clock" id="liveClock">--:--:--</div>
-            <button class="btn-exit" onclick="window.location.href='index.html'">خروج آمن</button>
+            <button class="btn-exit" id="logoutBtn">خروج آمن</button>
         </div>
     </header>
 
@@ -124,7 +130,7 @@
             <button class="tab-btn" onclick="switchTab('eventsTab', this)">🎤 المؤتمرات والورش</button>
         </div>
 
-        <!-- 1. نظرة عامة (الأهم) -->
+        <!-- 1. نظرة عامة -->
         <div id="overviewTab" class="tab-content active">
             <div class="stats-grid">
                 <div class="stat-card blue"><h3>إجمالي المسعفين</h3><div class="value" id="totalEmployees">0</div></div>
@@ -151,8 +157,8 @@
             <input type="text" id="searchReadiness" class="search-bar" placeholder="🔍 ابحث عن مسعف بالاسم أو الرقم العسكري...">
             <div class="table-responsive">
                 <table>
-                    <thead><tr><th>الرقم العسكري</th><th>الاسم</th><th>الرتبة</th><th>ACLS</th><th>BLS</th><th>PHTLS</th><th>حالة الجاهزية</th></tr></thead>
-                    <tbody id="readinessTableBody"><tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                    <thead><tr><th>الرقم العسكري</th><th>الاسم</th><th>الرتبة</th><th>المحافظة</th><th>ACLS</th><th>BLS</th><th>PHTLS</th><th>حالة الجاهزية</th></tr></thead>
+                    <tbody id="readinessTableBody"><tr><td colspan="8" style="text-align:center;">جاري التحميل...</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -175,6 +181,28 @@
         const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
         const app = initializeApp(firebaseConfig); const db = getFirestore(app);
 
+        // ================ التحقق من الجلسة ================
+        const userId = localStorage.getItem('userId');
+        const userRole = localStorage.getItem('userRole');
+        const userFullName = localStorage.getItem('userFullName');
+
+        if (!userId || (userRole !== 'operations' && userRole !== 'admin')) {
+            alert('يرجى تسجيل الدخول أولاً.');
+            window.location.href = 'index.html';
+        } else {
+            const nameEl = document.getElementById('opsUserName');
+            if (nameEl) nameEl.innerText = userFullName || 'غرفة العمليات';
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userFullName');
+            localStorage.removeItem('userRank');
+            localStorage.removeItem('accessCode');
+            window.location.href = 'index.html';
+        });
+
         // الساعة الحية
         setInterval(() => { 
             document.getElementById('liveClock').innerText = new Date().toLocaleTimeString('ar-OM', { hour12: false }); 
@@ -193,9 +221,13 @@
 
         // 1. تحميل البيانات من Firebase
         onSnapshot(collection(db, "users"), (snapshot) => { 
-            allUsers = {}; 
-            snapshot.forEach(doc => allUsers[doc.id] = doc.data()); 
-            document.getElementById('totalEmployees').innerText = snapshot.size; 
+            allUsers = {}; let empCount = 0;
+            snapshot.forEach(doc => {
+                allUsers[doc.id] = doc.data();
+                // لا نحسب المشرفين والعمليات ضمن إجمالي المسعفين
+                if (!doc.data().role || doc.data().role === 'employee') empCount++;
+            }); 
+            document.getElementById('totalEmployees').innerText = empCount; 
             renderReadinessTable(); 
         });
 
@@ -229,7 +261,7 @@
             const today = new Date();
             snapshot.forEach(doc => {
                 const cert = doc.data(); 
-                allCertificates.push(cert);
+                allCertificates.push({ id: doc.id, ...cert });
                 const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
                 if (diffDays < 0) expired++; 
                 else if (diffDays <= 90) warning++; 
@@ -242,28 +274,19 @@
             updateCertsChart(valid, warning, expired);
         });
 
-        // 2. الرسوم البيانية (Charts)
+        // 2. الرسوم البيانية
         function updateCertsChart(valid, warning, expired) {
             const ctx = document.getElementById('certsChart').getContext('2d');
             if (certsChartInstance) certsChartInstance.destroy();
-            
             certsChartInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
                     labels: ['سارية', 'تنتهي قريباً', 'منتهية'],
-                    datasets: [{
-                        data: [valid, warning, expired],
-                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
-                        borderColor: '#1e293b',
-                        borderWidth: 3,
-                        hoverOffset: 10
-                    }]
+                    datasets: [{ data: [valid, warning, expired], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'], borderColor: '#1e293b', borderWidth: 3, hoverOffset: 10 }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { family: 'Tajawal', size: 14 }, padding: 20 } }
-                    },
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { family: 'Tajawal', size: 14 }, padding: 20 } } },
                     cutout: '70%'
                 }
             });
@@ -272,29 +295,17 @@
         function updateCoursesChart() {
             const ctx = document.getElementById('coursesChart').getContext('2d');
             const coursesByType = {};
-            Object.values(allCourses).forEach(c => {
-                coursesByType[c.type] = (coursesByType[c.type] || 0) + 1;
-            });
-
+            Object.values(allCourses).forEach(c => { coursesByType[c.type] = (coursesByType[c.type] || 0) + 1; });
             if (coursesChartInstance) coursesChartInstance.destroy();
-            
             coursesChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: Object.keys(coursesByType),
-                    datasets: [{
-                        label: 'عدد الدورات',
-                        data: Object.values(coursesByType),
-                        backgroundColor: '#3b82f6',
-                        borderRadius: 8,
-                        barThickness: 40
-                    }]
+                    datasets: [{ label: 'عدد الدورات', data: Object.values(coursesByType), backgroundColor: '#3b82f6', borderRadius: 8, barThickness: 40 }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
+                    plugins: { legend: { display: false } },
                     scales: {
                         y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: '#334155' } },
                         x: { ticks: { color: '#94a3b8', font: { family: 'Tajawal' } }, grid: { display: false } }
@@ -311,6 +322,8 @@
             const term = filterText.toLowerCase();
             
             for (const [uid, user] of Object.entries(allUsers)) {
+                // نستثني المشرفين والعمليات من جدول الجاهزية
+                if (user.role && user.role !== 'employee') continue;
                 if (term && !user.fullName?.toLowerCase().includes(term) && !user.employeeId?.includes(term)) continue;
                 
                 const userCerts = allCertificates.filter(c => c.userId === uid);
@@ -337,13 +350,14 @@
                         <td><strong>${user.employeeId || '-'}</strong></td>
                         <td>${user.fullName || '-'}</td>
                         <td>${user.rank || '-'}</td>
+                        <td>${user.governorate || '-'}</td>
                         <td>${acls.badge}</td>
                         <td>${bls.badge}</td>
                         <td>${phtls.badge}</td>
                         <td>${readinessBadge}</td>
                     </tr>`;
             }
-            if (tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
+            if (tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
         }
         document.getElementById('searchReadiness').addEventListener('input', (e) => renderReadinessTable(e.target.value.trim()));
 
@@ -351,7 +365,7 @@
         function renderCourses() {
             const grid = document.getElementById('operationsGridCourses'); 
             grid.innerHTML = '';
-            if (Object.keys(allCourses).length === 0) { grid.innerHTML = '<p style="color: var(--text-muted);">لا توجد دورات مسجلة حالياً.</p>'; return; }
+            if (Object.keys(allCourses).length === 0) { grid.innerHTML = '<p style="color: var(--text-muted); padding: 20px;">لا توجد دورات مسجلة حالياً.</p>'; return; }
             
             for (const [courseId, course] of Object.entries(allCourses)) {
                 const confirmedCount = (allRegistrations[courseId] || []).filter(r => r.status === 'confirmed').length;
@@ -384,7 +398,7 @@
         function renderEvents() {
             const grid = document.getElementById('operationsGridEvents'); 
             grid.innerHTML = '';
-            if (Object.keys(allEvents).length === 0) { grid.innerHTML = '<p style="color: var(--text-muted);">لا توجد مؤتمرات أو ورش مسجلة حالياً.</p>'; return; }
+            if (Object.keys(allEvents).length === 0) { grid.innerHTML = '<p style="color: var(--text-muted); padding: 20px;">لا توجد مؤتمرات أو ورش مسجلة حالياً.</p>'; return; }
             
             Object.values(allEvents).forEach(ev => {
                 const teamsCount = (ev.teams || []).length;
