@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول - نظام إدارة التدريب</title>
+    <title>بوابة الدخول الموحدة - نظام إدارة التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* اللون المطلوب 151-141-92 */
             --main-color: rgb(151, 141, 92); 
             --main-dark: rgb(110, 100, 65); 
             --text-dark: #2c3e50;
@@ -20,11 +19,10 @@
             display: flex;
             background-color: var(--bg-light);
             margin: 0;
-            /* إزالة التصغير في الجوال */
             -webkit-text-size-adjust: 100%; 
         }
 
-        /* القسم الأيمن: الهوية المؤسسية (يختفي في الجوال) */
+        /* القسم الأيمن: الهوية المؤسسية */
         .brand-section {
             flex: 1;
             background: linear-gradient(135deg, var(--main-color) 0%, var(--main-dark) 100%);
@@ -85,9 +83,8 @@
 
         .login-box {
             width: 100%;
-            /* تكبير العرض ليكون واضحاً في الجوال */
             max-width: 450px; 
-            padding: 45px 35px;
+            padding: 35px 30px;
             background: white;
             border-radius: 24px;
             box-shadow: 0 20px 50px rgba(0,0,0,0.1);
@@ -96,28 +93,63 @@
             position: relative; z-index: 2;
         }
 
-        .mobile-logo { display: none; text-align: center; margin-bottom: 25px; }
-        .mobile-logo img { height: 100px; }
+        .mobile-logo { display: none; text-align: center; margin-bottom: 20px; }
+        .mobile-logo img { height: 90px; background: white; padding: 10px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
 
         .login-box h2 {
-            color: var(--main-dark); font-size: 32px; font-weight: 800;
-            margin-bottom: 35px; text-align: center;
+            color: var(--main-dark); font-size: 26px; font-weight: 800;
+            margin-bottom: 25px; text-align: center;
         }
 
-        .form-group { margin-bottom: 25px; text-align: right; }
+        /* تصميم التبويبات (Tabs) للأدوار */
+        .role-tabs {
+            display: flex;
+            background: #f1f1f1;
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 25px;
+            gap: 5px;
+        }
+
+        .role-tab {
+            flex: 1;
+            padding: 10px 5px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.3s ease;
+            border: none;
+            background: transparent;
+        }
+
+        .role-tab.active {
+            background: white;
+            color: var(--main-dark);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .role-tab:hover:not(.active) {
+            color: var(--main-color);
+        }
+
+        /* حقول الإدخال */
+        .form-group { margin-bottom: 20px; text-align: right; }
 
         .form-group label {
-            display: block; margin-bottom: 10px; color: #444;
-            font-weight: 700; font-size: 16px;
+            display: block; margin-bottom: 8px; color: #444;
+            font-weight: 700; font-size: 15px;
         }
 
         .form-control {
             width: 100%; 
-            padding: 16px; /* تكبير المساحة الداخلية */
+            padding: 14px; 
             border: 2px solid #e0e0e0; 
             border-radius: 12px;
             font-family: inherit; 
-            font-size: 18px; /* تكبير الخط */
+            font-size: 16px; 
             transition: all 0.3s ease; 
             background: #f9f9f9;
         }
@@ -129,11 +161,11 @@
 
         .btn-login {
             width: 100%; 
-            padding: 18px; /* تكبير زر الدخول */
+            padding: 16px; 
             background-color: var(--main-dark);
             color: white; border: none; border-radius: 12px;
-            cursor: pointer; font-size: 20px; font-weight: 700;
-            margin-top: 15px; transition: all 0.3s ease;
+            cursor: pointer; font-size: 18px; font-weight: 700;
+            margin-top: 10px; transition: all 0.3s ease;
             display: flex; justify-content: center; align-items: center; gap: 10px;
         }
 
@@ -143,38 +175,33 @@
             box-shadow: 0 10px 20px rgba(151, 141, 92, 0.3);
         }
 
-        #message { margin-top: 20px; font-weight: 700; font-size: 16px; text-align: center; }
+        #message { margin-top: 15px; font-weight: 700; font-size: 15px; text-align: center; }
 
-        .admin-link {
-            margin-top: 30px; display: block; font-size: 15px;
-            color: #777; cursor: pointer; text-align: center; transition: 0.3s; text-decoration: none;
-        }
-        .admin-link:hover { color: var(--main-dark); text-decoration: underline; }
+        /* إخفاء وإظهار النماذج */
+        .login-form-container { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .login-form-container.active { display: block; }
 
         @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         /* التجاوب مع الجوال */
         @media (max-width: 900px) {
             body {
                 flex-direction: column;
-                /* تعبئة الخلفية باللون المطلوب */
                 background: linear-gradient(135deg, var(--main-color) 0%, var(--main-dark) 100%);
                 padding: 20px 15px;
             }
             .brand-section { display: none; }
-            .login-section { background: transparent; padding: 0; flex: none; width: 100%; margin-top: 20px; margin-bottom: 20px;}
+            .login-section { background: transparent; padding: 0; flex: none; width: 100%; margin-top: 10px; margin-bottom: 20px;}
             .login-box { 
                 box-shadow: 0 25px 60px rgba(0,0,0,0.3); 
-                padding: 35px 25px; /* تحسين المساحة في الجوال */
+                padding: 30px 20px; 
                 max-width: 100%;
             }
             .mobile-logo { display: block; }
-            .mobile-logo img {
-                background: white; padding: 10px; border-radius: 15px;
-                box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            }
-            .login-box h2 { font-size: 28px; margin-bottom: 25px; }
+            .login-box h2 { font-size: 24px; margin-bottom: 20px; }
+            .role-tab { font-size: 13px; padding: 10px 2px; }
         }
     </style>
 </head>
@@ -196,9 +223,18 @@
                 <img src="logo.png" alt="الشعار" onerror="this.src='https://via.placeholder.com/100?text=Logo'">
             </div>
 
-            <h2>تسجيل الدخول</h2>
+            <h2>بوابة الدخول الموحدة</h2>
             
-            <div id="empLoginForm">
+            <!-- التبويبات -->
+            <div class="role-tabs">
+                <button class="role-tab active" onclick="switchTab('employee')">مسعف</button>
+                <button class="role-tab" onclick="switchTab('admin')">إدارة</button>
+                <button class="role-tab" onclick="switchTab('supervisor')">مشرف</button>
+                <button class="role-tab" onclick="switchTab('operations')">عمليات</button>
+            </div>
+
+            <!-- نموذج المسعف -->
+            <div id="form-employee" class="login-form-container active">
                 <div class="form-group">
                     <label>الرقم العسكري</label>
                     <input type="text" id="empIdInput" class="form-control" placeholder="أدخل رقمك العسكري" required>
@@ -212,7 +248,8 @@
                 </button>
             </div>
 
-            <div id="adminLoginForm" style="display: none;">
+            <!-- نموذج الإدارة -->
+            <div id="form-admin" class="login-form-container">
                 <div class="form-group">
                     <label>البريد الإلكتروني للإدارة</label>
                     <input type="email" id="adminEmail" class="form-control" placeholder="admin@ems.com">
@@ -226,32 +263,120 @@
                 </button>
             </div>
 
+            <!-- نموذج المشرف -->
+            <div id="form-supervisor" class="login-form-container">
+                <div class="form-group">
+                    <label>البريد الإلكتروني للمشرف</label>
+                    <input type="email" id="supEmail" class="form-control" placeholder="supervisor@ems.com">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="supPassword" class="form-control" placeholder="********">
+                </div>
+                <button class="btn-login" onclick="loginSupervisor()">
+                    <span>دخول المشرف</span> ➜
+                </button>
+            </div>
+
+            <!-- نموذج العمليات -->
+            <div id="form-operations" class="login-form-container">
+                <div class="form-group">
+                    <label>البريد الإلكتروني للعمليات</label>
+                    <input type="email" id="opsEmail" class="form-control" placeholder="operations@ems.com">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="opsPassword" class="form-control" placeholder="********">
+                </div>
+                <button class="btn-login" onclick="loginOperations()">
+                    <span>دخول العمليات</span> ➜
+                </button>
+            </div>
+
             <p id="message"></p>
-            
-            <a class="admin-link" onclick="toggleLogin()">تسجيل دخول الإدارة</a>
         </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
         const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
 
-        window.toggleLogin = () => {
-            const empForm = document.getElementById('empLoginForm');
-            const adminForm = document.getElementById('adminLoginForm');
-            if(empForm.style.display === 'none') { 
-                empForm.style.display = 'block'; adminForm.style.display = 'none'; 
-                document.querySelector('.admin-link').innerText = 'تسجيل دخول الإدارة';
-            } else { 
-                empForm.style.display = 'none'; adminForm.style.display = 'block'; 
-                document.querySelector('.admin-link').innerText = 'رجوع لدخول المسعفين';
+        // دالة تبديل التبويبات
+        window.switchTab = (role) => {
+            // إخفاء كل النماذج
+            document.querySelectorAll('.login-form-container').forEach(el => el.classList.remove('active'));
+            // إزالة التفعيل عن كل التبويبات
+            document.querySelectorAll('.role-tab').forEach(el => el.classList.remove('active'));
+            
+            // إظهار النموذج والتبويب المطلوب
+            document.getElementById(`form-${role}`).classList.add('active');
+            event.target.classList.add('active');
+            
+            // تصفير رسالة الخطأ
+            document.getElementById('message').innerText = '';
+        };
+
+        // دالة مساعدة للتحقق من الصلاحيات وتسجيل الدخول
+        const handleRoleLogin = async (email, pass, requiredRole, redirectPage, btnElement) => {
+            const msg = document.getElementById('message');
+            msg.style.color = 'blue'; msg.innerText = 'جاري التحقق...';
+            
+            // تعطيل الزر مؤقتاً لمنع الضغط المتكرر
+            const originalText = btnElement.innerHTML;
+            btnElement.innerHTML = 'جاري التحقق...';
+            btnElement.disabled = true;
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+                const user = userCredential.user;
+
+                // جلب بيانات المستخدم من Firestore للتحقق من الدور
+                const userDoc = await getDoc(doc(db, "users", user.uid));
+                
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    // التحقق مما إذا كان المستخدم يملك الصلاحية المطلوبة
+                    if (userData.role === requiredRole) {
+                        msg.style.color = 'green'; msg.innerText = 'تم الدخول بنجاح! جاري التحويل...';
+                        localStorage.setItem('userRole', userData.role);
+                        localStorage.setItem('userEmail', user.email);
+                        window.location.href = redirectPage;
+                    } else {
+                        // إذا كان الحساب موجوداً لكن ليس لديه الصلاحية (مثلاً مسعف يحاول دخول الإدارة)
+                        await signOut(auth);
+                        throw new Error("هذا الحساب لا يملك صلاحيات الدخول لهذا القسم.");
+                    }
+                } else {
+                    // في حال لم تكن هناك وثيقة في users، قد يكون هذا حساب إدارة قديم لم يُضف للـ users
+                    // كحل احتياطي: إذا كانت الصفحة المطلوبة admin.html نسمح بالدخول (يمكنك تغيير هذا لاحقاً)
+                    if (requiredRole === 'admin') {
+                        msg.style.color = 'green'; msg.innerText = 'تم الدخول!';
+                        window.location.href = redirectPage;
+                    } else {
+                        await signOut(auth);
+                        throw new Error("لم يتم العثور على صلاحيات لهذا الحساب.");
+                    }
+                }
+            } catch (error) {
+                msg.style.color = 'red';
+                // تحسين رسائل الخطأ
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                    msg.innerText = 'بيانات الدخول غير صحيحة.';
+                } else {
+                    msg.innerText = error.message;
+                }
+            } finally {
+                // إعادة الزر لحالته الأصلية
+                btnElement.innerHTML = originalText;
+                btnElement.disabled = false;
             }
         };
 
+        // 1. دخول المسعف (طريقة مختلفة - بدون Firebase Auth)
         window.loginEmployee = async () => {
             const id = document.getElementById('empIdInput').value.trim();
             const code = document.getElementById('empCodeInput').value.trim();
@@ -277,18 +402,28 @@
             }
         };
 
-        window.loginAdmin = () => {
+        // 2. دخول الإدارة
+        window.loginAdmin = (e) => {
             const email = document.getElementById('adminEmail').value;
             const pass = document.getElementById('adminPassword').value;
-            const msg = document.getElementById('message');
-            msg.style.color = 'blue'; msg.innerText = 'جاري التحقق...';
+            if(!email || !pass) { document.getElementById('message').style.color = 'red'; document.getElementById('message').innerText = 'أدخل البيانات كاملة'; return; }
+            handleRoleLogin(email, pass, 'admin', 'admin.html', e.target);
+        };
 
-            signInWithEmailAndPassword(auth, email, pass).then(() => {
-                msg.style.color = 'green'; msg.innerText = 'تم الدخول!';
-                window.location.href = 'admin.html';
-            }).catch(() => {
-                msg.style.color = 'red'; msg.innerText = 'بيانات الإدارة غير صحيحة';
-            });
+        // 3. دخول المشرف
+        window.loginSupervisor = (e) => {
+            const email = document.getElementById('supEmail').value;
+            const pass = document.getElementById('supPassword').value;
+            if(!email || !pass) { document.getElementById('message').style.color = 'red'; document.getElementById('message').innerText = 'أدخل البيانات كاملة'; return; }
+            handleRoleLogin(email, pass, 'supervisor', 'supervisor.html', e.target);
+        };
+
+        // 4. دخول العمليات
+        window.loginOperations = (e) => {
+            const email = document.getElementById('opsEmail').value;
+            const pass = document.getElementById('opsPassword').value;
+            if(!email || !pass) { document.getElementById('message').style.color = 'red'; document.getElementById('message').innerText = 'أدخل البيانات كاملة'; return; }
+            handleRoleLogin(email, pass, 'operations', 'operations.html', e.target);
         };
     </script>
 </body>
