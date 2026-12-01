@@ -10,7 +10,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
     <style>
-        /* نفس التنسيقات السابقة */
         :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #f4f6f5; --card-bg: #ffffff; --text-dark: #2c3e50; --danger: #d32f2f; --success: #2e7d32; --warning: #ef6c00; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
@@ -28,6 +27,8 @@
         .btn-pass:hover { background: var(--primary-gold); color: white; }
         .btn-supervisor { border-color: #17a2b8; color: #17a2b8; }
         .btn-supervisor:hover { background: #17a2b8; color: white; }
+        .btn-ops { border-color: #6f42c1; color: #6f42c1; }
+        .btn-ops:hover { background: #6f42c1; color: white; }
         
         .mobile-navbar { display: none; background: var(--primary-green); color: white; padding: 15px; justify-content: space-between; align-items: center; }
         .menu-toggle { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
@@ -135,25 +136,27 @@
         <div class="sidebar-menu">
             <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
             <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
+            <div class="menu-item" onclick="switchTab('events', this)"><span>🎤</span> المؤتمرات والورش</div> <!-- جديد -->
             <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
             <div class="menu-item" onclick="switchTab('reports', this)"><span>📑</span> التقارير والسجلات</div>
             <div class="menu-item" onclick="switchTab('settings', this)"><span>⚙️</span> الإعدادات وإدارة البيانات</div>
-            <div class="menu-item" onclick="window.location.href='operations.html'"><span>📺</span> غرفة العمليات</div>
         </div>
         <div class="sidebar-footer">
-            <button class="btn-logout btn-supervisor" onclick="window.location.href='supervisor.html'">دخول المشرفين</button>
+            <button class="btn-logout btn-supervisor" onclick="window.location.href='supervisor.html'">🛡️ دخول المشرفين</button>
+            <button class="btn-logout btn-ops" onclick="window.location.href='operations.html'">📺 دخول غرفة العمليات</button>
             <button class="btn-logout btn-pass" onclick="changeAdminPassword()">تغيير كلمة المرور</button>
             <button class="btn-logout" id="logoutBtn">تسجيل خروج</button>
         </div>
     </aside>
 
     <main class="main-content">
-        <!-- ... (الرئيسية والدورات والمسعفين كما هي) ... -->
+        <!-- 1. الرئيسية -->
         <div id="dashboard" class="tab-content active">
             <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة التحكم</h1></div>
             <div class="dash-grid">
                 <div class="dash-card"><h3>إجمالي المسعفين</h3><div class="number" id="statEmployees">0</div></div>
                 <div class="dash-card"><h3>الدورات المضافة</h3><div class="number" id="statCourses">0</div></div>
+                <div class="dash-card"><h3>المؤتمرات والورش</h3><div class="number" id="statEvents">0</div></div>
                 <div class="dash-card"><h3>الشهادات المنتهية</h3><div class="number" id="statExpired" style="color: var(--danger);">0</div></div>
             </div>
             
@@ -168,6 +171,7 @@
             </div>
         </div>
 
+        <!-- 2. الدورات -->
         <div id="courses" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
             <div class="card">
@@ -196,6 +200,87 @@
             </div>
         </div>
 
+        <!-- 3. المؤتمرات والورش (جديد) -->
+        <div id="events" class="tab-content">
+            <div class="page-header"><h1 class="page-title">إدارة المؤتمرات والورش</h1></div>
+            
+            <div class="card">
+                <h3 id="eventFormTitle">إضافة مؤتمر / ورشة جديدة</h3>
+                <input type="hidden" id="editEventId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>نوع النشاط</label>
+                        <select id="eventType" class="form-control" required>
+                            <option value="">اختر النوع...</option>
+                            <option value="مؤتمر">مؤتمر</option>
+                            <option value="ورشة عمل">ورشة عمل</option>
+                            <option value="ندوة">ندوة</option>
+                            <option value="اجتماع">اجتماع</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>عنوان النشاط</label>
+                        <input type="text" id="eventTitle" class="form-control" placeholder="اسم المؤتمر أو الورشة" required>
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ البداية</label>
+                        <input type="date" id="eventStartDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ النهاية</label>
+                        <input type="date" id="eventEndDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المكان / القاعة</label>
+                        <input type="text" id="eventLocation" class="form-control" placeholder="مثال: القاعة الرئيسية" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الجهة المنظمة</label>
+                        <input type="text" id="eventOrganizer" class="form-control" placeholder="مثال: إدارة التدريب" required>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>أسماء الطواقم المشاركة (اضغط Ctrl لاختيار أكثر من اسم)</label>
+                    <select id="eventTeams" class="form-control" multiple style="height: 150px;" required>
+                        <!-- سيتم تعبئتها تلقائياً من قائمة المسعفين -->
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>ملاحظات إضافية</label>
+                    <textarea id="eventNotes" class="form-control" rows="3" placeholder="أي تفاصيل إضافية..."></textarea>
+                </div>
+                
+                <button class="btn-primary" id="saveEventBtn">حفظ النشاط</button>
+                <button class="btn-sm btn-delete" id="cancelEventBtn" style="display: none; width: 100%; margin-top: 10px; justify-content: center; padding: 12px;" onclick="resetEventForm()">إلغاء التعديل</button>
+            </div>
+
+            <div class="card">
+                <h3>سجل المؤتمرات والورش <button class="btn-export" style="float: left; background: #1565c0;" onclick="exportEventsToExcel()">📊 تصدير Excel</button></h3>
+                <input type="text" id="searchEvent" class="search-bar" placeholder="🔍 ابحث بعنوان النشاط أو النوع...">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>النوع</th>
+                                <th>العنوان</th>
+                                <th>الفترة</th>
+                                <th>المكان</th>
+                                <th>المنظم</th>
+                                <th>الطواقم المشاركة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventsTableBody">
+                            <tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. المسعفين -->
         <div id="employees" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
             
@@ -255,6 +340,7 @@
             </div>
         </div>
 
+        <!-- 5. التقارير -->
         <div id="reports" class="tab-content">
             <div class="page-header"><h1 class="page-title">التقارير والسجلات الشاملة</h1></div>
             <div class="card">
@@ -299,6 +385,7 @@
             </div>
         </div>
 
+        <!-- 6. الإعدادات -->
         <div id="settings" class="tab-content">
             <div class="page-header"><h1 class="page-title">الإعدادات العامة وإدارة البيانات</h1></div>
             
@@ -331,6 +418,7 @@
                         <button class="btn-danger-action" onclick="clearData('certificates')">حذف كل الشهادات</button>
                         <button class="btn-danger-action" onclick="clearData('registrations')">حذف كل التأكيدات والاعتذارات</button>
                         <button class="btn-danger-action" onclick="clearData('courses')">حذف كل الدورات</button>
+                        <button class="btn-danger-action" onclick="clearData('events')">حذف كل المؤتمرات والورش</button>
                         <button class="btn-danger-action" onclick="clearData('users')">حذف كل المسعفين</button>
                     </div>
                     <div>
@@ -394,7 +482,7 @@
         const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
         const currentYear = new Date().getFullYear();
         
-        let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let allRegistrationsData = []; let allCoursesData = [];
+        let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let allRegistrationsData = []; let allCoursesData = []; let allEventsData = [];
         let globalSettings = { locations: [], courseTypes: [], logoUrl: 'logo.png', stampUrl: '' };
 
         window.switchTab = (tabId, element) => {
@@ -414,7 +502,13 @@
 
         onAuthStateChanged(auth, (user) => {
             if (!user) window.location.href = 'index.html';
-            else { loadSettingsFromDB(); loadUsersAndCerts(); loadCourses(); loadRegistrations(); }
+            else { 
+                loadSettingsFromDB(); 
+                loadUsersAndCerts(); 
+                loadCourses(); 
+                loadRegistrations(); 
+                loadEvents(); // جديد
+            }
         });
         document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth).then(() => window.location.href = 'index.html'));
 
@@ -426,13 +520,13 @@
 
         window.clearData = async (collectionName) => {
             const confirmMsg = collectionName === 'all' 
-                ? '⚠️ تحذير: أنت على وشك حذف كل شيء (مسعفين، دورات، شهادات، تأكيدات). هل أنت متأكد تماماً؟ لا يمكن التراجع!'
+                ? '⚠️ تحذير: أنت على وشك حذف كل شيء (مسعفين، دورات، مؤتمرات، شهادات، تأكيدات). هل أنت متأكد تماماً؟ لا يمكن التراجع!'
                 : `هل أنت متأكد من حذف كل البيانات في مجموعة (${collectionName})؟ لا يمكن التراجع!`;
             
             if(!confirm(confirmMsg)) return;
             
             const collectionsToDelete = collectionName === 'all' 
-                ? ['users', 'courses', 'certificates', 'registrations'] 
+                ? ['users', 'courses', 'certificates', 'registrations', 'events'] 
                 : [collectionName];
 
             try {
@@ -449,7 +543,6 @@
             }
         };
 
-        // دالة تنظيف البيانات اليتيمة (لحل مشكلة "مسعف محذوف")
         window.cleanOrphanedData = async () => {
             if(!confirm('سيقوم النظام بالبحث عن أي شهادة أو تأكيد مرتبط بمسعف محذوف، وسيتم حذفها نهائياً. هل أنت متأكد؟')) return;
             
@@ -513,9 +606,174 @@
             });
         }
 
+        // ================= المؤتمرات والورش (جديد) =================
+        function loadEvents() {
+            onSnapshot(query(collection(db, "events"), orderBy("createdAt", "desc")), (snapshot) => {
+                allEventsData = [];
+                snapshot.forEach(doc => allEventsData.push({ id: doc.id, ...doc.data() }));
+                renderEventsTable(allEventsData);
+                populateTeamsSelect();
+                renderDashboardStats();
+            });
+        }
+
+        function populateTeamsSelect() {
+            const select = document.getElementById('eventTeams');
+            if (!select) return;
+            
+            const selectedValues = Array.from(select.selectedOptions).map(opt => opt.value);
+            select.innerHTML = '';
+            
+            allEmployeesData.forEach(emp => {
+                const isSelected = selectedValues.includes(emp.employeeId) ? 'selected' : '';
+                select.innerHTML += `<option value="${emp.employeeId}" ${isSelected}>${emp.rank || ''} / ${emp.fullName} (${emp.employeeId})</option>`;
+            });
+        }
+
+        function renderEventsTable(events) {
+            const tbody = document.getElementById('eventsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            if (events.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد مؤتمرات أو ورش مسجلة.</td></tr>';
+                return;
+            }
+            
+            events.forEach(ev => {
+                const teamsList = (ev.teams || []).map(id => {
+                    const emp = allUsersDict[id];
+                    return emp ? emp.fullName : id;
+                }).join('، ');
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td><span style="background:#e3f2fd; padding:4px 8px; border-radius:4px; color:#1565c0; font-weight:bold;">${ev.type}</span></td>
+                        <td><strong>${ev.title}</strong></td>
+                        <td>${ev.startDate} إلى ${ev.endDate}</td>
+                        <td>${ev.location}</td>
+                        <td>${ev.organizer}</td>
+                        <td style="max-width: 250px; white-space: normal;">${teamsList || '-'}</td>
+                        <td>
+                            <button class="btn-sm btn-edit" onclick="editEvent('${ev.id}')">تعديل</button>
+                            <button class="btn-sm btn-delete" onclick="deleteEvent('${ev.id}')">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('saveEventBtn').addEventListener('click', async () => {
+            const editId = document.getElementById('editEventId').value;
+            const selectedTeams = Array.from(document.getElementById('eventTeams').selectedOptions).map(opt => opt.value);
+            
+            const data = {
+                type: document.getElementById('eventType').value,
+                title: document.getElementById('eventTitle').value,
+                startDate: document.getElementById('eventStartDate').value,
+                endDate: document.getElementById('eventEndDate').value,
+                location: document.getElementById('eventLocation').value,
+                organizer: document.getElementById('eventOrganizer').value,
+                teams: selectedTeams,
+                notes: document.getElementById('eventNotes').value,
+            };
+            
+            if (!data.type || !data.title || !data.startDate || !data.endDate) {
+                return showToast('يرجى تعبئة الحقول الأساسية', true);
+            }
+            
+            try {
+                if (editId) {
+                    await updateDoc(doc(db, "events", editId), data);
+                    showToast('تم تعديل النشاط');
+                } else {
+                    data.createdAt = serverTimestamp();
+                    await addDoc(collection(db, "events"), data);
+                    showToast('تمت إضافة النشاط');
+                }
+                resetEventForm();
+            } catch (error) {
+                showToast('خطأ: ' + error.message, true);
+            }
+        });
+
+        window.editEvent = (id) => {
+            const ev = allEventsData.find(e => e.id === id);
+            if (!ev) return;
+            
+            document.getElementById('editEventId').value = ev.id;
+            document.getElementById('eventType').value = ev.type;
+            document.getElementById('eventTitle').value = ev.title;
+            document.getElementById('eventStartDate').value = ev.startDate;
+            document.getElementById('eventEndDate').value = ev.endDate;
+            document.getElementById('eventLocation').value = ev.location;
+            document.getElementById('eventOrganizer').value = ev.organizer;
+            document.getElementById('eventNotes').value = ev.notes || '';
+            
+            const teamsSelect = document.getElementById('eventTeams');
+            Array.from(teamsSelect.options).forEach(opt => {
+                opt.selected = (ev.teams || []).includes(opt.value);
+            });
+            
+            document.getElementById('eventFormTitle').innerText = 'تعديل النشاط';
+            document.getElementById('cancelEventBtn').style.display = 'flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetEventForm = () => {
+            document.getElementById('editEventId').value = '';
+            document.getElementById('eventType').value = '';
+            document.getElementById('eventTitle').value = '';
+            document.getElementById('eventStartDate').value = '';
+            document.getElementById('eventEndDate').value = '';
+            document.getElementById('eventLocation').value = '';
+            document.getElementById('eventOrganizer').value = '';
+            document.getElementById('eventNotes').value = '';
+            Array.from(document.getElementById('eventTeams').options).forEach(opt => opt.selected = false);
+            document.getElementById('eventFormTitle').innerText = 'إضافة مؤتمر / ورشة جديدة';
+            document.getElementById('cancelEventBtn').style.display = 'none';
+        };
+
+        window.deleteEvent = async (id) => {
+            if (confirm('هل أنت متأكد من حذف هذا النشاط؟')) {
+                await deleteDoc(doc(db, "events", id));
+                showToast('تم الحذف');
+            }
+        };
+
+        document.getElementById('searchEvent').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            renderEventsTable(allEventsData.filter(ev => 
+                ev.title.toLowerCase().includes(term) || 
+                ev.type.toLowerCase().includes(term) ||
+                ev.location.toLowerCase().includes(term)
+            ));
+        });
+
+        window.exportEventsToExcel = () => {
+            if (allEventsData.length === 0) return showToast('لا توجد بيانات للتصدير', true);
+            const dataToExport = allEventsData.map(ev => ({
+                'النوع': ev.type,
+                'العنوان': ev.title,
+                'تاريخ البداية': ev.startDate,
+                'تاريخ النهاية': ev.endDate,
+                'المكان': ev.location,
+                'المنظم': ev.organizer,
+                'الطواقم': (ev.teams || []).map(id => allUsersDict[id]?.fullName || id).join('، '),
+                'ملاحظات': ev.notes || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(dataToExport);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "المؤتمرات والورش");
+            XLSX.writeFile(wb, `المؤتمرات_والورش_${new Date().toISOString().split('T')[0]}.xlsx`);
+        };
+
+        // ================= الإحصائيات =================
         function renderDashboardStats() {
             document.getElementById('statEmployees').innerText = allEmployeesData.length;
             document.getElementById('statCourses').innerText = allCoursesData.length;
+            document.getElementById('statEvents').innerText = allEventsData.length;
+            
             const today = new Date();
             const expired = allCertificatesData.filter(c => new Date(c.expiryDate) < today).length;
             document.getElementById('statExpired').innerText = expired;
@@ -588,6 +846,7 @@
                 allUsersDict = {}; allEmployeesData = [];
                 snapshot.forEach((docSnap) => { allUsersDict[docSnap.id] = docSnap.data(); allEmployeesData.push({ id: docSnap.id, ...docSnap.data() }); });
                 renderEmployeesTable(allEmployeesData);
+                populateTeamsSelect();
                 renderDashboardStats();
             });
             onSnapshot(collection(db, "certificates"), (snapshot) => {
