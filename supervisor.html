@@ -39,6 +39,7 @@
         .form-control { padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; font-size: 15px; transition: 0.3s; width: 100%;}
         .form-control:focus { outline: none; border-color: var(--primary-gold); }
         .btn-primary { background-color: var(--primary-green); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.3s; width: 100%;}
+        .btn-secondary { background-color: var(--info); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: inherit;}
         .table-responsive { overflow-x: auto; border-radius: 8px; border: 1px solid #eee; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { padding: 15px; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; }
@@ -48,6 +49,7 @@
         .btn-edit { background: #e3f2fd; color: #1565c0; }
         .btn-qr { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
         .btn-profile { background: var(--primary-green); color: white; }
+        .btn-view { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
         .btn-copy { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px;}
         .btn-export { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-left: 10px; font-family: inherit;}
         .btn-export-pdf { background: #f44336; }
@@ -73,6 +75,9 @@
         .cert-item.expired { border-right-color: var(--danger); }
         .cert-item.warning { border-right-color: var(--warning); }
         #qrcode { display: flex; justify-content: center; margin: 20px 0; }
+        
+        .attendance-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
+        .attendance-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee; align-items: center; }
         
         #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
         #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -157,15 +162,22 @@
                     <div class="form-group"><label>الوقت اليومي</label><input type="text" id="courseTime" class="form-control" placeholder="08:00 - 12:00" required></div>
                     <div class="form-group"><label>السعة</label><input type="number" id="courseCapacity" class="form-control" placeholder="20" required></div>
                 </div>
-                <button class="btn-primary" id="saveCourseBtn">حفظ الدورة</button>
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>المسعفون المكلفون بالدورة</label>
+                    <button type="button" class="btn-secondary" onclick="openAssignModal('course')">👥 اختيار المسعفين المكلفين (<span id="selectedCourseCount">0</span>)</button>
+                    <input type="hidden" id="courseAssignedIds" value="">
+                </div>
+                
+                <button class="btn-primary" id="saveCourseBtn">حفظ الدورة وإرسال التكليفات</button>
                 <button class="btn-sm" id="cancelCourseBtn" style="display: none; width: 100%; margin-top: 10px; justify-content: center; padding: 12px; background:#eee; color:#333;" onclick="resetCourseForm()">إلغاء التعديل</button>
             </div>
             <div class="card">
                 <h3>الجدول الشامل للدورات</h3>
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>رقم الدورة</th><th>النوع</th><th>الفترة</th><th>الموقع</th><th>السعة</th><th>التأكيدات</th><th>الإجراءات</th></tr></thead>
-                        <tbody id="coursesTableBody"><tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                        <thead><tr><th>رقم الدورة</th><th>النوع</th><th>الفترة</th><th>الموقع</th><th>السعة</th><th>المكلفون</th><th>الاستلامات</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="coursesTableBody"><tr><td colspan="8" style="text-align:center;">جاري التحميل...</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -196,8 +208,9 @@
                 </div>
                 
                 <div class="form-group" style="margin-top: 15px;">
-                    <label>أسماء الطواقم المشاركة (اضغط Ctrl لاختيار أكثر من اسم)</label>
-                    <select id="eventTeams" class="form-control" multiple style="height: 150px;" required></select>
+                    <label>الطواقم المكلفة بالنشاط</label>
+                    <button type="button" class="btn-secondary" onclick="openAssignModal('event')">👥 اختيار الطواقم المكلفة (<span id="selectedEventCount">0</span>)</button>
+                    <input type="hidden" id="eventAssignedIds" value="">
                 </div>
                 
                 <div class="form-group" style="margin-top: 15px;">
@@ -205,7 +218,7 @@
                     <textarea id="eventNotes" class="form-control" rows="3" placeholder="أي تفاصيل إضافية..."></textarea>
                 </div>
                 
-                <button class="btn-primary" id="saveEventBtn">حفظ النشاط</button>
+                <button class="btn-primary" id="saveEventBtn">حفظ النشاط وإرسال التكليفات</button>
                 <button class="btn-sm" id="cancelEventBtn" style="display: none; width: 100%; margin-top: 10px; justify-content: center; padding: 12px; background:#eee; color:#333;" onclick="resetEventForm()">إلغاء التعديل</button>
             </div>
 
@@ -214,8 +227,8 @@
                 <input type="text" id="searchEvent" class="search-bar" placeholder="🔍 ابحث بعنوان النشاط أو النوع...">
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>النوع</th><th>العنوان</th><th>الفترة</th><th>المكان</th><th>المنظم</th><th>الطواقم المشاركة</th><th>الإجراءات</th></tr></thead>
-                        <tbody id="eventsTableBody"><tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                        <thead><tr><th>النوع</th><th>العنوان</th><th>الفترة</th><th>المكان</th><th>المنظم</th><th>المكلفون</th><th>الاستلامات</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="eventsTableBody"><tr><td colspan="8" style="text-align:center;">جاري التحميل...</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -346,6 +359,33 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="assignModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="assignModalTitle">اختيار المسعفين المكلفين</h3>
+                <button class="close-btn" onclick="document.getElementById('assignModal').style.display='none'">×</button>
+            </div>
+            <input type="text" id="assignSearch" class="search-bar" placeholder="🔍 ابحث بالاسم، الرقم، أو المحافظة..." oninput="filterAssignList()">
+            <div style="max-height: 400px; overflow-y: auto; border: 1px solid #eee; border-radius: 8px;">
+                <table>
+                    <thead><tr><th>تحديد</th><th>الرقم</th><th>الاسم</th><th>الرتبة</th><th>المحافظة</th></tr></thead>
+                    <tbody id="assignListBody"></tbody>
+                </table>
+            </div>
+            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: bold; color: var(--primary-green);">تم تحديد: <span id="assignCount">0</span></span>
+                <button class="btn-primary" style="width: auto; padding: 10px 30px;" onclick="confirmAssign()">تأكيد الاختيار</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="attendanceModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>حالة استلام التكليفات</h3><button class="close-btn" onclick="document.getElementById('attendanceModal').style.display='none'">×</button></div>
+            <div class="attendance-list" id="attendanceList"></div>
+        </div>
+    </div>
+
     <div id="toast"></div>
 
     <script type="module">
@@ -363,7 +403,11 @@
         let allRegistrationsData = [];
         let allCoursesData = [];
         let allEventsData = [];
+        let allAssignmentsData = [];
         let globalSettings = { locations: [], courseTypes: [], logoUrl: 'logo.png', stampUrl: '' };
+
+        let assignMode = 'course';
+        let assignSelectedIds = [];
 
         // ========== أدوات مساعدة ==========
         function showToast(message, isError = false) {
@@ -390,7 +434,7 @@
 
             if (tabId === 'employees') renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee'));
             if (tabId === 'courses') renderCoursesTable(allCoursesData);
-            if (tabId === 'events') { populateTeamsSelect(); renderEventsTable(allEventsData); }
+            if (tabId === 'events') renderEventsTable(allEventsData);
             if (tabId === 'reports') { populateReportFilters(); applyFilters(); }
             if (tabId === 'dashboard') renderDashboardStats();
         };
@@ -467,7 +511,6 @@
                     allEmployeesData.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee'));
-                populateTeamsSelect();
                 renderDashboardStats();
             }, (err) => console.error("users error:", err));
 
@@ -513,6 +556,93 @@
             });
         }
 
+        // ========== التكليفات ==========
+        function loadAssignments() {
+            onSnapshot(collection(db, "assignments"), (snapshot) => {
+                allAssignmentsData = [];
+                snapshot.forEach(d => allAssignmentsData.push({ id: d.id, ...d.data() }));
+                renderCoursesTable(allCoursesData);
+                renderEventsTable(allEventsData);
+            }, (err) => console.error("assignments error:", err));
+        }
+
+        window.openAssignModal = (mode) => {
+            assignMode = mode;
+            const hiddenInput = mode === 'course' ? document.getElementById('courseAssignedIds') : document.getElementById('eventAssignedIds');
+            assignSelectedIds = hiddenInput.value ? hiddenInput.value.split(',').filter(Boolean) : [];
+            document.getElementById('assignModalTitle').innerText = mode === 'course' ? 'اختيار المسعفين المكلفين بالدورة' : 'اختيار الطواقم المكلفة بالنشاط';
+            document.getElementById('assignSearch').value = '';
+            renderAssignList('');
+            document.getElementById('assignModal').style.display = 'flex';
+        };
+
+        function renderAssignList(filterText) {
+            const tbody = document.getElementById('assignListBody');
+            tbody.innerHTML = '';
+            const term = filterText.toLowerCase();
+            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            const filtered = employees.filter(emp =>
+                !term ||
+                (emp.fullName && emp.fullName.toLowerCase().includes(term)) ||
+                (emp.employeeId && emp.employeeId.includes(term)) ||
+                (emp.governorate && emp.governorate.includes(term))
+            );
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">لا توجد نتائج.</td></tr>';
+            } else {
+                filtered.forEach(emp => {
+                    const isChecked = assignSelectedIds.includes(emp.employeeId) ? 'checked' : '';
+                    tbody.innerHTML += `<tr onclick="toggleAssign('${emp.employeeId}')" style="cursor:pointer;">
+                        <td><input type="checkbox" ${isChecked} onclick="event.stopPropagation(); toggleAssign('${emp.employeeId}')"></td>
+                        <td><strong>${emp.employeeId}</strong></td>
+                        <td>${emp.fullName}</td>
+                        <td>${emp.rank || '-'}</td>
+                        <td>${emp.governorate || '-'}</td>
+                    </tr>`;
+                });
+            }
+            document.getElementById('assignCount').innerText = assignSelectedIds.length;
+        }
+
+        window.toggleAssign = (empId) => {
+            if (assignSelectedIds.includes(empId)) assignSelectedIds = assignSelectedIds.filter(id => id !== empId);
+            else assignSelectedIds.push(empId);
+            renderAssignList(document.getElementById('assignSearch').value);
+        };
+
+        window.filterAssignList = () => {
+            renderAssignList(document.getElementById('assignSearch').value);
+        };
+
+        window.confirmAssign = () => {
+            const hiddenInput = assignMode === 'course' ? document.getElementById('courseAssignedIds') : document.getElementById('eventAssignedIds');
+            const countSpan = assignMode === 'course' ? document.getElementById('selectedCourseCount') : document.getElementById('selectedEventCount');
+            hiddenInput.value = assignSelectedIds.join(',');
+            countSpan.innerText = assignSelectedIds.length;
+            document.getElementById('assignModal').style.display = 'none';
+        };
+
+        window.viewAttendance = (type, itemId) => {
+            const list = document.getElementById('attendanceList');
+            list.innerHTML = '';
+            const item = type === 'course' ? allCoursesData.find(c => c.id === itemId) : allEventsData.find(e => e.id === itemId);
+            if (!item) return;
+            const assignedIds = (item.assignedIds || '').split(',').filter(Boolean);
+            if (assignedIds.length === 0) {
+                list.innerHTML = '<p style="text-align:center;">لا يوجد مكلفون.</p>';
+            } else {
+                assignedIds.forEach(empId => {
+                    const emp = allUsersDict[empId] || { fullName: 'غير معروف', rank: '-', phone: '-' };
+                    const assignment = allAssignmentsData.find(a => a.itemId === itemId && a.itemType === type && a.employeeId === empId);
+                    const status = assignment && assignment.status === 'received'
+                        ? '<span style="color:green; font-weight:bold;">✓ تم الاستلام</span>'
+                        : '<span style="color:red; font-weight:bold;">⏳ لم يستلم</span>';
+                    list.innerHTML += `<div class="attendance-item"><span>${emp.rank} / ${emp.fullName} - ${emp.phone || '-'}</span> ${status}</div>`;
+                });
+            }
+            document.getElementById('attendanceModal').style.display = 'flex';
+        };
+
         // ========== الدورات ==========
         function loadCourses() {
             try {
@@ -538,19 +668,20 @@
             if (!tbody) return;
             tbody.innerHTML = '';
             if (courses.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد دورات.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا توجد دورات.</td></tr>';
                 return;
             }
             courses.forEach((d) => {
-                const courseRegs = allRegistrationsData.filter(r => r.courseId === d.id);
-                const confirmedCount = courseRegs.filter(r => r.status === 'confirmed').length;
+                const assignedIds = (d.assignedIds || '').split(',').filter(Boolean);
+                const receivedCount = allAssignmentsData.filter(a => a.itemId === d.id && a.itemType === 'course' && a.status === 'received').length;
                 tbody.innerHTML += `<tr>
                     <td><strong>${d.code || '-'}</strong></td>
                     <td>${d.type || '-'}</td>
                     <td>${d.startDate || '-'} إلى ${d.endDate || '-'}</td>
                     <td>${d.location || '-'}</td>
                     <td>${d.capacity || 0}</td>
-                    <td>${confirmedCount}/${d.capacity || 0}</td>
+                    <td><strong>${assignedIds.length}</strong></td>
+                    <td><button class="btn-sm btn-view" onclick="viewAttendance('course', '${d.id}')">👁️ ${receivedCount}/${assignedIds.length}</button></td>
                     <td><button class="btn-sm btn-edit" onclick='editCourse("${d.id}")'>تعديل</button></td>
                 </tr>`;
             });
@@ -568,6 +699,9 @@
             document.getElementById('courseEndDate').value = data.endDate || '';
             document.getElementById('courseTime').value = data.time || '';
             document.getElementById('courseCapacity').value = data.capacity || '';
+            const assignedIds = (data.assignedIds || '').split(',').filter(Boolean);
+            document.getElementById('courseAssignedIds').value = data.assignedIds || '';
+            document.getElementById('selectedCourseCount').innerText = assignedIds.length;
             document.getElementById('cancelCourseBtn').style.display = 'flex';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -582,6 +716,8 @@
             document.getElementById('courseEndDate').value = '';
             document.getElementById('courseTime').value = '';
             document.getElementById('courseCapacity').value = '';
+            document.getElementById('courseAssignedIds').value = '';
+            document.getElementById('selectedCourseCount').innerText = '0';
             document.getElementById('cancelCourseBtn').style.display = 'none';
         };
 
@@ -605,35 +741,25 @@
             } catch (e) { console.error("loadEvents error:", e); }
         }
 
-        function populateTeamsSelect() {
-            const select = document.getElementById('eventTeams');
-            if (!select) return;
-            const selectedValues = Array.from(select.selectedOptions).map(opt => opt.value);
-            select.innerHTML = '';
-            allEmployeesData.filter(u => !u.role || u.role === 'employee').forEach(emp => {
-                const isSelected = selectedValues.includes(emp.employeeId) ? 'selected' : '';
-                select.innerHTML += `<option value="${emp.employeeId}" ${isSelected}>${emp.rank || ''} / ${emp.fullName} (${emp.employeeId})</option>`;
-            });
-        }
-
         function renderEventsTable(events) {
             const tbody = document.getElementById('eventsTableBody');
             if (!tbody) return;
             tbody.innerHTML = '';
             if (events.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد مؤتمرات أو ورش مسجلة.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا توجد مؤتمرات أو ورش مسجلة.</td></tr>';
                 return;
             }
             events.forEach(ev => {
-                const teamsArr = ev.teams || (ev.assignedIds ? ev.assignedIds.split(',').filter(Boolean) : []);
-                const teamsList = teamsArr.map(id => { const emp = allUsersDict[id]; return emp ? emp.fullName : id; }).join('، ');
+                const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
                 tbody.innerHTML += `<tr>
                     <td><span style="background:#e3f2fd; padding:4px 8px; border-radius:4px; color:#1565c0; font-weight:bold;">${ev.type || '-'}</span></td>
                     <td><strong>${ev.title || '-'}</strong></td>
                     <td>${ev.startDate || '-'} إلى ${ev.endDate || '-'}</td>
                     <td>${ev.location || '-'}</td>
                     <td>${ev.organizer || '-'}</td>
-                    <td style="max-width: 250px; white-space: normal;">${teamsList || '-'}</td>
+                    <td><strong>${assignedIds.length}</strong></td>
+                    <td><button class="btn-sm btn-view" onclick="viewAttendance('event', '${ev.id}')">👁️ ${receivedCount}/${assignedIds.length}</button></td>
                     <td><button class="btn-sm btn-edit" onclick="editEvent('${ev.id}')">تعديل</button></td>
                 </tr>`;
             });
@@ -650,9 +776,9 @@
             document.getElementById('eventLocation').value = ev.location || '';
             document.getElementById('eventOrganizer').value = ev.organizer || '';
             document.getElementById('eventNotes').value = ev.notes || '';
-            const teamsArr = ev.teams || (ev.assignedIds ? ev.assignedIds.split(',').filter(Boolean) : []);
-            const teamsSelect = document.getElementById('eventTeams');
-            Array.from(teamsSelect.options).forEach(opt => opt.selected = teamsArr.includes(opt.value));
+            const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+            document.getElementById('eventAssignedIds').value = ev.assignedIds || '';
+            document.getElementById('selectedEventCount').innerText = assignedIds.length;
             document.getElementById('eventFormTitle').innerText = 'تعديل النشاط';
             document.getElementById('cancelEventBtn').style.display = 'flex';
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -667,7 +793,8 @@
             document.getElementById('eventLocation').value = '';
             document.getElementById('eventOrganizer').value = '';
             document.getElementById('eventNotes').value = '';
-            Array.from(document.getElementById('eventTeams').options).forEach(opt => opt.selected = false);
+            document.getElementById('eventAssignedIds').value = '';
+            document.getElementById('selectedEventCount').innerText = '0';
             document.getElementById('eventFormTitle').innerText = 'إضافة مؤتمر / ورشة جديدة';
             document.getElementById('cancelEventBtn').style.display = 'none';
         };
@@ -675,8 +802,17 @@
         window.exportEventsToExcel = () => {
             if (allEventsData.length === 0) return showToast('لا توجد بيانات للتصدير', true);
             const dataToExport = allEventsData.map(ev => {
-                const teamsArr = ev.teams || (ev.assignedIds ? ev.assignedIds.split(',').filter(Boolean) : []);
-                return { 'النوع': ev.type, 'العنوان': ev.title, 'تاريخ البداية': ev.startDate, 'تاريخ النهاية': ev.endDate, 'المكان': ev.location, 'المنظم': ev.organizer, 'الطواقم': teamsArr.map(id => allUsersDict[id]?.fullName || id).join('، '), 'ملاحظات': ev.notes || '' };
+                const teamsArr = (ev.assignedIds || '').split(',').filter(Boolean);
+                return {
+                    'النوع': ev.type,
+                    'العنوان': ev.title,
+                    'تاريخ البداية': ev.startDate,
+                    'تاريخ النهاية': ev.endDate,
+                    'المكان': ev.location,
+                    'المنظم': ev.organizer,
+                    'المكلفون': teamsArr.map(id => allUsersDict[id]?.fullName || id).join('، '),
+                    'ملاحظات': ev.notes || ''
+                };
             });
             const ws = XLSX.utils.json_to_sheet(dataToExport);
             const wb = XLSX.utils.book_new();
@@ -818,6 +954,7 @@
             const saveCourseBtn = document.getElementById('saveCourseBtn');
             if (saveCourseBtn) saveCourseBtn.addEventListener('click', async () => {
                 const editId = document.getElementById('editCourseId').value;
+                const assignedIds = document.getElementById('courseAssignedIds').value;
                 const data = {
                     type: document.getElementById('courseType').value,
                     code: document.getElementById('courseCode').value,
@@ -827,12 +964,28 @@
                     endDate: document.getElementById('courseEndDate').value,
                     time: document.getElementById('courseTime').value,
                     capacity: parseInt(document.getElementById('courseCapacity').value) || 0,
+                    assignedIds: assignedIds,
                     createdAt: new Date()
                 };
                 if (!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول', true);
                 try {
+                    let courseId = editId;
                     if (editId) { await updateDoc(doc(db, "courses", editId), data); showToast('تم التعديل'); }
-                    else { await addDoc(collection(db, "courses"), data); showToast('تم الإضافة'); }
+                    else { const docRef = await addDoc(collection(db, "courses"), data); courseId = docRef.id; showToast('تم الإضافة'); }
+
+                    const ids = assignedIds.split(',').filter(Boolean);
+                    const existingAssignments = allAssignmentsData.filter(a => a.itemId === courseId && a.itemType === 'course');
+                    for (const empId of ids) {
+                        const existing = existingAssignments.find(a => a.employeeId === empId);
+                        if (!existing) {
+                            await addDoc(collection(db, "assignments"), {
+                                itemType: 'course', itemId: courseId,
+                                itemTitle: data.type + ' - ' + data.code,
+                                employeeId: empId, status: 'pending',
+                                createdAt: serverTimestamp()
+                            });
+                        }
+                    }
                     resetCourseForm();
                 } catch (error) { showToast('خطأ: ' + error.message, true); }
             });
@@ -853,7 +1006,7 @@
             const saveEventBtn = document.getElementById('saveEventBtn');
             if (saveEventBtn) saveEventBtn.addEventListener('click', async () => {
                 const editId = document.getElementById('editEventId').value;
-                const selectedTeams = Array.from(document.getElementById('eventTeams').selectedOptions).map(opt => opt.value);
+                const assignedIds = document.getElementById('eventAssignedIds').value;
                 const data = {
                     type: document.getElementById('eventType').value,
                     title: document.getElementById('eventTitle').value,
@@ -861,13 +1014,28 @@
                     endDate: document.getElementById('eventEndDate').value,
                     location: document.getElementById('eventLocation').value,
                     organizer: document.getElementById('eventOrganizer').value,
-                    teams: selectedTeams,
+                    assignedIds: assignedIds,
                     notes: document.getElementById('eventNotes').value
                 };
                 if (!data.type || !data.title || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
                 try {
+                    let eventId = editId;
                     if (editId) { await updateDoc(doc(db, "events", editId), data); showToast('تم تعديل النشاط'); }
-                    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, "events"), data); showToast('تمت إضافة النشاط'); }
+                    else { data.createdAt = serverTimestamp(); const docRef = await addDoc(collection(db, "events"), data); eventId = docRef.id; showToast('تمت إضافة النشاط'); }
+
+                    const ids = assignedIds.split(',').filter(Boolean);
+                    const existingAssignments = allAssignmentsData.filter(a => a.itemId === eventId && a.itemType === 'event');
+                    for (const empId of ids) {
+                        const existing = existingAssignments.find(a => a.employeeId === empId);
+                        if (!existing) {
+                            await addDoc(collection(db, "assignments"), {
+                                itemType: 'event', itemId: eventId,
+                                itemTitle: data.title,
+                                employeeId: empId, status: 'pending',
+                                createdAt: serverTimestamp()
+                            });
+                        }
+                    }
                     resetEventForm();
                 } catch (error) { showToast('خطأ: ' + error.message, true); }
             });
@@ -912,7 +1080,7 @@
             });
         }
 
-        // ========== التكليفات ==========
+        // ========== التكليفات (registrations) ==========
         function loadRegistrations() {
             onSnapshot(collection(db, "registrations"), (snapshot) => {
                 allRegistrationsData = [];
@@ -989,6 +1157,7 @@
             loadCourses();
             loadRegistrations();
             loadEvents();
+            loadAssignments();
             console.log("✅ Supervisor initialized successfully");
         } catch (err) {
             console.error("❌ Initialization error:", err);
