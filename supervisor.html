@@ -15,7 +15,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
         
-        /* سايدبار المشرف بلون أزرق رمادي لتمييزه عن الإدارة */
         .sidebar { width: 260px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; box-shadow: -4px 0 15px rgba(0,0,0,0.1); z-index: 100; transition: 0.3s; }
         .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .sidebar-header img { height: 80px; margin-bottom: 10px; object-fit: contain; background: white; padding: 5px; border-radius: 8px;}
@@ -49,7 +48,6 @@
         .btn-edit { background: #e3f2fd; color: #1565c0; }
         .btn-qr { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
         .btn-profile { background: var(--primary-green); color: white; }
-        .btn-view { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
         .btn-copy { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px;}
         .btn-export { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-left: 10px; font-family: inherit;}
         .btn-export-pdf { background: #f44336; }
@@ -124,7 +122,6 @@
     </aside>
 
     <main class="main-content">
-        <!-- 1. الرئيسية -->
         <div id="dashboard" class="tab-content active">
             <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة المشرف</h1></div>
             <div class="dash-grid">
@@ -145,7 +142,6 @@
             </div>
         </div>
 
-        <!-- 2. الدورات -->
         <div id="courses" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
             <div class="card">
@@ -175,7 +171,6 @@
             </div>
         </div>
 
-        <!-- 3. المؤتمرات والورش -->
         <div id="events" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة المؤتمرات والورش</h1></div>
             
@@ -226,7 +221,6 @@
             </div>
         </div>
 
-        <!-- 4. المسعفين -->
         <div id="employees" class="tab-content">
             <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
             
@@ -286,7 +280,6 @@
             </div>
         </div>
 
-        <!-- 5. التقارير -->
         <div id="reports" class="tab-content">
             <div class="page-header"><h1 class="page-title">التقارير والسجلات الشاملة</h1></div>
             <div class="card">
@@ -321,7 +314,6 @@
         </div>
     </main>
 
-    <!-- Modals -->
     <div class="modal-overlay" id="qrModal">
         <div class="modal-content" style="max-width: 350px; text-align:center;">
             <div class="modal-header"><h3>بطاقة المسعف</h3><button class="close-btn" onclick="document.getElementById('qrModal').style.display='none'">×</button></div>
@@ -367,7 +359,30 @@
         let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let allRegistrationsData = []; let allCoursesData = []; let allEventsData = [];
         let globalSettings = { locations: [], courseTypes: [], logoUrl: 'logo.png', stampUrl: '' };
         
-        // ================ التحقق من الجلسة (localStorage) ================
+        // ================ 1) أدوات مساعدة ================
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast'); toast.innerText = message;
+            toast.style.background = isError ? '#d32f2f' : 'var(--primary-green)';
+            toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        window.switchTab = (tabId, element) => {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active'); if(element) element.classList.add('active');
+            if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
+            
+            // 🔁 إعادة الرسم عند تبديل التبويب (لضمان ظهور البيانات)
+            if (tabId === 'employees') renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee'));
+            if (tabId === 'courses') renderCoursesTable(allCoursesData);
+            if (tabId === 'events') { populateTeamsSelect(); renderEventsTable(allEventsData); }
+            if (tabId === 'reports') { populateReportFilters(); applyFilters(); }
+            if (tabId === 'dashboard') renderDashboardStats();
+        };
+
+        function generateAccessCode() { return 'EMP-' + Math.floor(100000 + Math.random() * 900000); }
+
+        // ================ 2) التحقق من الجلسة ================
         const userId = localStorage.getItem('userId');
         const userRole = localStorage.getItem('userRole');
         const userFullName = localStorage.getItem('userFullName');
@@ -378,13 +393,8 @@
         } else {
             const nameEl = document.getElementById('currentUserName');
             if (nameEl) nameEl.innerText = userFullName || 'المشرف';
-            // تحميل البيانات
-            loadSettingsFromDB(); 
-            loadUsersAndCerts(); 
-            loadCourses(); 
-            loadRegistrations(); 
-            loadEvents();
-            if(document.getElementById('newEmpCode')) document.getElementById('newEmpCode').value = generateAccessCode();
+            const codeInput = document.getElementById('newEmpCode');
+            if (codeInput) codeInput.value = generateAccessCode();
         }
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -396,71 +406,39 @@
             window.location.href = 'index.html';
         });
 
-        window.switchTab = (tabId, element) => {
-            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active'); if(element) element.classList.add('active');
-            if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
-            if(tabId === 'settings') renderSettings();
-            if(tabId === 'reports') { populateReportFilters(); applyFilters(); }
-        };
-
-        function showToast(message, isError = false) {
-            const toast = document.getElementById('toast'); toast.innerText = message;
-            toast.style.background = isError ? '#d32f2f' : 'var(--primary-green)';
-            toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-
-        // ================ التحميل الأساسي ================
-        function loadRegistrations() {
-            onSnapshot(collection(db, "registrations"), (snapshot) => {
-                allRegistrationsData = [];
-                snapshot.forEach(doc => allRegistrationsData.push({ id: doc.id, ...doc.data() }));
-                renderDashboardStats();
-                if(document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
+        // ================ 3) تحميل الإعدادات (مع onSnapshot) ================
+        function loadSettingsFromDB() {
+            // ✅ مستمع حي لتغيرات الإعدادات (الأنواع والقاعات)
+            onSnapshot(doc(db, "settings", "systemConfig"), (docSnap) => {
+                if (docSnap.exists()) { globalSettings = docSnap.data(); }
+                else {
+                    globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name:'ACLS',validity:24},{name:'BLS',validity:24},{name:'PHTLS',validity:24}], logoUrl: 'logo.png', stampUrl: '' };
+                }
+                populateDynamicSelects();
+                if (document.getElementById('reports').classList.contains('active')) populateReportFilters();
             });
-        }
-        
-        function loadCourses() {
-            const q = query(collection(db, "courses"), orderBy("createdAt", "desc"));
-            onSnapshot(q, (snapshot) => {
-                allCoursesData = [];
-                snapshot.forEach(doc => allCoursesData.push({ id: doc.id, ...doc.data() }));
-                renderDashboardStats();
-                if(document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
-                else { const tbody = document.getElementById('coursesTableBody'); if(tbody) renderCoursesTable(allCoursesData); }
-            });
-        }
-
-        function loadEvents() {
-            onSnapshot(query(collection(db, "events"), orderBy("createdAt", "desc")), (snapshot) => {
-                allEventsData = [];
-                snapshot.forEach(doc => allEventsData.push({ id: doc.id, ...doc.data() }));
-                renderEventsTable(allEventsData);
-                populateTeamsSelect();
-                renderDashboardStats();
-            });
-        }
-
-        async function loadSettingsFromDB() {
-            const docSnap = await getDoc(doc(db, "settings", "systemConfig"));
-            if (docSnap.exists()) { globalSettings = docSnap.data(); } 
-            else { 
-                globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}, {name: 'PHTLS', validity: 24}], logoUrl: 'logo.png', stampUrl: '' }; 
-            }
-            populateDynamicSelects();
         }
 
         function populateDynamicSelects() {
             const courseTypeSelect = document.getElementById('courseType');
-            if(courseTypeSelect) { courseTypeSelect.innerHTML = '<option value="">اختر النوع...</option>'; globalSettings.courseTypes.forEach(type => courseTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`); }
+            if(courseTypeSelect) {
+                courseTypeSelect.innerHTML = '<option value="">اختر النوع...</option>';
+                (globalSettings.courseTypes || []).forEach(type => courseTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`);
+            }
             const certTypeSelect = document.getElementById('certType');
-            if(certTypeSelect) { certTypeSelect.innerHTML = ''; globalSettings.courseTypes.forEach(type => certTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`); }
+            if(certTypeSelect) {
+                certTypeSelect.innerHTML = '';
+                (globalSettings.courseTypes || []).forEach(type => certTypeSelect.innerHTML += `<option value="${type.name}">${type.name}</option>`);
+            }
             const locationSelect = document.getElementById('courseLocation');
-            if(locationSelect) { locationSelect.innerHTML = '<option value="">اختر القاعة...</option>'; globalSettings.locations.forEach(loc => locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`); }
+            if(locationSelect) {
+                locationSelect.innerHTML = '<option value="">اختر القاعة...</option>';
+                (globalSettings.locations || []).forEach(loc => locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`);
+            }
         }
 
-        window.loadUsersAndCerts = () => {
+        // ================ 4) تحميل المستخدمين والشهادات ================
+        function loadUsersAndCerts() {
             onSnapshot(collection(db, "users"), (snapshot) => {
                 allUsersDict = {}; allEmployeesData = [];
                 snapshot.forEach((docSnap) => { allUsersDict[docSnap.id] = docSnap.data(); allEmployeesData.push({ id: docSnap.id, ...docSnap.data() }); });
@@ -475,8 +453,9 @@
                 if(profileModal && profileModal.style.display === 'flex') renderEmployeeCerts(document.getElementById('certEmpDocId').value);
                 if(document.getElementById('reports').classList.contains('active')) applyFilters();
             });
-        };
+        }
 
+        // ================ 5) لوحة المعلومات ================
         function renderDashboardStats() {
             const employeesOnly = allEmployeesData.filter(u => !u.role || u.role === 'employee');
             document.getElementById('statEmployees').innerText = employeesOnly.length;
@@ -486,8 +465,7 @@
             const expired = allCertificatesData.filter(c => new Date(c.expiryDate) < today).length;
             document.getElementById('statExpired').innerText = expired;
 
-            const tbody = document.getElementById('expiringSoonTableBody');
-            tbody.innerHTML = '';
+            const tbody = document.getElementById('expiringSoonTableBody'); tbody.innerHTML = '';
             const soon = allCertificatesData.filter(c => {
                 const days = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
                 return days >= 0 && days <= 90;
@@ -500,7 +478,72 @@
             });
         }
 
-        // ================ المؤتمرات ================
+        // ================ 6) الدورات ================
+        function loadCourses() {
+            onSnapshot(query(collection(db, "courses"), orderBy("createdAt", "desc")), (snapshot) => {
+                allCoursesData = [];
+                snapshot.forEach(doc => allCoursesData.push({ id: doc.id, ...doc.data() }));
+                renderDashboardStats();
+                renderCoursesTable(allCoursesData);
+            });
+        }
+
+        function renderCoursesTable(courses) {
+            const tbody = document.getElementById('coursesTableBody'); if(!tbody) return; tbody.innerHTML = '';
+            if (courses.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد دورات.</td></tr>'; return; }
+            courses.forEach((d) => {
+                const courseRegs = allRegistrationsData.filter(r => r.courseId === d.id);
+                const confirmedCount = courseRegs.filter(r => r.status === 'confirmed').length;
+                tbody.innerHTML += `<tr>
+                    <td><strong>${d.code || '-'}</strong></td>
+                    <td>${d.type || '-'}</td>
+                    <td>${d.startDate || '-'} إلى ${d.endDate || '-'}</td>
+                    <td>${d.location || '-'}</td>
+                    <td>${d.capacity || 0}</td>
+                    <td>${confirmedCount}/${d.capacity || 0}</td>
+                    <td><button class="btn-sm btn-edit" onclick='editCourse("${d.id}")'>تعديل</button></td>
+                </tr>`;
+            });
+        }
+
+        window.editCourse = (id) => {
+            const data = allCoursesData.find(c => c.id === id); if (!data) return;
+            document.getElementById('editCourseId').value = id;
+            document.getElementById('courseType').value = data.type || '';
+            document.getElementById('courseCode').value = data.code || '';
+            document.getElementById('courseInstructor').value = data.instructor || '';
+            document.getElementById('courseLocation').value = data.location || '';
+            document.getElementById('courseStartDate').value = data.startDate || '';
+            document.getElementById('courseEndDate').value = data.endDate || '';
+            document.getElementById('courseTime').value = data.time || '';
+            document.getElementById('courseCapacity').value = data.capacity || '';
+            document.getElementById('cancelCourseBtn').style.display = 'flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetCourseForm = () => {
+            document.getElementById('editCourseId').value = '';
+            document.getElementById('courseType').value = '';
+            document.getElementById('courseCode').value = '';
+            document.getElementById('courseInstructor').value = '';
+            document.getElementById('courseLocation').value = '';
+            document.getElementById('courseStartDate').value = '';
+            document.getElementById('courseEndDate').value = '';
+            document.getElementById('courseTime').value = '';
+            document.getElementById('courseCapacity').value = '';
+            document.getElementById('cancelCourseBtn').style.display = 'none';
+        };
+
+        // ================ 7) المؤتمرات ================
+        function loadEvents() {
+            onSnapshot(query(collection(db, "events"), orderBy("createdAt", "desc")), (snapshot) => {
+                allEventsData = [];
+                snapshot.forEach(doc => allEventsData.push({ id: doc.id, ...doc.data() }));
+                renderEventsTable(allEventsData);
+                renderDashboardStats();
+            });
+        }
+
         function populateTeamsSelect() {
             const select = document.getElementById('eventTeams'); if (!select) return;
             const selectedValues = Array.from(select.selectedOptions).map(opt => opt.value);
@@ -515,35 +558,34 @@
             const tbody = document.getElementById('eventsTableBody'); if (!tbody) return; tbody.innerHTML = '';
             if (events.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد مؤتمرات أو ورش مسجلة.</td></tr>'; return; }
             events.forEach(ev => {
-                const teamsList = (ev.teams || []).map(id => { const emp = allUsersDict[id]; return emp ? emp.fullName : id; }).join('، ');
-                tbody.innerHTML += `<tr><td><span style="background:#e3f2fd; padding:4px 8px; border-radius:4px; color:#1565c0; font-weight:bold;">${ev.type}</span></td><td><strong>${ev.title}</strong></td><td>${ev.startDate} إلى ${ev.endDate}</td><td>${ev.location}</td><td>${ev.organizer}</td><td style="max-width: 250px; white-space: normal;">${teamsList || '-'}</td><td><button class="btn-sm btn-edit" onclick="editEvent('${ev.id}')">تعديل</button></td></tr>`;
+                // دعم الحقلين teams و assignedIds
+                const teamsArr = ev.teams || (ev.assignedIds ? ev.assignedIds.split(',').filter(Boolean) : []);
+                const teamsList = teamsArr.map(id => { const emp = allUsersDict[id]; return emp ? emp.fullName : id; }).join('، ');
+                tbody.innerHTML += `<tr>
+                    <td><span style="background:#e3f2fd; padding:4px 8px; border-radius:4px; color:#1565c0; font-weight:bold;">${ev.type || '-'}</span></td>
+                    <td><strong>${ev.title || '-'}</strong></td>
+                    <td>${ev.startDate || '-'} إلى ${ev.endDate || '-'}</td>
+                    <td>${ev.location || '-'}</td>
+                    <td>${ev.organizer || '-'}</td>
+                    <td style="max-width: 250px; white-space: normal;">${teamsList || '-'}</td>
+                    <td><button class="btn-sm btn-edit" onclick="editEvent('${ev.id}')">تعديل</button></td>
+                </tr>`;
             });
         }
-
-        document.getElementById('saveEventBtn').addEventListener('click', async () => {
-            const editId = document.getElementById('editEventId').value;
-            const selectedTeams = Array.from(document.getElementById('eventTeams').selectedOptions).map(opt => opt.value);
-            const data = { type: document.getElementById('eventType').value, title: document.getElementById('eventTitle').value, startDate: document.getElementById('eventStartDate').value, endDate: document.getElementById('eventEndDate').value, location: document.getElementById('eventLocation').value, organizer: document.getElementById('eventOrganizer').value, teams: selectedTeams, notes: document.getElementById('eventNotes').value };
-            if (!data.type || !data.title || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
-            try {
-                if (editId) { await updateDoc(doc(db, "events", editId), data); showToast('تم تعديل النشاط'); }
-                else { data.createdAt = serverTimestamp(); await addDoc(collection(db, "events"), data); showToast('تمت إضافة النشاط'); }
-                resetEventForm();
-            } catch (error) { showToast('خطأ: ' + error.message, true); }
-        });
 
         window.editEvent = (id) => {
             const ev = allEventsData.find(e => e.id === id); if (!ev) return;
             document.getElementById('editEventId').value = ev.id;
-            document.getElementById('eventType').value = ev.type;
-            document.getElementById('eventTitle').value = ev.title;
-            document.getElementById('eventStartDate').value = ev.startDate;
-            document.getElementById('eventEndDate').value = ev.endDate;
-            document.getElementById('eventLocation').value = ev.location;
-            document.getElementById('eventOrganizer').value = ev.organizer;
+            document.getElementById('eventType').value = ev.type || '';
+            document.getElementById('eventTitle').value = ev.title || '';
+            document.getElementById('eventStartDate').value = ev.startDate || '';
+            document.getElementById('eventEndDate').value = ev.endDate || '';
+            document.getElementById('eventLocation').value = ev.location || '';
+            document.getElementById('eventOrganizer').value = ev.organizer || '';
             document.getElementById('eventNotes').value = ev.notes || '';
+            const teamsArr = ev.teams || (ev.assignedIds ? ev.assignedIds.split(',').filter(Boolean) : []);
             const teamsSelect = document.getElementById('eventTeams');
-            Array.from(teamsSelect.options).forEach(opt => opt.selected = (ev.teams || []).includes(opt.value));
+            Array.from(teamsSelect.options).forEach(opt => opt.selected = teamsArr.includes(opt.value));
             document.getElementById('eventFormTitle').innerText = 'تعديل النشاط';
             document.getElementById('cancelEventBtn').style.display = 'flex';
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -563,40 +605,19 @@
             document.getElementById('cancelEventBtn').style.display = 'none';
         };
 
-        document.getElementById('searchEvent').addEventListener('input', (e) => {
-            const term = e.target.value.toLowerCase();
-            renderEventsTable(allEventsData.filter(ev => ev.title.toLowerCase().includes(term) || ev.type.toLowerCase().includes(term) || ev.location.toLowerCase().includes(term)));
-        });
-
         window.exportEventsToExcel = () => {
             if (allEventsData.length === 0) return showToast('لا توجد بيانات للتصدير', true);
-            const dataToExport = allEventsData.map(ev => ({ 'النوع': ev.type, 'العنوان': ev.title, 'تاريخ البداية': ev.startDate, 'تاريخ النهاية': ev.endDate, 'المكان': ev.location, 'المنظم': ev.organizer, 'الطواقم': (ev.teams || []).map(id => allUsersDict[id]?.fullName || id).join('، '), 'ملاحظات': ev.notes || '' }));
+            const dataToExport = allEventsData.map(ev => {
+                const teamsArr = ev.teams || (ev.assignedIds ? ev.assignedIds.split(',').filter(Boolean) : []);
+                return { 'النوع': ev.type, 'العنوان': ev.title, 'تاريخ البداية': ev.startDate, 'تاريخ النهاية': ev.endDate, 'المكان': ev.location, 'المنظم': ev.organizer, 'الطواقم': teamsArr.map(id => allUsersDict[id]?.fullName || id).join('، '), 'ملاحظات': ev.notes || '' };
+            });
             const ws = XLSX.utils.json_to_sheet(dataToExport);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "المؤتمرات والورش");
             XLSX.writeFile(wb, `المؤتمرات_والورش_${new Date().toISOString().split('T')[0]}.xlsx`);
         };
 
-        // ================ المسعفين ================
-        function generateAccessCode() { return 'EMP-' + Math.floor(100000 + Math.random() * 900000); }
-        const codeInput = document.getElementById('newEmpCode'); if(codeInput) codeInput.value = generateAccessCode();
-
-        const addEmpBtn = document.getElementById('addEmpBtn');
-        if(addEmpBtn) {
-            addEmpBtn.addEventListener('click', async () => {
-                const empId = document.getElementById('newEmpId').value; const code = document.getElementById('newEmpCode').value;
-                const name = document.getElementById('newEmpName').value; const rank = document.getElementById('newEmpRank').value; const job = document.getElementById('newEmpJob').value;
-                const gov = document.getElementById('newEmpGov').value;
-                if(!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
-                if(allUsersDict[empId]) return showToast('هذا الرقم العسكري مسجل مسبقاً!', true);
-                try {
-                    await setDoc(doc(db, "users", empId), { employeeId: empId, accessCode: code, fullName: name, rank, jobTitle: job, governorate: gov, status: 'active', role: 'employee', createdAt: serverTimestamp() });
-                    showToast(`تم الإضافة. الكود: ${code}`);
-                    document.getElementById('newEmpId').value = ''; document.getElementById('newEmpName').value = ''; document.getElementById('newEmpCode').value = generateAccessCode();
-                } catch(e) { showToast('خطأ: ' + e.message, true); }
-            });
-        }
-
+        // ================ 8) المسعفين ================
         function renderEmployeesTable(dataArray) {
             const tbody = document.getElementById('employeesTableBody'); if(!tbody) return; tbody.innerHTML = '';
             if(dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج.</td></tr>'; return; }
@@ -607,7 +628,7 @@
                         <td>${u.fullName || 'غير مكتمل'}</td>
                         <td>${u.rank || '-'}</td>
                         <td>${u.governorate || '-'}</td>
-                        <td><span style="background:#f0f0f0; padding:4px 8px; border-radius:4px; font-weight:bold; color:var(--primary-green);">${u.accessCode || '-'}</span><button class="btn-copy" onclick="copyToClipboard('${u.accessCode}')">نسخ</button></td>
+                        <td><span style="background:#f0f0f0; padding:4px 8px; border-radius:4px; font-weight:bold; color:var(--primary-green);">${u.accessCode || '-'}</span><button class="btn-copy" onclick="copyToClipboard('${u.accessCode || ''}')">نسخ</button></td>
                         <td>${u.status === 'active' ? '<span style="color:green">نشط</span>' : '<span style="color:red">موقوف</span>'}</td>
                         <td>
                             <button class="btn-sm btn-profile" onclick='openProfile("${u.id}")'>الملف</button>
@@ -622,49 +643,23 @@
             navigator.clipboard.writeText(text).then(() => showToast('تم نسخ الكود!')).catch(() => showToast('فشل النسخ', true));
         };
 
-        const searchEmpInput = document.getElementById('searchEmployee');
-        if(searchEmpInput) searchEmpInput.addEventListener('input', (e) => { 
-            const term = e.target.value.toLowerCase(); 
-            renderEmployeesTable(allEmployeesData.filter(u => 
-                (!u.role || u.role === 'employee') &&
-                ((u.fullName && u.fullName.includes(term)) || (u.employeeId && u.employeeId.includes(term)) || (u.governorate && u.governorate.includes(term)))
-            )); 
-        });
-
         window.editEmployee = (docId) => {
             const emp = allUsersDict[docId]; if(!emp) return;
-            document.getElementById('editEmpDocId').value = docId; 
-            document.getElementById('editEmpName').value = emp.fullName || ''; 
+            document.getElementById('editEmpDocId').value = docId;
+            document.getElementById('editEmpName').value = emp.fullName || '';
             document.getElementById('editEmpId').value = emp.employeeId || '';
-            document.getElementById('editEmpCode').value = emp.accessCode || ''; 
+            document.getElementById('editEmpCode').value = emp.accessCode || '';
             document.getElementById('editEmpGov').value = emp.governorate || 'مسقط';
-            document.getElementById('editEmpRank').value = emp.rank || 'جندي'; 
-            document.getElementById('editEmpJob').value = emp.jobTitle || 'فني طوارئ طبية'; 
+            document.getElementById('editEmpRank').value = emp.rank || 'جندي';
+            document.getElementById('editEmpJob').value = emp.jobTitle || 'فني طوارئ طبية';
             document.getElementById('editEmpStatus').value = emp.status || 'active';
-            document.getElementById('editEmployeeCard').style.display = 'block'; 
+            document.getElementById('editEmployeeCard').style.display = 'block';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        const updateEmpBtn = document.getElementById('updateEmpBtn');
-        if(updateEmpBtn) {
-            updateEmpBtn.addEventListener('click', async () => {
-                const docId = document.getElementById('editEmpDocId').value; 
-                const newId = document.getElementById('editEmpId').value;
-                try {
-                    await updateDoc(doc(db, "users", docId), { 
-                        employeeId: newId, accessCode: document.getElementById('editEmpCode').value, 
-                        fullName: document.getElementById('editEmpName').value, governorate: document.getElementById('editEmpGov').value,
-                        rank: document.getElementById('editEmpRank').value, jobTitle: document.getElementById('editEmpJob').value, 
-                        status: document.getElementById('editEmpStatus').value 
-                    });
-                    showToast('تم التعديل بنجاح'); document.getElementById('editEmployeeCard').style.display = 'none';
-                } catch (error) { showToast('خطأ: ' + error.message, true); }
-            });
-        }
-
         window.showQRCode = (docId) => {
             const emp = allUsersDict[docId]; if(!emp) return;
-            document.getElementById('qrEmployeeName').innerText = `${emp.rank} / ${emp.fullName}`;
+            document.getElementById('qrEmployeeName').innerText = `${emp.rank || ''} / ${emp.fullName || ''}`;
             const qrContainer = document.getElementById('qrcode'); qrContainer.innerHTML = '';
             new QRCode(qrContainer, { text: `كود الدخول: ${emp.accessCode}\nالرقم: ${emp.employeeId}`, width: 200, height: 200, colorDark : "#3b4d3a", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
             document.getElementById('qrModal').style.display = 'flex';
@@ -688,85 +683,164 @@
             });
         }
 
-        function calculateExpiry() { const issue = document.getElementById('certIssueDate').value; const duration = parseInt(document.getElementById('certDuration').value); if (issue && duration) { const date = new Date(issue); date.setMonth(date.getMonth() + duration); document.getElementById('certExpiryDate').value = date.toISOString().split('T')[0]; } }
-        const certIssueDate = document.getElementById('certIssueDate'); const certDuration = document.getElementById('certDuration');
-        if(certIssueDate) certIssueDate.addEventListener('input', calculateExpiry); if(certDuration) certDuration.addEventListener('input', calculateExpiry);
-
-        const addCertForm = document.getElementById('addCertForm');
-        if(addCertForm) addCertForm.addEventListener('submit', async (e) => { e.preventDefault(); const docId = document.getElementById('certEmpDocId').value; try { await addDoc(collection(db, "certificates"), { userId: docId, type: document.getElementById('certType').value, issueDate: document.getElementById('certIssueDate').value, expiryDate: document.getElementById('certExpiryDate').value, durationMonths: parseInt(document.getElementById('certDuration').value), createdAt: serverTimestamp() }); showToast('تم الإضافة!'); document.getElementById('addCertForm').reset(); document.getElementById('certExpiryDate').value = ''; } catch (error) { showToast('خطأ', true); } });
-
-        // ================ الدورات ================
-        function renderCoursesTable(courses) {
-            const tbody = document.getElementById('coursesTableBody'); if(!tbody) return; tbody.innerHTML = '';
-            if (courses.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد دورات.</td></tr>'; return; }
-            courses.forEach((d) => {
-                const courseRegs = allRegistrationsData.filter(r => r.courseId === d.id);
-                const confirmedCount = courseRegs.filter(r => r.status === 'confirmed').length;
-                tbody.innerHTML += `<tr><td><strong>${d.code}</strong></td><td>${d.type}</td><td>${d.startDate} إلى ${d.endDate}</td><td>${d.location}</td><td>${d.capacity}</td><td>${confirmedCount}/${d.capacity}</td><td><button class="btn-sm btn-edit" onclick='editCourse("${d.id}", ${JSON.stringify(d)})'>تعديل</button></td></tr>`;
-            });
+        function calculateExpiry() {
+            const issue = document.getElementById('certIssueDate').value;
+            const duration = parseInt(document.getElementById('certDuration').value);
+            if (issue && duration) { const date = new Date(issue); date.setMonth(date.getMonth() + duration); document.getElementById('certExpiryDate').value = date.toISOString().split('T')[0]; }
         }
 
-        const courseTypeSelect = document.getElementById('courseType');
-        if(courseTypeSelect) courseTypeSelect.addEventListener('change', async (e) => {
-            const type = e.target.value; const codeInput = document.getElementById('courseCode'); const editId = document.getElementById('editCourseId').value;
-            if(!type || editId) return;
-            const q = query(collection(db, "courses"), where("type", "==", type)); const snapshot = await getDocs(q);
-            codeInput.value = `${type}-${currentYear}-${(snapshot.size + 1).toString().padStart(3, '0')}`;
-        });
+        // ================ 9) ربط الأحداث بعد تحميل الصفحة (مهم جداً) ================
+        function bindEventListeners() {
+            // زر إضافة مسعف
+            const addEmpBtn = document.getElementById('addEmpBtn');
+            if (addEmpBtn) {
+                addEmpBtn.addEventListener('click', async () => {
+                    const empId = document.getElementById('newEmpId').value.trim();
+                    const code = document.getElementById('newEmpCode').value;
+                    const name = document.getElementById('newEmpName').value.trim();
+                    const rank = document.getElementById('newEmpRank').value;
+                    const job = document.getElementById('newEmpJob').value;
+                    const gov = document.getElementById('newEmpGov').value;
+                    if(!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
+                    if(allUsersDict[empId]) return showToast('هذا الرقم العسكري مسجل مسبقاً!', true);
+                    try {
+                        await setDoc(doc(db, "users", empId), { employeeId: empId, accessCode: code, fullName: name, rank, jobTitle: job, governorate: gov, status: 'active', role: 'employee', createdAt: serverTimestamp() });
+                        showToast(`تم الإضافة. الكود: ${code}`);
+                        document.getElementById('newEmpId').value = ''; document.getElementById('newEmpName').value = ''; document.getElementById('newEmpCode').value = generateAccessCode();
+                    } catch(e) { showToast('خطأ: ' + e.message, true); }
+                });
+            }
 
-        const saveCourseBtn = document.getElementById('saveCourseBtn');
-        if(saveCourseBtn) {
-            saveCourseBtn.addEventListener('click', async () => {
-                const editId = document.getElementById('editCourseId').value;
-                const data = { type: document.getElementById('courseType').value, code: document.getElementById('courseCode').value, instructor: document.getElementById('courseInstructor').value, location: document.getElementById('courseLocation').value, startDate: document.getElementById('courseStartDate').value, endDate: document.getElementById('courseEndDate').value, time: document.getElementById('courseTime').value, capacity: parseInt(document.getElementById('courseCapacity').value), createdAt: new Date() };
-                if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول', true);
+            // زر حفظ التعديلات على المسعف
+            const updateEmpBtn = document.getElementById('updateEmpBtn');
+            if (updateEmpBtn) {
+                updateEmpBtn.addEventListener('click', async () => {
+                    const docId = document.getElementById('editEmpDocId').value;
+                    const newId = document.getElementById('editEmpId').value.trim();
+                    try {
+                        await updateDoc(doc(db, "users", docId), {
+                            employeeId: newId, accessCode: document.getElementById('editEmpCode').value,
+                            fullName: document.getElementById('editEmpName').value, governorate: document.getElementById('editEmpGov').value,
+                            rank: document.getElementById('editEmpRank').value, jobTitle: document.getElementById('editEmpJob').value,
+                            status: document.getElementById('editEmpStatus').value
+                        });
+                        showToast('تم التعديل بنجاح'); document.getElementById('editEmployeeCard').style.display = 'none';
+                    } catch (error) { showToast('خطأ: ' + error.message, true); }
+                });
+            }
+
+            // زر حفظ الدورة
+            const saveCourseBtn = document.getElementById('saveCourseBtn');
+            if (saveCourseBtn) {
+                saveCourseBtn.addEventListener('click', async () => {
+                    const editId = document.getElementById('editCourseId').value;
+                    const data = {
+                        type: document.getElementById('courseType').value,
+                        code: document.getElementById('courseCode').value,
+                        instructor: document.getElementById('courseInstructor').value,
+                        location: document.getElementById('courseLocation').value,
+                        startDate: document.getElementById('courseStartDate').value,
+                        endDate: document.getElementById('courseEndDate').value,
+                        time: document.getElementById('courseTime').value,
+                        capacity: parseInt(document.getElementById('courseCapacity').value),
+                        createdAt: new Date()
+                    };
+                    if(!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول', true);
+                    try {
+                        if (editId) { await updateDoc(doc(db, "courses", editId), data); showToast('تم التعديل'); }
+                        else { await addDoc(collection(db, "courses"), data); showToast('تم الإضافة'); }
+                        resetCourseForm();
+                    } catch (error) { showToast('خطأ: ' + error.message, true); }
+                });
+            }
+
+            // توليد كود الدورة عند تغيير النوع
+            const courseTypeSelect = document.getElementById('courseType');
+            if (courseTypeSelect) {
+                courseTypeSelect.addEventListener('change', async (e) => {
+                    const type = e.target.value; const codeInput = document.getElementById('courseCode'); const editId = document.getElementById('editCourseId').value;
+                    if(!type || editId) return;
+                    const q = query(collection(db, "courses"), where("type", "==", type));
+                    const snapshot = await getDocs(q);
+                    codeInput.value = `${type}-${currentYear}-${(snapshot.size + 1).toString().padStart(3, '0')}`;
+                });
+            }
+
+            // زر حفظ المؤتمر
+            const saveEventBtn = document.getElementById('saveEventBtn');
+            if (saveEventBtn) {
+                saveEventBtn.addEventListener('click', async () => {
+                    const editId = document.getElementById('editEventId').value;
+                    const selectedTeams = Array.from(document.getElementById('eventTeams').selectedOptions).map(opt => opt.value);
+                    const data = { type: document.getElementById('eventType').value, title: document.getElementById('eventTitle').value, startDate: document.getElementById('eventStartDate').value, endDate: document.getElementById('eventEndDate').value, location: document.getElementById('eventLocation').value, organizer: document.getElementById('eventOrganizer').value, teams: selectedTeams, notes: document.getElementById('eventNotes').value };
+                    if (!data.type || !data.title || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
+                    try {
+                        if (editId) { await updateDoc(doc(db, "events", editId), data); showToast('تم تعديل النشاط'); }
+                        else { data.createdAt = serverTimestamp(); await addDoc(collection(db, "events"), data); showToast('تمت إضافة النشاط'); }
+                        resetEventForm();
+                    } catch (error) { showToast('خطأ: ' + error.message, true); }
+                });
+            }
+
+            // بحث المسعفين
+            const searchEmpInput = document.getElementById('searchEmployee');
+            if (searchEmpInput) searchEmpInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                renderEmployeesTable(allEmployeesData.filter(u =>
+                    (!u.role || u.role === 'employee') &&
+                    ((u.fullName && u.fullName.includes(term)) || (u.employeeId && u.employeeId.includes(term)) || (u.governorate && u.governorate.includes(term)))
+                ));
+            });
+
+            // بحث المؤتمرات
+            const searchEventInput = document.getElementById('searchEvent');
+            if (searchEventInput) searchEventInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                renderEventsTable(allEventsData.filter(ev => (ev.title||'').toLowerCase().includes(term) || (ev.type||'').toLowerCase().includes(term) || (ev.location||'').toLowerCase().includes(term)));
+            });
+
+            // حساب تاريخ الانتهاء للشهادة
+            const certIssueDate = document.getElementById('certIssueDate');
+            const certDuration = document.getElementById('certDuration');
+            if(certIssueDate) certIssueDate.addEventListener('input', calculateExpiry);
+            if(certDuration) certDuration.addEventListener('input', calculateExpiry);
+
+            // حفظ شهادة جديدة
+            const addCertForm = document.getElementById('addCertForm');
+            if(addCertForm) addCertForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const docId = document.getElementById('certEmpDocId').value;
                 try {
-                    if (editId) { await updateDoc(doc(db, "courses", editId), data); showToast('تم التعديل'); resetCourseForm(); }
-                    else { await addDoc(collection(db, "courses"), data); showToast('تم الإضافة'); resetCourseForm(); }
+                    await addDoc(collection(db, "certificates"), { userId: docId, type: document.getElementById('certType').value, issueDate: document.getElementById('certIssueDate').value, expiryDate: document.getElementById('certExpiryDate').value, durationMonths: parseInt(document.getElementById('certDuration').value), createdAt: serverTimestamp() });
+                    showToast('تم إضافة الشهادة!');
+                    document.getElementById('addCertForm').reset();
+                    document.getElementById('certExpiryDate').value = '';
                 } catch (error) { showToast('خطأ: ' + error.message, true); }
             });
         }
 
-        window.editCourse = (id, data) => {
-            document.getElementById('editCourseId').value = id; 
-            document.getElementById('courseType').value = data.type; 
-            document.getElementById('courseCode').value = data.code; 
-            document.getElementById('courseInstructor').value = data.instructor;
-            document.getElementById('courseLocation').value = data.location; 
-            document.getElementById('courseStartDate').value = data.startDate; 
-            document.getElementById('courseEndDate').value = data.endDate;
-            document.getElementById('courseTime').value = data.time; 
-            document.getElementById('courseCapacity').value = data.capacity; 
-            document.getElementById('cancelCourseBtn').style.display = 'flex';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
+        // ================ 10) تحميل التكليفات ================
+        function loadRegistrations() {
+            onSnapshot(collection(db, "registrations"), (snapshot) => {
+                allRegistrationsData = [];
+                snapshot.forEach(doc => allRegistrationsData.push({ id: doc.id, ...doc.data() }));
+                renderDashboardStats();
+                if (document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
+            });
+        }
 
-        window.resetCourseForm = () => {
-            document.getElementById('editCourseId').value = '';
-            document.getElementById('courseType').value = '';
-            document.getElementById('courseCode').value = '';
-            document.getElementById('courseInstructor').value = '';
-            document.getElementById('courseLocation').value = '';
-            document.getElementById('courseStartDate').value = '';
-            document.getElementById('courseEndDate').value = '';
-            document.getElementById('courseTime').value = '';
-            document.getElementById('courseCapacity').value = '';
-            document.getElementById('cancelCourseBtn').style.display = 'none';
-        };
-
-        // ================ التقارير ================
+        // ================ 11) التقارير ================
         function populateReportFilters() {
             const filterType = document.getElementById('filterCertType');
             filterType.innerHTML = '<option value="">كل الأنواع</option>';
-            globalSettings.courseTypes.forEach(type => { filterType.innerHTML += `<option value="${type.name}">${type.name}</option>`; });
+            (globalSettings.courseTypes || []).forEach(type => { filterType.innerHTML += `<option value="${type.name}">${type.name}</option>`; });
         }
 
         window.applyFilters = () => {
             const filterType = document.getElementById('filterCertType').value;
             const filterStatus = document.getElementById('filterCertStatus').value;
             const searchTerm = document.getElementById('filterSearch').value.toLowerCase();
-            const tbody = document.getElementById('reportTableBody');
-            tbody.innerHTML = '';
+            const tbody = document.getElementById('reportTableBody'); tbody.innerHTML = '';
             const today = new Date();
             let filteredData = allCertificatesData;
             if (filterType) filteredData = filteredData.filter(c => c.type === filterType);
@@ -795,7 +869,7 @@
                 let statusBadge = `<span class="status-badge bg-success">سارية</span>`;
                 if (diffDays < 0) statusBadge = `<span class="status-badge bg-danger">منتهية</span>`;
                 else if (diffDays <= 90) statusBadge = `<span class="status-badge bg-warning">تنتهي قريباً</span>`;
-                tbody.innerHTML += `<tr><td><strong>${empName}</strong></td><td>${empId}</td><td>${empRank}</td><td>${c.type || 'شهادة غير مسماة'}</td><td>${c.issueDate}</td><td>${c.expiryDate}</td><td>${statusBadge}</td></tr>`;
+                tbody.innerHTML += `<tr><td><strong>${empName}</strong></td><td>${empId}</td><td>${empRank}</td><td>${c.type || 'شهادة غير مسماة'}</td><td>${c.issueDate || '-'}</td><td>${c.expiryDate || '-'}</td><td>${statusBadge}</td></tr>`;
             });
         };
 
@@ -810,6 +884,14 @@
             const opt = { margin: 10, filename: `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } };
             html2pdf().set(opt).from(element).save();
         };
+
+        // ================ 12) التشغيل بعد تجهيز كل شيء ================
+        bindEventListeners();
+        loadSettingsFromDB();
+        loadUsersAndCerts();
+        loadCourses();
+        loadRegistrations();
+        loadEvents();
     </script>
 </body>
 </html>
