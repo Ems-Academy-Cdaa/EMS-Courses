@@ -964,9 +964,9 @@
                     endDate: document.getElementById('courseEndDate').value,
                     time: document.getElementById('courseTime').value,
                     capacity: parseInt(document.getElementById('courseCapacity').value) || 0,
-                    assignedIds: assignedIds,
-                    createdAt: new Date()
+                    assignedIds: assignedIds
                 };
+                if (!editId) data.createdAt = new Date(); // فقط عند الإضافة
                 if (!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول', true);
                 try {
                     let courseId = editId;
@@ -1017,11 +1017,12 @@
                     assignedIds: assignedIds,
                     notes: document.getElementById('eventNotes').value
                 };
+                if (!editId) data.createdAt = serverTimestamp(); // فقط عند الإضافة
                 if (!data.type || !data.title || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
                 try {
                     let eventId = editId;
                     if (editId) { await updateDoc(doc(db, "events", editId), data); showToast('تم تعديل النشاط'); }
-                    else { data.createdAt = serverTimestamp(); const docRef = await addDoc(collection(db, "events"), data); eventId = docRef.id; showToast('تمت إضافة النشاط'); }
+                    else { const docRef = await addDoc(collection(db, "events"), data); eventId = docRef.id; showToast('تمت إضافة النشاط'); }
 
                     const ids = assignedIds.split(',').filter(Boolean);
                     const existingAssignments = allAssignmentsData.filter(a => a.itemId === eventId && a.itemType === 'event');
@@ -1080,7 +1081,7 @@
             });
         }
 
-        // ========== التكليفات (registrations) ==========
+        // ========== التسجيلات ==========
         function loadRegistrations() {
             onSnapshot(collection(db, "registrations"), (snapshot) => {
                 allRegistrationsData = [];
