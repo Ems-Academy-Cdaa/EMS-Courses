@@ -151,7 +151,6 @@
                             <th>الاسم</th>
                             <th>الرتبة</th>
                             <th>المحافظة</th>
-                            <!-- أعمدة الدورات تُبنى ديناميكياً -->
                             <th>حالة الجاهزية</th>
                         </tr>
                     </thead>
@@ -171,7 +170,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
         const app = initializeApp(firebaseConfig); const db = getFirestore(app);
@@ -210,15 +209,16 @@
 
         // المتغيرات العامة
         let allUsers = {}, allCourses = {}, allEvents = {}, allRegistrations = {}, allCertificates = [];
+        let allCourseTypes = []; // 🔑 قائمة الأنواع الرسمية من إعدادات الإدارة
         let certsChartInstance = null, coursesChartInstance = null;
 
-        // 🔑 دالة توليد قائمة أنواع الدورات الديناميكية (من الدورات + الشهادات)
-        // نستخدم Set لإزالة التكرار، ونرتبها أبجدياً لثبات الترتيب
+        // 🔑 المصدر الرسمي لأنواع الدورات = settings/systemConfig → courseTypes
         function getDynamicCourseTypes() {
             const typesSet = new Set();
-            // من الدورات المسجلة
+            // 1) الأنواع الرسمية من إعدادات الإدارة (المصدر الأساسي)
+            allCourseTypes.forEach(t => { if (t.name) typesSet.add(t.name); });
+            // 2) احتياطاً: أي نوع ظهر في الدورات أو الشهادات ولم يُعرّف في الإعدادات
             Object.values(allCourses).forEach(c => { if (c.type) typesSet.add(c.type); });
-            // من الشهادات (في حال دورة حُذفت وبقيت شهاداتها)
             allCertificates.forEach(c => { if (c.type) typesSet.add(c.type); });
             return Array.from(typesSet).sort();
         }
@@ -226,9 +226,9 @@
         // 1. تحميل البيانات من Firebase
         onSnapshot(collection(db, "users"), (snapshot) => { 
             allUsers = {}; let empCount = 0;
-            snapshot.forEach(doc => {
-                allUsers[doc.id] = doc.data();
-                if (!doc.data().role || doc.data().role === 'employee') empCount++;
+            snapshot.forEach(docSnap => {
+                allUsers[docSnap.id] = docSnap.data();
+                if (!docSnap.data().role || docSnap.data().role === 'employee') empCount++;
             }); 
             document.getElementById('totalEmployees').innerText = empCount; 
             renderReadinessTable(); 
@@ -236,23 +236,23 @@
 
         onSnapshot(collection(db, "courses"), (snapshot) => { 
             allCourses = {}; 
-            snapshot.forEach(doc => allCourses[doc.id] = doc.data()); 
+            snapshot.forEach(docSnap => allCourses[docSnap.id] = docSnap.data()); 
             renderCourses(); 
-            renderReadinessTable();   // 🔁 إعادة بناء الجدول عند تغير الدورات
+            renderReadinessTable();
             updateCoursesChart(); 
         });
 
         onSnapshot(collection(db, "events"), (snapshot) => { 
             allEvents = {}; 
-            snapshot.forEach(doc => allEvents[doc.id] = doc.data()); 
+            snapshot.forEach(docSnap => allEvents[docSnap.id] = docSnap.data()); 
             document.getElementById('totalEvents').innerText = snapshot.size;
             renderEvents(); 
         });
 
         onSnapshot(collection(db, "registrations"), (snapshot) => { 
             allRegistrations = {}; 
-            snapshot.forEach(doc => { 
-                const d = doc.data(); 
+            snapshot.forEach(docSnap => { 
+                const d = docSnap.data(); 
                 if(!allRegistrations[d.courseId]) allRegistrations[d.courseId] = []; 
                 allRegistrations[d.courseId].push(d); 
             }); 
@@ -263,9 +263,9 @@
             allCertificates = []; 
             let valid = 0, warning = 0, expired = 0; 
             const today = new Date();
-            snapshot.forEach(doc => {
-                const cert = doc.data(); 
-                allCertificates.push({ id: doc.id, ...cert });
+            snapshot.forEach(docSnap => {
+                const cert = docSnap.data(); 
+                allCertificates.push({ id: docSnap.id, ...cert });
                 const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
                 if (diffDays < 0) expired++; 
                 else if (diffDays <= 90) warning++; 
@@ -276,6 +276,19 @@
             document.getElementById('totalExpiredCerts').innerText = expired;
             renderReadinessTable();
             updateCertsChart(valid, warning, expired);
+        });
+
+        // 🔑 الاستماع لأنواع الدورات الرسمية من إعدادات الإدارة
+        onSnapshot(doc(db, "settings", "systemConfig"), (docSnap) => {
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                allCourseTypes = Array.isArray(data.courseTypes) ? data.courseTypes : [];
+            } else {
+                allCourseTypes = [];
+            }
+            // إعادة بناء الجدول والرسم البياني فوراً عند أي تغيير في الأنواع
+            renderReadinessTable();
+            updateCoursesChart();
         });
 
         // 2. الرسوم البيانية
@@ -299,7 +312,10 @@
         function updateCoursesChart() {
             const ctx = document.getElementById('coursesChart').getContext('2d');
             const coursesByType = {};
-            Object.values(allCourses).forEach(c => { coursesByType[c.type] = (coursesByType[c.type] || 0) + 1; });
+            // نبدأ بقائمة الأنواع الرسمية (حتى لو لم تُسجّل لها دورة بعد)
+            allCourseTypes.forEach(t => { if (t.name) coursesByType[t.name] = 0; });
+            // ثم نحسب عدد الدورات لكل نوع
+            Object.values(allCourses).forEach(c => { if (c.type) coursesByType[c.type] = (coursesByType[c.type] || 0) + 1; });
             if (coursesChartInstance) coursesChartInstance.destroy();
             coursesChartInstance = new Chart(ctx, {
                 type: 'bar',
@@ -338,7 +354,6 @@
             const today = new Date();
             const term = filterText.toLowerCase();
 
-            // عدد أعمدة الجدول الديناميكي (4 ثابتة + عدد الدورات + 1 الجاهزية)
             const colSpan = 4 + dynamicTypes.length + 1;
             
             for (const [uid, user] of Object.entries(allUsers)) {
@@ -347,7 +362,6 @@
                 
                 const userCerts = allCertificates.filter(c => c.userId === uid);
                 
-                // دالة تقييم شهادة نوع معين
                 const getCertStatus = (type) => {
                     const cert = userCerts.find(c => c.type === type); 
                     if (!cert) return { badge: '<span class="badge badge-gray">غير موجودة</span>', score: 0 };
@@ -357,7 +371,6 @@
                     return { badge: `<span class="badge badge-green">سارية</span>`, score: 2 };
                 };
 
-                // حسبة الجاهزية تعتمد على كل الدورات الديناميكية
                 let totalScore = 0;
                 const maxScore = dynamicTypes.length * 2;
                 let cellsHTML = '';
@@ -368,7 +381,6 @@
                     cellsHTML += `<td>${st.badge}</td>`;
                 });
 
-                // تحديد حالة الجاهزية بناءً على النسبة
                 const ratio = maxScore > 0 ? totalScore / maxScore : 0;
                 let readinessBadge = `<span class="badge badge-red">غير جاهز</span>`;
                 if (ratio >= 0.85) readinessBadge = `<span class="badge badge-green">جاهز تماماً</span>`;
