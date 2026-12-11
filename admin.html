@@ -143,7 +143,7 @@
             #printWrapper .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
             #printWrapper .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; display: inline-block; }
             #printWrapper table { width: 100%; border-collapse: collapse; }
-            #printWrapper th, #printWrapper td { padding: 8px !important; font-size: 12px !important; border: 1px solid #999 !important; color: black !important; }
+            #printWrapper th, #printWrapper td { padding: 6px !important; font-size: 11px !important; border: 1px solid #999 !important; color: black !important; white-space: nowrap !important; }
             #printWrapper th { background: #eee !important; }
         }
 
@@ -293,9 +293,7 @@
                     <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="newEmpPhone" class="form-control" placeholder="مثال: 9XXXXXXX"></div>
                     <div class="form-group">
                         <label>المحافظة / الولاية</label>
-                        <select id="newEmpGov" class="form-control">
-                            <option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="مسندم">مسندم</option><option value="البريمي">البريمي</option><option value="الداخلية">الداخلية</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="الوسطى">الوسطى</option>
-                        </select>
+                        <select id="newEmpGov" class="form-control"></select>
                     </div>
                     <div class="form-group">
                         <label>الرتبة</label>
@@ -322,9 +320,7 @@
                     <div class="form-group"><label>كود الدخول</label><input type="text" id="editEmpCode" class="form-control" required></div>
                     <div class="form-group">
                         <label>المحافظة / الولاية</label>
-                        <select id="editEmpGov" class="form-control">
-                            <option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="مسندم">مسندم</option><option value="البريمي">البريمي</option><option value="الداخلية">الداخلية</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="الوسطى">الوسطى</option>
-                        </select>
+                        <select id="editEmpGov" class="form-control"></select>
                     </div>
                     <div class="form-group"><label>الرتبة</label><select id="editEmpRank" class="form-control"><option value="جندي">جندي</option><option value="عريف">عريف</option><option value="رقيب">رقيب</option><option value="رقيب أول">رقيب أول</option><option value="وكيل">وكيل</option><option value="وكيل أول">وكيل أول</option><option value="ملازم">ملازم</option><option value="ملازم أول">ملازم أول</option><option value="نقيب">نقيب</option><option value="رائد">رائد</option><option value="مقدم">مقدم</option></select></div>
                     <div class="form-group"><label>المسمى الوظيفي</label><select id="editEmpJob" class="form-control"><option value="فني طوارئ طبية">فني طوارئ طبية</option><option value="مساعد صحي">مساعد صحي</option></select></div>
@@ -415,6 +411,10 @@
                             <select id="filterCertStatus" class="form-control" onchange="applyFilters()">
                                 <option value="">الكل</option><option value="valid">سارية</option><option value="warning">تنتهي قريباً</option><option value="expired">منتهية</option>
                             </select>
+                        </div>
+                        <div class="form-group">
+                            <label>المحافظة</label>
+                            <select id="filterCertGov" class="form-control" onchange="applyFilters()"><option value="">الكل</option></select>
                         </div>
                         <div class="form-group">
                             <label>بحث بالاسم أو الرقم</label>
@@ -519,8 +519,13 @@
             <div class="page-header"><h1 class="page-title">التقارير الشاملة للمحافظات</h1></div>
             <div class="card" style="border-top: none; padding: 0; box-shadow: none;">
                 <div id="printAreaGov">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
                         <h3 style="margin: 0;">إحصائيات المحافظات</h3>
+                        <div class="form-group" style="margin: 0; min-width: 200px;">
+                            <select id="filterGovName" class="form-control" onchange="renderGovReports()">
+                                <option value="">-- كل المحافظات --</option>
+                            </select>
+                        </div>
                         <div style="display:flex; gap:10px;">
                             <button class="btn-print" onclick="printReport('تقرير المحافظات')">🖨️ طباعة</button>
                             <button class="btn-export" onclick="exportGovReportToExcel()">📊 Excel</button>
@@ -558,6 +563,15 @@
                     <div class="input-group"><input type="text" id="stampUrlInput" class="form-control" placeholder="رابط الختم"></div>
                     <button class="btn-primary" onclick="saveBranding()">حفظ الشعار والختم</button>
                 </div>
+            </div>
+
+            <div class="card">
+                <h3>إدارة المحافظات</h3>
+                <div class="input-group">
+                    <input type="text" id="newGovInput" class="form-control" placeholder="اسم المحافظة">
+                    <button class="btn-primary" onclick="addGov()">إضافة</button>
+                </div>
+                <div class="settings-list" id="govsList"></div>
             </div>
 
             <div class="card">
@@ -697,14 +711,12 @@
         const currentYear = new Date().getFullYear();
         
         let allEmployeesData = []; let allCertificatesData = []; let allUsersDict = {}; let allAssignmentsData = []; let allCoursesData = []; let allEventsData = []; let allStaffData = [];
-        let globalSettings = { locations: [], courseTypes: [], eventTypes: ['مؤتمر','ورشة عمل','ندوة','اجتماع'], logoUrl: 'logo.png', stampUrl: '' };
+        let globalSettings = { locations: [], courseTypes: [], eventTypes: ['مؤتمر','ورشة عمل','ندوة','اجتماع'], governorates: ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'], logoUrl: 'logo.png', stampUrl: '' };
         let govEmpChartInstance = null, govCertsChartInstance = null;
         let filteredEventsReport = [];
         let currentUserName = 'غير محدد';
         let histSelectedParticipants = [];
         
-        const OMAN_GOVERNORATES = ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'];
-
         let assignMode = 'course'; let assignSelectedIds = [];
         let currentDeleteCollection = 'users'; let deleteSelectedIds = [];
 
@@ -742,7 +754,7 @@
             updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
         };
 
-        // ================ الطباعة المحسّنة (iframe) ================
+        // ================ الطباعة المحسّنة ================
         window.printReport = (reportTitle) => {
             let sourceId = 'printArea';
             if (document.getElementById('eventsReports').classList.contains('active')) sourceId = 'printAreaEvents';
@@ -775,7 +787,7 @@
                         .print-header-official .report-type { margin-top: 10px; padding-top: 8px; border-top: 1px solid #666; font-size: 19px; font-weight: 800; color: #000; }
                         .print-header-official .report-meta { margin-top: 8px; font-size: 12px; color: #444; display: flex; justify-content: space-around; }
                         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-                        th, td { padding: 8px; font-size: 12px; border: 1px solid #999; text-align: right; white-space: normal; color: black; }
+                        th, td { padding: 6px; font-size: 11px; border: 1px solid #999; text-align: right; white-space: nowrap; color: black; }
                         th { background: #eee; font-weight: bold; }
                         .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
                         .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; display: inline-block; }
@@ -1150,9 +1162,10 @@
             if (docSnap.exists()) { 
                 globalSettings = docSnap.data(); 
                 if (!globalSettings.eventTypes) globalSettings.eventTypes = ['مؤتمر','ورشة عمل','ندوة','اجتماع'];
+                if (!globalSettings.governorates) globalSettings.governorates = ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'];
             } 
             else { 
-                globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}, {name: 'PHTLS', validity: 24}], eventTypes: ['مؤتمر','ورشة عمل','ندوة','اجتماع'], logoUrl: 'logo.png', stampUrl: '' }; 
+                globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}, {name: 'PHTLS', validity: 24}], eventTypes: ['مؤتمر','ورشة عمل','ندوة','اجتماع'], governorates: ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'], logoUrl: 'logo.png', stampUrl: '' }; 
                 await setDoc(doc(db, "settings", "systemConfig"), globalSettings); 
             }
             populateDynamicSelects(); renderSettings();
@@ -1170,11 +1183,31 @@
             if(histEventTypeSelect) { histEventTypeSelect.innerHTML = '<option value="">اختر النوع...</option>'; globalSettings.eventTypes.forEach(type => histEventTypeSelect.innerHTML += `<option value="${type}">${type}</option>`); }
             const filterEventTypeSelect = document.getElementById('filterEventType');
             if(filterEventTypeSelect) { filterEventTypeSelect.innerHTML = '<option value="">الكل</option>'; globalSettings.eventTypes.forEach(type => filterEventTypeSelect.innerHTML += `<option value="${type}">${type}</option>`); }
+            
+            // المحافظات
+            const newEmpGov = document.getElementById('newEmpGov');
+            if(newEmpGov) { newEmpGov.innerHTML = ''; globalSettings.governorates.forEach(g => newEmpGov.innerHTML += `<option value="${g}">${g}</option>`); }
+            const editEmpGov = document.getElementById('editEmpGov');
+            if(editEmpGov) { editEmpGov.innerHTML = ''; globalSettings.governorates.forEach(g => editEmpGov.innerHTML += `<option value="${g}">${g}</option>`); }
+            const filterCertGov = document.getElementById('filterCertGov');
+            if(filterCertGov) { filterCertGov.innerHTML = '<option value="">الكل</option>'; globalSettings.governorates.forEach(g => filterCertGov.innerHTML += `<option value="${g}">${g}</option>`); }
+            const filterGovName = document.getElementById('filterGovName');
+            if(filterGovName) { filterGovName.innerHTML = '<option value="">-- كل المحافظات --</option>'; globalSettings.governorates.forEach(g => filterGovName.innerHTML += `<option value="${g}">${g}</option>`); }
         }
 
         window.renderSettings = () => {
             document.getElementById('logoUrlInput').value = globalSettings.logoUrl || '';
             document.getElementById('stampUrlInput').value = globalSettings.stampUrl || '';
+            
+            const govsList = document.getElementById('govsList');
+            if(govsList) { 
+                govsList.innerHTML = ''; 
+                if (globalSettings.governorates.length === 0) govsList.innerHTML = '<p style="text-align:center; color:#888;">لا توجد محافظات مسجلة.</p>';
+                globalSettings.governorates.forEach((g, index) => {
+                    govsList.innerHTML += `<div class="settings-item"><span class="settings-item-content">${g}</span><div class="settings-item-actions"><button class="btn-sm btn-edit" onclick="editGov(${index})">تعديل</button><button class="btn-sm btn-delete" onclick="deleteGov(${index})">حذف</button></div></div>`;
+                }); 
+            }
+            
             const locList = document.getElementById('locationsList');
             if(locList) { 
                 locList.innerHTML = ''; 
@@ -1183,6 +1216,7 @@
                     locList.innerHTML += `<div class="settings-item"><span class="settings-item-content">${loc}</span><div class="settings-item-actions"><button class="btn-sm btn-edit" onclick="editLocation(${index})">تعديل</button><button class="btn-sm btn-delete" onclick="deleteLocation(${index})">حذف</button></div></div>`;
                 }); 
             }
+            
             const typeList = document.getElementById('courseTypesList');
             if(typeList) { 
                 typeList.innerHTML = ''; 
@@ -1191,6 +1225,7 @@
                     typeList.innerHTML += `<div class="settings-item"><span class="settings-item-content">${type.name} (صلاحية: ${type.validity} شهر)</span><div class="settings-item-actions"><button class="btn-sm btn-edit" onclick="editCourseType(${index})">تعديل</button><button class="btn-sm btn-delete" onclick="deleteCourseType(${index})">حذف</button></div></div>`;
                 }); 
             }
+            
             const eventTypesList = document.getElementById('eventTypesList');
             if(eventTypesList) { 
                 eventTypesList.innerHTML = ''; 
@@ -1202,14 +1237,23 @@
         };
 
         window.saveBranding = async () => { globalSettings.logoUrl = document.getElementById('logoUrlInput').value.trim(); globalSettings.stampUrl = document.getElementById('stampUrlInput').value.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); showToast('تم حفظ الشعار والختم'); };
+        
+        // إدارة المحافظات
+        window.addGov = async () => { const input = document.getElementById('newGovInput'); const val = input.value.trim(); if(!val) return showToast('يرجى إدخال اسم المحافظة', true); if(globalSettings.governorates.includes(val)) return showToast('المحافظة موجودة مسبقاً', true); globalSettings.governorates.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
+        window.editGov = async (index) => { const current = globalSettings.governorates[index]; const newVal = prompt('تعديل اسم المحافظة:', current); if (!newVal || newVal.trim() === '' || newVal === current) return; globalSettings.governorates[index] = newVal.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل'); };
+        window.deleteGov = async (index) => { if (!confirm(`هل أنت متأكد من حذف "${globalSettings.governorates[index]}"؟`)) return; globalSettings.governorates.splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); };
+        
+        // إدارة القاعات
         window.addLocation = async () => { const input = document.getElementById('newLocationInput'); const val = input.value.trim(); if(!val) return showToast('يرجى إدخال اسم القاعة', true); if(globalSettings.locations.includes(val)) return showToast('القاعة موجودة مسبقاً', true); globalSettings.locations.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
         window.editLocation = async (index) => { const current = globalSettings.locations[index]; const newVal = prompt('تعديل اسم القاعة:', current); if (!newVal || newVal.trim() === '' || newVal === current) return; globalSettings.locations[index] = newVal.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل'); };
         window.deleteLocation = async (index) => { if (!confirm(`هل أنت متأكد من حذف "${globalSettings.locations[index]}"؟`)) return; globalSettings.locations.splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); };
 
+        // إدارة أنواع الدورات
         window.addCourseType = async () => { const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); if(globalSettings.courseTypes.some(t => t.name === name)) return showToast('نوع الدورة موجود مسبقاً', true); globalSettings.courseTypes.push({ name, validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
         window.editCourseType = async (index) => { const current = globalSettings.courseTypes[index]; const newName = prompt('تعديل اسم الدورة:', current.name); if (!newName || newName.trim() === '') return; const newValidity = prompt('تعديل الصلاحية (بالأشهر):', current.validity); if (!newValidity || isNaN(parseInt(newValidity))) return; globalSettings.courseTypes[index] = { name: newName.trim(), validity: parseInt(newValidity) }; await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل'); };
         window.deleteCourseType = async (index) => { if (!confirm(`هل أنت متأكد من حذف "${globalSettings.courseTypes[index].name}"؟`)) return; globalSettings.courseTypes.splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); };
 
+        // إدارة أنواع المؤتمرات
         window.addEventType = async () => { const input = document.getElementById('newEventTypeInput'); const val = input.value.trim(); if(!val) return showToast('يرجى إدخال اسم النوع', true); if(globalSettings.eventTypes.includes(val)) return showToast('النوع موجود مسبقاً', true); globalSettings.eventTypes.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
         window.editEventType = async (index) => { const current = globalSettings.eventTypes[index]; const newVal = prompt('تعديل اسم النوع:', current); if (!newVal || newVal.trim() === '' || newVal === current) return; globalSettings.eventTypes[index] = newVal.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل'); };
         window.deleteEventType = async (index) => { if (!confirm(`هل أنت متأكد من حذف "${globalSettings.eventTypes[index]}"؟`)) return; globalSettings.eventTypes.splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); };
@@ -1517,7 +1561,7 @@
                     <td>${ev.startDate || '-'} إلى ${ev.endDate || '-'}</td>
                     <td>${ev.location || '-'}</td>
                     <td>${ev.organizer || '-'}</td>
-                    <td style="max-width:350px; white-space:normal; font-size:12px; line-height:1.6;">${namesList || '-'}</td>
+                    <td style="max-width:350px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${namesList || '-'}</td>
                     <td><strong>${assignedIds.length}</strong></td>
                     <td style="color:var(--success); font-weight:bold;">${receivedCount}</td>
                     <td style="color:${pendingCount > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${pendingCount}</td>
@@ -1570,28 +1614,49 @@
 
         // ================ التقارير الشاملة ================
         function renderGovReports() {
+            const selectedGov = document.getElementById('filterGovName').value;
             const today = new Date(); const govStats = {};
-            OMAN_GOVERNORATES.forEach(g => { govStats[g] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 }; });
+            
+            // تهيئة الإحصائيات لجميع المحافظات
+            globalSettings.governorates.forEach(g => { govStats[g] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 }; });
+            if(!govStats['غير محدد']) govStats['غير محدد'] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 };
+
             const employeesOnly = allEmployeesData.filter(u => !u.role || u.role === 'employee');
             employeesOnly.forEach(emp => { const gov = emp.governorate || 'غير محدد'; if (!govStats[gov]) govStats[gov] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 }; govStats[gov].employees++; });
+            
             allCertificatesData.forEach(cert => {
                 const emp = allUsersDict[cert.userId]; if (!emp) return;
                 const gov = emp.governorate || 'غير محدد'; if (!govStats[gov]) govStats[gov] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 };
                 const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
                 govStats[gov].total++; if (diffDays < 0) govStats[gov].expired++; else if (diffDays <= 90) govStats[gov].warning++; else govStats[gov].valid++;
             });
-            let totalEmp = 0, totalValid = 0, totalWarn = 0, totalExp = 0; const tbody = document.getElementById('govReportsTableBody'); tbody.innerHTML = '';
-            Object.keys(govStats).sort().forEach(gov => {
-                const s = govStats[gov]; totalEmp += s.employees; totalValid += s.valid; totalWarn += s.warning; totalExp += s.expired;
+            
+            let totalEmp = 0, totalValid = 0, totalWarn = 0, totalExp = 0; 
+            const tbody = document.getElementById('govReportsTableBody'); tbody.innerHTML = '';
+            
+            // تحديد المحافظات المطلوب عرضها
+            let govsToShow = Object.keys(govStats).sort();
+            if (selectedGov) { govsToShow = [selectedGov]; }
+
+            govsToShow.forEach(gov => {
+                const s = govStats[gov]; 
+                totalEmp += s.employees; totalValid += s.valid; totalWarn += s.warning; totalExp += s.expired;
                 tbody.innerHTML += `<tr><td><strong>${gov}</strong></td><td>${s.employees}</td><td style="color:var(--success); font-weight:bold;">${s.valid}</td><td style="color:var(--warning); font-weight:bold;">${s.warning}</td><td style="color:var(--danger); font-weight:bold;">${s.expired}</td><td><strong>${s.total}</strong></td></tr>`;
             });
+            
+            // إضافة صف الإجمالي دائماً (إجمالي الكل أو إجمالي المحافظة المختارة)
             tbody.innerHTML += `<tr style="background:#f0f0f0; font-weight:bold; border-top:2px solid var(--primary-green);"><td>الإجمالي</td><td>${totalEmp}</td><td style="color:var(--success);">${totalValid}</td><td style="color:var(--warning);">${totalWarn}</td><td style="color:var(--danger);">${totalExp}</td><td>${totalValid+totalWarn+totalExp}</td></tr>`;
-            document.getElementById('govTotalEmployees').innerText = totalEmp; document.getElementById('govTotalValid').innerText = totalValid; document.getElementById('govTotalWarning').innerText = totalWarn; document.getElementById('govTotalExpired').innerText = totalExp;
-            const govs = Object.keys(govStats).sort();
+            
+            document.getElementById('govTotalEmployees').innerText = totalEmp; 
+            document.getElementById('govTotalValid').innerText = totalValid; 
+            document.getElementById('govTotalWarning').innerText = totalWarn; 
+            document.getElementById('govTotalExpired').innerText = totalExp;
+            
+            // رسم بياني
             if (govEmpChartInstance) govEmpChartInstance.destroy();
-            govEmpChartInstance = new Chart(document.getElementById('govEmployeesChart'), { type: 'bar', data: { labels: govs, datasets: [{ label: 'عدد المسعفين', data: govs.map(g => govStats[g].employees), backgroundColor: '#1565c0', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+            govEmpChartInstance = new Chart(document.getElementById('govEmployeesChart'), { type: 'bar', data: { labels: govsToShow, datasets: [{ label: 'عدد المسعفين', data: govsToShow.map(g => govStats[g].employees), backgroundColor: '#1565c0', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
             if (govCertsChartInstance) govCertsChartInstance.destroy();
-            govCertsChartInstance = new Chart(document.getElementById('govCertsChart'), { type: 'bar', data: { labels: govs, datasets: [{ label: 'سارية', data: govs.map(g => govStats[g].valid), backgroundColor: '#2e7d32' }, { label: 'تنتهي قريباً', data: govs.map(g => govStats[g].warning), backgroundColor: '#ef6c00' }, { label: 'منتهية', data: govs.map(g => govStats[g].expired), backgroundColor: '#d32f2f' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { x: { stacked: false }, y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+            govCertsChartInstance = new Chart(document.getElementById('govCertsChart'), { type: 'bar', data: { labels: govsToShow, datasets: [{ label: 'سارية', data: govsToShow.map(g => govStats[g].valid), backgroundColor: '#2e7d32' }, { label: 'تنتهي قريباً', data: govsToShow.map(g => govStats[g].warning), backgroundColor: '#ef6c00' }, { label: 'منتهية', data: govsToShow.map(g => govStats[g].expired), backgroundColor: '#d32f2f' }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: 'top' } }, scales: { x: { stacked: false }, y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
         }
 
         // ================ التقارير العادية ================
@@ -1600,10 +1665,15 @@
             globalSettings.courseTypes.forEach(type => { filterType.innerHTML += `<option value="${type.name}">${type.name}</option>`; });
         }
         window.applyFilters = () => {
-            const filterType = document.getElementById('filterCertType').value; const filterStatus = document.getElementById('filterCertStatus').value;
-            const searchTerm = document.getElementById('filterSearch').value.toLowerCase(); const tbody = document.getElementById('reportTableBody'); tbody.innerHTML = '';
+            const filterType = document.getElementById('filterCertType').value; 
+            const filterStatus = document.getElementById('filterCertStatus').value;
+            const filterGov = document.getElementById('filterCertGov').value;
+            const searchTerm = document.getElementById('filterSearch').value.toLowerCase(); 
+            const tbody = document.getElementById('reportTableBody'); tbody.innerHTML = '';
             const today = new Date(); let filteredData = allCertificatesData;
+            
             if (filterType) filteredData = filteredData.filter(c => c.type === filterType);
+            if (filterGov) filteredData = filteredData.filter(c => { const emp = allUsersDict[c.userId]; return emp && emp.governorate === filterGov; });
             if (filterStatus) { filteredData = filteredData.filter(c => { const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24)); if (filterStatus === 'valid') return diffDays > 90; if (filterStatus === 'warning') return diffDays >= 0 && diffDays <= 90; if (filterStatus === 'expired') return diffDays < 0; return true; }); }
             if (searchTerm) { filteredData = filteredData.filter(c => { const emp = allUsersDict[c.userId] || { fullName: '', employeeId: '' }; return (emp.fullName && emp.fullName.toLowerCase().includes(searchTerm)) || (emp.employeeId && emp.employeeId.includes(searchTerm)); }); }
             if (filteredData.length === 0) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>'; return; }
