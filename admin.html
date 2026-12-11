@@ -909,6 +909,9 @@
             const logoUrl = globalSettings.logoUrl || 'logo.png';
             const stampUrl = globalSettings.stampUrl || logoUrl;
             
+            const clone = element.cloneNode(true);
+            clone.querySelectorAll('button, .filters-grid, .search-bar').forEach(b => b.remove());
+            
             const headerHTML = `
                 <div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;">
                     <img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'">
@@ -928,26 +931,23 @@
                     تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}
                 </div>`;
             
-            const clone = element.cloneNode(true);
-            clone.querySelectorAll('button').forEach(b => b.remove());
-            
             const wrapper = document.createElement('div');
             wrapper.style.background = 'white';
             wrapper.style.padding = '15px';
+            wrapper.style.width = '100%';
             wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
             
             const opt = {
                 margin: [8, 8, 8, 8],
                 filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
                 pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
             html2pdf().set(opt).from(wrapper).save();
             showToast('تم تصدير PDF');
         };
-
         // ================ 🆕 إدارة المشاركين في النشاط السابق (Checkboxes) ================
         window.renderHistParticipantsList = (filterText) => {
             const box = document.getElementById('histParticipantsBox');
