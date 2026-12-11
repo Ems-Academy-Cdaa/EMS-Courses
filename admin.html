@@ -130,26 +130,21 @@
         .participant-item .info strong { color: var(--primary-green); }
         .selected-count-badge { display: inline-block; background: #1565c0; color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-right: 10px; }
 
-        /* ====== الطباعة ====== */
         @media print {
-            @page { margin: 12mm; size: A4 landscape; }
-            body { overflow: visible !important; height: auto !important; display: block !important; background: white !important; }
+            @page { margin: 10mm; size: A4 landscape; }
             body > *:not(#printWrapper) { display: none !important; }
-            #printWrapper { display: block !important; position: static !important; width: 100% !important; padding: 0 !important; margin: 0 !important; background: white !important; color: black !important; }
-            #printWrapper * { visibility: visible !important; }
-            table { page-break-inside: auto; width: 100%; border-collapse: collapse; }
-            tr { page-break-inside: avoid; }
-            thead { display: table-header-group; }
-            th, td { padding: 8px !important; font-size: 12px !important; border: 1px solid #999 !important; white-space: normal !important; color: black !important; }
-            th { background: #eee !important; color: #000 !important; }
-            .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
-            .print-header-official .logo-print { height: 130px; width: auto; margin: 0 auto 8px; display: block; object-fit: contain; }
-            .print-header-official h1 { font-size: 24px; margin: 6px 0; color: #000; font-weight: 800; }
-            .print-header-official h2 { font-size: 17px; margin: 3px 0; color: #333; font-weight: 600; }
-            .print-header-official .report-type { margin-top: 10px; padding-top: 8px; border-top: 1px solid #666; font-size: 19px; font-weight: 800; color: #000; }
-            .print-header-official .report-meta { margin-top: 8px; font-size: 12px; color: #444; display: flex; justify-content: space-around; }
-            .print-footer-official { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 6px; padding-bottom: 4px; background: white; z-index: 9999; }
-            .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; opacity: 0.85; display: inline-block; }
+            #printWrapper { display: block !important; }
+            #printWrapper .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
+            #printWrapper .print-header-official .logo-print { height: 130px; width: auto; margin: 0 auto 8px; display: block; }
+            #printWrapper .print-header-official h1 { font-size: 24px; margin: 6px 0; color: #000; font-weight: 800; }
+            #printWrapper .print-header-official h2 { font-size: 17px; margin: 3px 0; color: #333; font-weight: 600; }
+            #printWrapper .print-header-official .report-type { margin-top: 10px; padding-top: 8px; border-top: 1px solid #666; font-size: 19px; font-weight: 800; color: #000; }
+            #printWrapper .print-header-official .report-meta { margin-top: 8px; font-size: 12px; color: #444; display: flex; justify-content: space-around; }
+            #printWrapper .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
+            #printWrapper .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; display: inline-block; }
+            #printWrapper table { width: 100%; border-collapse: collapse; }
+            #printWrapper th, #printWrapper td { padding: 8px !important; font-size: 12px !important; border: 1px solid #999 !important; color: black !important; }
+            #printWrapper th { background: #eee !important; }
         }
 
         @media (max-width: 900px) { .gov-reports-grid { grid-template-columns: 1fr; } }
@@ -486,10 +481,6 @@
                             <label>نوع النشاط</label>
                             <select id="filterEventType" class="form-control" onchange="applyEventsFilters()">
                                 <option value="">الكل</option>
-                                <option value="مؤتمر">مؤتمر</option>
-                                <option value="ورشة عمل">ورشة عمل</option>
-                                <option value="ندوة">ندوة</option>
-                                <option value="اجتماع">اجتماع</option>
                             </select>
                         </div>
                         <div class="form-group"><label>من تاريخ</label><input type="date" id="filterEventFromDate" class="form-control" onchange="applyEventsFilters()"></div>
@@ -511,10 +502,10 @@
                                     <th>الفترة</th>
                                     <th>المكان</th>
                                     <th>المنظم</th>
-                                    <th>عدد المكلفين</th>
+                                    <th>أسماء المكلفين</th>
+                                    <th>عددهم</th>
                                     <th>تم الاستلام</th>
                                     <th>لم يستلم</th>
-                                    <th>ملاحظات</th>
                                 </tr>
                             </thead>
                             <tbody id="eventsReportTableBody"><tr><td colspan="9" style="text-align:center;">جاري التحميل...</td></tr></tbody>
@@ -622,7 +613,6 @@
         </div>
     </main>
 
-    <!-- Modals -->
     <div class="modal-overlay" id="assignModal">
         <div class="modal-content" style="max-width: 800px;">
             <div class="modal-header">
@@ -752,7 +742,7 @@
             updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
         };
 
-        // ================ الطباعة المحسّنة ================
+        // ================ الطباعة المحسّنة (iframe) ================
         window.printReport = (reportTitle) => {
             let sourceId = 'printArea';
             if (document.getElementById('eventsReports').classList.contains('active')) sourceId = 'printAreaEvents';
@@ -766,46 +756,90 @@
             clone.querySelectorAll('.btn-print, .btn-export, .btn-export-pdf, .filters-grid, .search-bar, button').forEach(el => el.remove());
 
             const logoUrl = globalSettings.logoUrl || 'logo.png';
-            const headerHTML = `
-                <div class="print-header-official">
-                    <img src="${logoUrl}" class="logo-print" onerror="this.style.display='none'">
-                    <h1>هيئة الدفاع المدني والإسعاف</h1>
-                    <h2>الإدارة العامة للإسعاف - إدارة التدريب والتأهيل</h2>
-                    <div class="report-type">${reportTitle}</div>
-                    <div class="report-meta">
-                        <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
-                        <span>طُبع بواسطة: ${currentUserName}</span>
-                    </div>
-                </div>`;
-
             const stampUrl = globalSettings.stampUrl || logoUrl;
-            const footerHTML = `
-                <div class="print-footer-official">
-                    <img src="${stampUrl}" class="stamp-print" onerror="this.style.display='none'">
-                    <div>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف</div>
-                    <div>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>
-                </div>`;
+            
+            const printHTML = `
+                <!DOCTYPE html>
+                <html dir="rtl" lang="ar">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${reportTitle}</title>
+                    <style>
+                        @page { margin: 10mm; size: A4 landscape; }
+                        * { box-sizing: border-box; margin: 0; padding: 0; }
+                        body { font-family: 'Tajawal', Arial, sans-serif; padding: 15px; background: white; color: black; }
+                        .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
+                        .print-header-official .logo-print { height: 130px; width: auto; margin: 0 auto 8px; display: block; object-fit: contain; }
+                        .print-header-official h1 { font-size: 24px; margin: 6px 0; color: #000; font-weight: 800; }
+                        .print-header-official h2 { font-size: 17px; margin: 3px 0; color: #333; font-weight: 600; }
+                        .print-header-official .report-type { margin-top: 10px; padding-top: 8px; border-top: 1px solid #666; font-size: 19px; font-weight: 800; color: #000; }
+                        .print-header-official .report-meta { margin-top: 8px; font-size: 12px; color: #444; display: flex; justify-content: space-around; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                        th, td { padding: 8px; font-size: 12px; border: 1px solid #999; text-align: right; white-space: normal; color: black; }
+                        th { background: #eee; font-weight: bold; }
+                        .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
+                        .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; display: inline-block; }
+                        .dash-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+                        .dash-card { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; text-align: center; }
+                        .dash-card h3 { font-size: 12px; color: #666; margin-bottom: 5px; }
+                        .dash-card .number { font-size: 22px; font-weight: 800; }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header-official">
+                        <img src="${logoUrl}" class="logo-print" onerror="this.style.display='none'">
+                        <h1>هيئة الدفاع المدني والإسعاف</h1>
+                        <h2>الإدارة العامة للإسعاف</h2>
+                        <div class="report-type">${reportTitle}</div>
+                        <div class="report-meta">
+                            <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
+                            <span>طُبع بواسطة: ${currentUserName}</span>
+                        </div>
+                    </div>
+                    ${clone.innerHTML}
+                    <div class="print-footer-official">
+                        <img src="${stampUrl}" class="stamp-print" onerror="this.style.display='none'">
+                        <div>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف</div>
+                        <div>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>
+                    </div>
+                </body>
+                </html>`;
 
-            let wrapper = document.getElementById('printWrapper');
-            if (wrapper) wrapper.remove();
-            wrapper = document.createElement('div');
-            wrapper.id = 'printWrapper';
-            wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
-            document.body.appendChild(wrapper);
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            document.body.appendChild(iframe);
 
-            setTimeout(() => {
-                window.print();
-                setTimeout(() => { wrapper.remove(); }, 1000);
-            }, 300);
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(printHTML);
+            doc.close();
+
+            iframe.onload = () => {
+                setTimeout(() => {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                    setTimeout(() => { document.body.removeChild(iframe); }, 2000);
+                }, 500);
+            };
         };
 
         // ================ تصدير PDF ================
-        window.exportToPDF = (containerId, filename) => {
+        window.exportToPDF = async (containerId, filename) => {
             const element = document.getElementById(containerId);
             if (!element) return showToast('لا يوجد محتوى للتصدير', true);
             
             const logoUrl = globalSettings.logoUrl || 'logo.png';
             const stampUrl = globalSettings.stampUrl || logoUrl;
+            
+            await new Promise((resolve) => {
+                const img1 = new Image(); img1.crossOrigin = 'anonymous'; img1.onload = img1.onerror = resolve; img1.src = logoUrl;
+                setTimeout(resolve, 2000);
+            });
             
             const clone = element.cloneNode(true);
             clone.querySelectorAll('button, .filters-grid, .search-bar').forEach(b => b.remove());
@@ -814,7 +848,7 @@
                 <div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;">
                     <img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'">
                     <div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div>
-                    <div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف - إدارة التدريب والتأهيل</div>
+                    <div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف</div>
                     <div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}</div>
                     <div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;">
                         <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
@@ -839,7 +873,7 @@
                 margin: [8, 8, 8, 8],
                 filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, allowTaint: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
                 pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
@@ -847,7 +881,7 @@
             showToast('تم تصدير PDF');
         };
 
-        // ================ إدارة المشاركين في النشاط السابق ================
+        // ================ إدارة المشاركين ================
         window.renderHistParticipantsList = (filterText) => {
             const box = document.getElementById('histParticipantsBox');
             if (!box) return;
@@ -916,7 +950,7 @@
             } catch (e) { showToast('خطأ: ' + e.message, true); }
         };
 
-        // ================ نظام الحذف المتقدم ================
+        // ================ نظام الحذف ================
         window.openDeleteModal = () => { currentDeleteCollection = document.getElementById('deleteTargetCollection').value; deleteSelectedIds = []; document.getElementById('deleteModal').style.display = 'flex'; renderDeleteList(); };
         function renderDeleteList() {
             const tbody = document.getElementById('deleteListBody'); tbody.innerHTML = '';
@@ -926,7 +960,7 @@
             else if (currentDeleteCollection === 'events') items = allEventsData;
             else if (currentDeleteCollection === 'certificates') items = allCertificatesData;
             else if (currentDeleteCollection === 'assignments') items = allAssignmentsData;
-            if (items.length === 0) { tbody.innerHTML = '<p style="text-align:center; padding: 20px;">لا توجد سجلات في هذه المجموعة.</p>'; return; }
+            if (items.length === 0) { tbody.innerHTML = '<p style="text-align:center; padding: 20px;">لا توجد سجلات.</p>'; return; }
             items.forEach(item => {
                 let displayText = '';
                 if (currentDeleteCollection === 'users') displayText = `${item.fullName} (${item.employeeId})`;
@@ -965,7 +999,7 @@
             } catch (e) { showToast('خطأ أثناء الحذف: ' + e.message, true); }
         };
         window.clearData = async (collectionName) => {
-            if(!confirm('⚠️ تحذير: أنت على وشك حذف كل شيء (مسعفين، دورات، مؤتمرات، شهادات، تكليفات). هل أنت متأكد تماماً؟ لا يمكن التراجع!')) return;
+            if(!confirm('⚠️ تحذير: أنت على وشك حذف كل شيء. هل أنت متأكد تماماً؟')) return;
             const collectionsToDelete = ['users', 'courses', 'certificates', 'assignments', 'events'];
             try {
                 for (const coll of collectionsToDelete) {
@@ -1012,7 +1046,7 @@
             document.getElementById('assignModal').style.display = 'none';
         };
 
-        // ================ توليد الأكواد ================
+        // ================ توليد الأكواد ورفع إكسل ================
         function generateAccessCode() { return 'EMP-' + Math.floor(100000 + Math.random() * 900000); }
         function generateStaffCode() { return 'STF-' + Math.floor(100000 + Math.random() * 900000); }
         window.handleExcelUpload = async (event) => {
@@ -1067,7 +1101,7 @@
             const rank = document.getElementById('staffRank').value;
             const accessCode = document.getElementById('staffAccessCode').value;
             const status = document.getElementById('staffStatus').value;
-            if (!role || !empId || !fullName) return showToast('يرجى تعبئة الحقول الأساسية', true);
+            if (!role || !empId || !fullName) return showToast('يرجى تعبئة الحقول', true);
             try {
                 if (editId) { await updateDoc(doc(db, "users", editId), { role, employeeId: empId, fullName, phone, rank, accessCode, status }); showToast('تم تعديل المستخدم'); } 
                 else {
@@ -1141,123 +1175,44 @@
         window.renderSettings = () => {
             document.getElementById('logoUrlInput').value = globalSettings.logoUrl || '';
             document.getElementById('stampUrlInput').value = globalSettings.stampUrl || '';
-            
-            // القاعات
             const locList = document.getElementById('locationsList');
             if(locList) { 
                 locList.innerHTML = ''; 
                 if (globalSettings.locations.length === 0) locList.innerHTML = '<p style="text-align:center; color:#888;">لا توجد قاعات مسجلة.</p>';
                 globalSettings.locations.forEach((loc, index) => {
-                    locList.innerHTML += `
-                        <div class="settings-item">
-                            <span class="settings-item-content">${loc}</span>
-                            <div class="settings-item-actions">
-                                <button class="btn-sm btn-edit" onclick="editLocation(${index})">تعديل</button>
-                                <button class="btn-sm btn-delete" onclick="deleteLocation(${index})">حذف</button>
-                            </div>
-                        </div>`;
+                    locList.innerHTML += `<div class="settings-item"><span class="settings-item-content">${loc}</span><div class="settings-item-actions"><button class="btn-sm btn-edit" onclick="editLocation(${index})">تعديل</button><button class="btn-sm btn-delete" onclick="deleteLocation(${index})">حذف</button></div></div>`;
                 }); 
             }
-            
-            // أنواع الدورات
             const typeList = document.getElementById('courseTypesList');
             if(typeList) { 
                 typeList.innerHTML = ''; 
                 if (globalSettings.courseTypes.length === 0) typeList.innerHTML = '<p style="text-align:center; color:#888;">لا توجد أنواع دورات مسجلة.</p>';
                 globalSettings.courseTypes.forEach((type, index) => {
-                    typeList.innerHTML += `
-                        <div class="settings-item">
-                            <span class="settings-item-content">${type.name} (صلاحية: ${type.validity} شهر)</span>
-                            <div class="settings-item-actions">
-                                <button class="btn-sm btn-edit" onclick="editCourseType(${index})">تعديل</button>
-                                <button class="btn-sm btn-delete" onclick="deleteCourseType(${index})">حذف</button>
-                            </div>
-                        </div>`;
+                    typeList.innerHTML += `<div class="settings-item"><span class="settings-item-content">${type.name} (صلاحية: ${type.validity} شهر)</span><div class="settings-item-actions"><button class="btn-sm btn-edit" onclick="editCourseType(${index})">تعديل</button><button class="btn-sm btn-delete" onclick="deleteCourseType(${index})">حذف</button></div></div>`;
                 }); 
             }
-            
-            // أنواع المؤتمرات
             const eventTypesList = document.getElementById('eventTypesList');
             if(eventTypesList) { 
                 eventTypesList.innerHTML = ''; 
                 if (globalSettings.eventTypes.length === 0) eventTypesList.innerHTML = '<p style="text-align:center; color:#888;">لا توجد أنواع مؤتمرات مسجلة.</p>';
                 globalSettings.eventTypes.forEach((type, index) => {
-                    eventTypesList.innerHTML += `
-                        <div class="settings-item">
-                            <span class="settings-item-content">${type}</span>
-                            <div class="settings-item-actions">
-                                <button class="btn-sm btn-edit" onclick="editEventType(${index})">تعديل</button>
-                                <button class="btn-sm btn-delete" onclick="deleteEventType(${index})">حذف</button>
-                            </div>
-                        </div>`;
+                    eventTypesList.innerHTML += `<div class="settings-item"><span class="settings-item-content">${type}</span><div class="settings-item-actions"><button class="btn-sm btn-edit" onclick="editEventType(${index})">تعديل</button><button class="btn-sm btn-delete" onclick="deleteEventType(${index})">حذف</button></div></div>`;
                 }); 
             }
         };
 
         window.saveBranding = async () => { globalSettings.logoUrl = document.getElementById('logoUrlInput').value.trim(); globalSettings.stampUrl = document.getElementById('stampUrlInput').value.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); showToast('تم حفظ الشعار والختم'); };
+        window.addLocation = async () => { const input = document.getElementById('newLocationInput'); const val = input.value.trim(); if(!val) return showToast('يرجى إدخال اسم القاعة', true); if(globalSettings.locations.includes(val)) return showToast('القاعة موجودة مسبقاً', true); globalSettings.locations.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
+        window.editLocation = async (index) => { const current = globalSettings.locations[index]; const newVal = prompt('تعديل اسم القاعة:', current); if (!newVal || newVal.trim() === '' || newVal === current) return; globalSettings.locations[index] = newVal.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل'); };
+        window.deleteLocation = async (index) => { if (!confirm(`هل أنت متأكد من حذف "${globalSettings.locations[index]}"؟`)) return; globalSettings.locations.splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); };
 
-        // --- القاعات ---
-        window.addLocation = async () => { 
-            const input = document.getElementById('newLocationInput'); const val = input.value.trim(); 
-            if(!val) return showToast('يرجى إدخال اسم القاعة', true);
-            if(globalSettings.locations.includes(val)) return showToast('القاعة موجودة مسبقاً', true);
-            globalSettings.locations.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); 
-        };
-        window.editLocation = async (index) => {
-            const current = globalSettings.locations[index];
-            const newVal = prompt('تعديل اسم القاعة:', current);
-            if (!newVal || newVal.trim() === '' || newVal === current) return;
-            globalSettings.locations[index] = newVal.trim();
-            await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل');
-        };
-        window.deleteLocation = async (index) => {
-            if (!confirm(`هل أنت متأكد من حذف "${globalSettings.locations[index]}"؟`)) return;
-            globalSettings.locations.splice(index, 1);
-            await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف');
-        };
+        window.addCourseType = async () => { const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); if(globalSettings.courseTypes.some(t => t.name === name)) return showToast('نوع الدورة موجود مسبقاً', true); globalSettings.courseTypes.push({ name, validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
+        window.editCourseType = async (index) => { const current = globalSettings.courseTypes[index]; const newName = prompt('تعديل اسم الدورة:', current.name); if (!newName || newName.trim() === '') return; const newValidity = prompt('تعديل الصلاحية (بالأشهر):', current.validity); if (!newValidity || isNaN(parseInt(newValidity))) return; globalSettings.courseTypes[index] = { name: newName.trim(), validity: parseInt(newValidity) }; await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل'); };
+        window.deleteCourseType = async (index) => { if (!confirm(`هل أنت متأكد من حذف "${globalSettings.courseTypes[index].name}"؟`)) return; globalSettings.courseTypes.splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); };
 
-        // --- أنواع الدورات ---
-        window.addCourseType = async () => { 
-            const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); 
-            const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); 
-            if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); 
-            if(globalSettings.courseTypes.some(t => t.name === name)) return showToast('نوع الدورة موجود مسبقاً', true);
-            globalSettings.courseTypes.push({ name, validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); 
-        };
-        window.editCourseType = async (index) => {
-            const current = globalSettings.courseTypes[index];
-            const newName = prompt('تعديل اسم الدورة:', current.name);
-            if (!newName || newName.trim() === '') return;
-            const newValidity = prompt('تعديل الصلاحية (بالأشهر):', current.validity);
-            if (!newValidity || isNaN(parseInt(newValidity))) return;
-            globalSettings.courseTypes[index] = { name: newName.trim(), validity: parseInt(newValidity) };
-            await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل');
-        };
-        window.deleteCourseType = async (index) => {
-            if (!confirm(`هل أنت متأكد من حذف "${globalSettings.courseTypes[index].name}"؟`)) return;
-            globalSettings.courseTypes.splice(index, 1);
-            await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف');
-        };
-
-        // --- أنواع المؤتمرات ---
-        window.addEventType = async () => { 
-            const input = document.getElementById('newEventTypeInput'); const val = input.value.trim(); 
-            if(!val) return showToast('يرجى إدخال اسم النوع', true);
-            if(globalSettings.eventTypes.includes(val)) return showToast('النوع موجود مسبقاً', true);
-            globalSettings.eventTypes.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); 
-        };
-        window.editEventType = async (index) => {
-            const current = globalSettings.eventTypes[index];
-            const newVal = prompt('تعديل اسم النوع:', current);
-            if (!newVal || newVal.trim() === '' || newVal === current) return;
-            globalSettings.eventTypes[index] = newVal.trim();
-            await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل');
-        };
-        window.deleteEventType = async (index) => {
-            if (!confirm(`هل أنت متأكد من حذف "${globalSettings.eventTypes[index]}"؟`)) return;
-            globalSettings.eventTypes.splice(index, 1);
-            await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف');
-        };
+        window.addEventType = async () => { const input = document.getElementById('newEventTypeInput'); const val = input.value.trim(); if(!val) return showToast('يرجى إدخال اسم النوع', true); if(globalSettings.eventTypes.includes(val)) return showToast('النوع موجود مسبقاً', true); globalSettings.eventTypes.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
+        window.editEventType = async (index) => { const current = globalSettings.eventTypes[index]; const newVal = prompt('تعديل اسم النوع:', current); if (!newVal || newVal.trim() === '' || newVal === current) return; globalSettings.eventTypes[index] = newVal.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم التعديل'); };
+        window.deleteEventType = async (index) => { if (!confirm(`هل أنت متأكد من حذف "${globalSettings.eventTypes[index]}"؟`)) return; globalSettings.eventTypes.splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); };
 
         // ================ المسعفين ================
         window.loadUsersAndCerts = () => {
@@ -1555,24 +1510,24 @@
                 if (ev.type === 'مؤتمر') typeColor = '#6f42c1';
                 if (ev.type === 'ورشة عمل') typeColor = '#c5a059';
                 const isHistorical = ev.isHistorical ? '<span class="historical-badge">📜 سابق</span>' : '';
+                const namesList = assignedIds.map(id => { const emp = allUsersDict[id]; return emp ? emp.fullName : id; }).join('، ');
                 tbody.innerHTML += `<tr>
                     <td><span style="background:${typeColor}20; padding:4px 8px; border-radius:4px; color:${typeColor}; font-weight:bold; border:1px solid ${typeColor}40;">${ev.type || '-'}</span></td>
                     <td><strong>${ev.title || '-'}</strong> ${isHistorical}</td>
                     <td>${ev.startDate || '-'} إلى ${ev.endDate || '-'}</td>
                     <td>${ev.location || '-'}</td>
                     <td>${ev.organizer || '-'}</td>
+                    <td style="max-width:350px; white-space:normal; font-size:12px; line-height:1.6;">${namesList || '-'}</td>
                     <td><strong>${assignedIds.length}</strong></td>
                     <td style="color:var(--success); font-weight:bold;">${receivedCount}</td>
                     <td style="color:${pendingCount > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${pendingCount}</td>
-                    <td style="max-width:200px; white-space:normal; font-size:13px;">${ev.notes || '-'}</td>
                 </tr>`;
             });
             tbody.innerHTML += `<tr style="background:#f0f0f0; font-weight:bold; border-top:2px solid var(--primary-green);">
-                <td colspan="5" style="text-align:center;">الإجمالي</td>
+                <td colspan="6" style="text-align:center;">الإجمالي</td>
                 <td>${totalAssigned}</td>
                 <td style="color:var(--success);">${totalReceived}</td>
                 <td style="color:var(--danger);">${totalPending}</td>
-                <td></td>
             </tr>`;
             document.getElementById('eventsReportTotal').innerText = filteredEventsReport.length;
             document.getElementById('eventsReportAssigned').innerText = totalAssigned;
@@ -1593,10 +1548,10 @@
                     'تاريخ النهاية': ev.endDate || '',
                     'المكان': ev.location || '',
                     'المنظم': ev.organizer || '',
+                    'أسماء المكلفين': assignedIds.map(id => allUsersDict[id]?.fullName || id).join('، '),
                     'عدد المكلفين': assignedIds.length,
                     'تم الاستلام': receivedCount,
                     'لم يستلم': pendingCount,
-                    'أسماء المكلفين': assignedIds.map(id => allUsersDict[id]?.fullName || id).join('، '),
                     'ملاحظات': ev.notes || ''
                 };
             });
