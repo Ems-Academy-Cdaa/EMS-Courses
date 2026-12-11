@@ -100,8 +100,6 @@
 
         .attendance-list { display: flex; flex-direction: column; gap: 10px; }
         .attendance-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
-        .attendance-item.confirmed { border-right: 4px solid var(--success); background: #f1f8e9; }
-        .attendance-item.declined { border-right: 4px solid var(--danger); background: #ffebee; }
         
         .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white;}
         .bg-success { background: var(--success); }
@@ -116,39 +114,126 @@
         .delete-item:last-child { border-bottom: none; }
         .delete-item label { cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%;}
         
-        .danger-zone { border: 2px dashed var(--danger); background: #fff5f5; padding: 20px; border-radius: 8px; margin-top: 20px;}
+        .danger-zone { border: 2px dashed var(--danger); background: #fff5f5; padding: 20px; border-radius: 8px; margin-top: 20px; }
 
-        /* ====== شارات المؤتمرات السابقة ====== */
         .historical-badge { background: #6c757d; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-right: 5px; }
 
-        /* ====== رأس الطباعة المحسّن ====== */
-        .print-official-header { display: none; }
-        .print-stamp-footer { display: none; }
-        
+        /* ====== اختيار المشاركين (checkboxes list) ====== */
+        .participants-box {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafafa;
+        }
+        .participant-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 1px solid #eee;
+        }
+        .participant-item:hover { background: #eef5ff; }
+        .participant-item.selected { background: #e3f2fd; border-right: 3px solid #1565c0; }
+        .participant-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        .participant-item .info { flex: 1; font-size: 14px; }
+        .participant-item .info strong { color: var(--primary-green); }
+        .selected-count-badge {
+            display: inline-block;
+            background: #1565c0;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* ====== الطباعة ====== */
         @media print {
-            body * { visibility: hidden; }
-            #printArea, #printAreaGov, #printAreaEvents, #printArea * , #printAreaGov *, #printAreaEvents * { visibility: visible; }
-            #printArea, #printAreaGov, #printAreaEvents { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
-            .sidebar, .mobile-navbar, .page-header, .filters-grid, .btn-export, .btn-print, .modal-overlay, .search-bar, .card h3 button, .menu-item, .btn-danger-action { display: none !important; }
-            .card { box-shadow: none; border: none; padding: 0; margin: 0;}
-            
-            /* رأس الطباعة الرسمي */
-            .print-official-header { display: block !important; text-align: center; margin-bottom: 25px; border-bottom: 3px double #000; padding-bottom: 15px;}
-            .print-official-header .logo-print { height: 120px; width: auto; margin: 0 auto 10px; display: block; object-fit: contain; }
-            .print-official-header h1 { font-size: 26px; margin: 5px 0; color: #000; font-weight: 800; }
-            .print-official-header h2 { font-size: 18px; margin: 3px 0; color: #333; font-weight: 600; }
-            .print-official-header .report-type { margin-top: 12px; padding-top: 10px; border-top: 1px solid #999; font-size: 20px; font-weight: 800; color: #000; }
-            .print-official-header .report-meta { margin-top: 8px; font-size: 13px; color: #555; display: flex; justify-content: space-around; }
-            
-            /* ختم أسفل كل صفحة */
-            .print-stamp-footer { display: block !important; position: fixed; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 11px; color: #555; border-top: 1px solid #ccc; padding-top: 8px; background: white; }
-            .print-stamp-footer .stamp-img { height: 70px; width: auto; margin-bottom: 5px; opacity: 0.85; }
-            
-            .main-content { padding: 0; overflow: visible; height: auto; }
-            @page { margin: 15mm 12mm; }
-            table { page-break-inside: auto; }
-            tr { page-break-inside: avoid; page-break-after: auto; }
+            body * { visibility: hidden !important; }
+            #printWrapper, #printWrapper * { visibility: visible !important; }
+            #printWrapper {
+                position: absolute !important;
+                left: 0; top: 0;
+                width: 100%;
+                padding: 10mm;
+                background: white;
+            }
+            .sidebar, .mobile-navbar, .main-content, .modal-overlay, #toast { display: none !important; }
+            @page { margin: 12mm; size: A4 landscape; }
+            table { page-break-inside: auto; width: 100%; border-collapse: collapse; }
+            tr { page-break-inside: avoid; }
             thead { display: table-header-group; }
+            th, td { padding: 8px !important; font-size: 12px !important; border: 1px solid #999 !important; }
+            th { background: #eee !important; }
+            
+            .print-header-official {
+                text-align: center;
+                padding-bottom: 12px;
+                margin-bottom: 15px;
+                border-bottom: 3px double #000;
+            }
+            .print-header-official .logo-print {
+                height: 130px;
+                width: auto;
+                margin: 0 auto 8px;
+                display: block;
+                object-fit: contain;
+            }
+            .print-header-official h1 {
+                font-size: 24px;
+                margin: 6px 0;
+                color: #000;
+                font-weight: 800;
+            }
+            .print-header-official h2 {
+                font-size: 17px;
+                margin: 3px 0;
+                color: #333;
+                font-weight: 600;
+            }
+            .print-header-official .report-type {
+                margin-top: 10px;
+                padding-top: 8px;
+                border-top: 1px solid #666;
+                font-size: 19px;
+                font-weight: 800;
+                color: #000;
+            }
+            .print-header-official .report-meta {
+                margin-top: 8px;
+                font-size: 12px;
+                color: #444;
+                display: flex;
+                justify-content: space-around;
+            }
+            
+            .print-footer-official {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                text-align: center;
+                font-size: 10px;
+                color: #555;
+                border-top: 1px solid #999;
+                padding-top: 6px;
+                padding-bottom: 4px;
+                background: white;
+                z-index: 9999;
+            }
+            .print-footer-official .stamp-print {
+                height: 65px;
+                width: auto;
+                margin-bottom: 4px;
+                opacity: 0.85;
+                display: inline-block;
+            }
         }
 
         @media (max-width: 900px) { .gov-reports-grid { grid-template-columns: 1fr; } }
@@ -194,25 +279,6 @@
 
     <main class="main-content">
         
-        <!-- رأس الطباعة الرسمي (يظهر فقط عند الطباعة) -->
-        <div class="print-official-header" id="printHeader">
-            <img src="logo.png" alt="شعار الهيئة" class="logo-print" onerror="this.style.display='none'">
-            <h1>هيئة الدفاع المدني والإسعاف</h1>
-            <h2>الإدارة العامة للإسعاف - إدارة التدريب والتأهيل</h2>
-            <div class="report-type" id="printReportTitle">تقرير رسمي</div>
-            <div class="report-meta">
-                <span id="printDate"></span>
-                <span id="printBy"></span>
-            </div>
-        </div>
-
-        <!-- تذييل الطباعة (ختم في كل صفحة) -->
-        <div class="print-stamp-footer" id="printFooter">
-            <img src="logo.png" alt="ختم الإدارة" class="stamp-img" id="stampImg" onerror="this.style.display='none'">
-            <div>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف</div>
-            <div id="printTimestamp" style="margin-top:3px;"></div>
-        </div>
-
         <div id="dashboard" class="tab-content active">
             <div class="page-header"><h1 class="page-title">مرحباً بك في لوحة التحكم</h1></div>
             <div class="dash-grid">
@@ -460,14 +526,12 @@
             </div>
         </div>
 
-        <!-- 🆕 تقارير المؤتمرات والورش -->
         <div id="eventsReports" class="tab-content">
             <div class="page-header"><h1 class="page-title">تقارير المؤتمرات والورش</h1></div>
 
-            <!-- نموذج إضافة نشاط سابق -->
             <div class="card">
                 <h3>📜 إضافة نشاط سابق (كشف قديم)</h3>
-                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">يُستخدم لإدخال الكشوفات القديمة التي لا تحتوي على تكليفات في النظام. لن يتم إرسال إشعارات للمسعفين المذكورين.</p>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">يُستخدم لإدخال الكشوفات القديمة التي لا تحتوي على تكليفات في النظام. اختر المشاركين من القائمة أدناه.</p>
                 <div class="form-grid">
                     <div class="form-group">
                         <label>نوع النشاط</label>
@@ -485,10 +549,20 @@
                     <div class="form-group"><label>المكان</label><input type="text" id="histEventLocation" class="form-control" placeholder="المكان" required></div>
                     <div class="form-group"><label>الجهة المنظمة</label><input type="text" id="histEventOrganizer" class="form-control" placeholder="الجهة المنظمة" required></div>
                 </div>
+
+                <!-- قائمة اختيار المشاركين (Checkboxes) -->
                 <div class="form-group" style="margin-top: 15px;">
-                    <label>أسماء المشاركين (اكتب كل اسم في سطر منفصل)</label>
-                    <textarea id="histEventParticipants" class="form-control" rows="6" placeholder="أحمد محمد علي&#10;سالم سعيد راشد&#10;فهد عبدالله..."></textarea>
+                    <label>
+                        اختيار المشاركين 
+                        <span class="selected-count-badge" id="histSelectedCount">0</span>
+                        <button type="button" class="btn-sm btn-edit" style="margin-right: 10px;" onclick="toggleAllHistParticipants()">تحديد / إلغاء الكل</button>
+                    </label>
+                    <input type="text" id="histParticipantSearch" class="form-control" placeholder="🔍 ابحث عن مسعف بالاسم أو الرقم..." oninput="filterHistParticipants()" style="margin-bottom: 10px;">
+                    <div class="participants-box" id="histParticipantsBox">
+                        <p style="text-align:center; color:#888; padding:10px;">جاري التحميل...</p>
+                    </div>
                 </div>
+
                 <div class="form-group" style="margin-top: 15px;">
                     <label>ملاحظات إضافية</label>
                     <textarea id="histEventNotes" class="form-control" rows="2" placeholder="أي تفاصيل..."></textarea>
@@ -729,6 +803,7 @@
         let govEmpChartInstance = null, govCertsChartInstance = null;
         let filteredEventsReport = [];
         let currentUserName = 'غير محدد';
+        let histSelectedParticipants = []; // 🆕 المشاركون المختارون في النشاط السابق
         
         const OMAN_GOVERNORATES = ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'];
 
@@ -743,7 +818,7 @@
             if(tabId === 'settings') renderSettings();
             if(tabId === 'reports') { populateReportFilters(); applyFilters(); }
             if(tabId === 'govReports') { renderGovReports(); }
-            if(tabId === 'eventsReports') { applyEventsFilters(); }
+            if(tabId === 'eventsReports') { renderHistParticipantsList(''); applyEventsFilters(); }
         };
 
         function showToast(message, isError = false) {
@@ -769,47 +844,191 @@
             updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
         };
 
-        // ================ دالة الطباعة المحسّنة ================
+        // ================ 🆕 دالة الطباعة المحسّنة ================
         window.printReport = (reportTitle) => {
-            document.getElementById('printReportTitle').innerText = reportTitle;
-            document.getElementById('printDate').innerText = `التاريخ: ${new Date().toLocaleDateString('ar-OM')}`;
-            document.getElementById('printBy').innerText = `طُبع بواسطة: ${currentUserName}`;
-            document.getElementById('printTimestamp').innerText = `تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}`;
-            // تحديث شعار الختم
-            const stampImg = document.getElementById('stampImg');
-            if (globalSettings.stampUrl) stampImg.src = globalSettings.stampUrl;
-            window.print();
+            let sourceId = 'printArea';
+            if (document.getElementById('eventsReports').classList.contains('active')) sourceId = 'printAreaEvents';
+            else if (document.getElementById('govReports').classList.contains('active')) sourceId = 'printAreaGov';
+            else if (document.getElementById('reports').classList.contains('active')) sourceId = 'printArea';
+            
+            const sourceEl = document.getElementById(sourceId);
+            if (!sourceEl) { alert('لم يتم العثور على محتوى للطباعة'); return; }
+
+            const logoUrl = globalSettings.logoUrl || 'logo.png';
+            const headerHTML = `
+                <div class="print-header-official">
+                    <img src="${logoUrl}" class="logo-print" onerror="this.style.display='none'">
+                    <h1>هيئة الدفاع المدني والإسعاف</h1>
+                    <h2>الإدارة العامة للإسعاف - إدارة التدريب والتأهيل</h2>
+                    <div class="report-type">${reportTitle}</div>
+                    <div class="report-meta">
+                        <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
+                        <span>طُبع بواسطة: ${currentUserName}</span>
+                    </div>
+                </div>`;
+
+            const stampUrl = globalSettings.stampUrl || logoUrl;
+            const footerHTML = `
+                <div class="print-footer-official">
+                    <img src="${stampUrl}" class="stamp-print" onerror="this.style.display='none'">
+                    <div>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف</div>
+                    <div>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>
+                </div>`;
+
+            const clone = sourceEl.cloneNode(true);
+            clone.querySelectorAll('.btn-print, .btn-export, .btn-export-pdf, .filters-grid, .search-bar, button').forEach(el => el.remove());
+
+            let wrapper = document.getElementById('printWrapper');
+            if (wrapper) wrapper.remove();
+            wrapper = document.createElement('div');
+            wrapper.id = 'printWrapper';
+            wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
+            document.body.appendChild(wrapper);
+
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => { wrapper.remove(); }, 500);
+            }, 100);
         };
 
-        // ================ دالة تصدير PDF (مع رأس وختم) ================
+        // ================ دالة تصدير PDF ================
         window.exportToPDF = (containerId, filename) => {
             const element = document.getElementById(containerId);
+            if (!element) return showToast('لا يوجد محتوى للتصدير', true);
+            
+            const logoUrl = globalSettings.logoUrl || 'logo.png';
+            const stampUrl = globalSettings.stampUrl || logoUrl;
+            
             const headerHTML = `
-                <div style="text-align:center; padding-bottom:15px; margin-bottom:15px; border-bottom:3px double #000;">
-                    <img src="logo.png" style="height:100px; margin-bottom:8px;" onerror="this.style.display='none'"><br>
-                    <div style="font-size:22px; font-weight:800;">هيئة الدفاع المدني والإسعاف</div>
-                    <div style="font-size:16px; font-weight:600; margin-top:3px;">الإدارة العامة للإسعاف - إدارة التدريب والتأهيل</div>
-                    <div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #999;">${filename.replace(/_/g, ' ')}</div>
-                    <div style="font-size:12px; color:#555; margin-top:5px;">التاريخ: ${new Date().toLocaleDateString('ar-OM')} | طُبع بواسطة: ${currentUserName}</div>
+                <div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;">
+                    <img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'">
+                    <div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div>
+                    <div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف - إدارة التدريب والتأهيل</div>
+                    <div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}</div>
+                    <div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;">
+                        <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
+                        <span>طُبع بواسطة: ${currentUserName}</span>
+                    </div>
                 </div>`;
+            
             const footerHTML = `
-                <div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #ccc; font-size:11px; color:#555;">
-                    ${globalSettings.stampUrl ? `<img src="${globalSettings.stampUrl}" style="height:60px; margin-bottom:5px;" onerror="this.style.display='none'"><br>` : ''}
+                <div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #999; font-size:10px; color:#555;">
+                    <img src="${stampUrl}" style="height:60px; margin-bottom:4px;" onerror="this.style.display='none'"><br>
                     تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف<br>
                     تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}
                 </div>`;
+            
+            const clone = element.cloneNode(true);
+            clone.querySelectorAll('button').forEach(b => b.remove());
+            
             const wrapper = document.createElement('div');
-            wrapper.innerHTML = headerHTML + element.innerHTML + footerHTML;
+            wrapper.style.background = 'white';
+            wrapper.style.padding = '15px';
+            wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
+            
             const opt = {
-                margin: 10,
+                margin: [8, 8, 8, 8],
                 filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
                 pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
             html2pdf().set(opt).from(wrapper).save();
             showToast('تم تصدير PDF');
+        };
+
+        // ================ 🆕 إدارة المشاركين في النشاط السابق (Checkboxes) ================
+        window.renderHistParticipantsList = (filterText) => {
+            const box = document.getElementById('histParticipantsBox');
+            if (!box) return;
+            const term = filterText.toLowerCase();
+            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            const filtered = employees.filter(emp => 
+                !term || 
+                (emp.fullName && emp.fullName.toLowerCase().includes(term)) || 
+                (emp.employeeId && emp.employeeId.includes(term)) ||
+                (emp.governorate && emp.governorate.includes(term))
+            );
+            
+            box.innerHTML = '';
+            if (filtered.length === 0) {
+                box.innerHTML = '<p style="text-align:center; color:#888; padding:10px;">لا توجد نتائج.</p>';
+                return;
+            }
+            
+            filtered.forEach(emp => {
+                const isChecked = histSelectedParticipants.includes(emp.employeeId) ? 'checked' : '';
+                const isSelectedClass = histSelectedParticipants.includes(emp.employeeId) ? 'selected' : '';
+                box.innerHTML += `
+                    <label class="participant-item ${isSelectedClass}" data-empid="${emp.employeeId}">
+                        <input type="checkbox" value="${emp.employeeId}" ${isChecked} onchange="toggleHistParticipant('${emp.employeeId}', this.checked)">
+                        <div class="info">
+                            <strong>${emp.fullName}</strong> - ${emp.rank || '-'} 
+                            <span style="color:#888; font-size:12px;">(${emp.employeeId} - ${emp.governorate || '-'})</span>
+                        </div>
+                    </label>`;
+            });
+            document.getElementById('histSelectedCount').innerText = histSelectedParticipants.length;
+        };
+
+        window.toggleHistParticipant = (empId, checked) => {
+            if (checked) { if (!histSelectedParticipants.includes(empId)) histSelectedParticipants.push(empId); }
+            else { histSelectedParticipants = histSelectedParticipants.filter(id => id !== empId); }
+            // تحديث الحالة البصرية
+            const label = document.querySelector(`.participant-item[data-empid="${empId}"]`);
+            if (label) label.classList.toggle('selected', checked);
+            document.getElementById('histSelectedCount').innerText = histSelectedParticipants.length;
+        };
+
+        window.filterHistParticipants = () => {
+            renderHistParticipantsList(document.getElementById('histParticipantSearch').value);
+        };
+
+        window.toggleAllHistParticipants = () => {
+            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            if (histSelectedParticipants.length === employees.length) {
+                histSelectedParticipants = [];
+            } else {
+                histSelectedParticipants = employees.map(e => e.employeeId);
+            }
+            renderHistParticipantsList(document.getElementById('histParticipantSearch').value);
+        };
+
+        // ================ حفظ نشاط سابق (بالقائمة المنسدلة) ================
+        window.saveHistoricalEvent = async () => {
+            const type = document.getElementById('histEventType').value;
+            const title = document.getElementById('histEventTitle').value.trim();
+            const startDate = document.getElementById('histEventStartDate').value;
+            const endDate = document.getElementById('histEventEndDate').value;
+            const location = document.getElementById('histEventLocation').value.trim();
+            const organizer = document.getElementById('histEventOrganizer').value.trim();
+            const notes = document.getElementById('histEventNotes').value.trim();
+            if (!type || !title || !startDate || !endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
+            if (histSelectedParticipants.length === 0) return showToast('يرجى اختيار مشارك واحد على الأقل', true);
+
+            try {
+                await addDoc(collection(db, "events"), {
+                    type, title, startDate, endDate, location, organizer,
+                    assignedIds: histSelectedParticipants.join(','),
+                    historicalParticipants: histSelectedParticipants,
+                    isHistorical: true,
+                    notes: notes || '',
+                    createdAt: serverTimestamp()
+                });
+                showToast(`تم حفظ النشاط السابق مع ${histSelectedParticipants.length} مشارك`);
+                // إعادة تعيين
+                document.getElementById('histEventType').value = '';
+                document.getElementById('histEventTitle').value = '';
+                document.getElementById('histEventStartDate').value = '';
+                document.getElementById('histEventEndDate').value = '';
+                document.getElementById('histEventLocation').value = '';
+                document.getElementById('histEventOrganizer').value = '';
+                document.getElementById('histEventNotes').value = '';
+                document.getElementById('histParticipantSearch').value = '';
+                histSelectedParticipants = [];
+                renderHistParticipantsList('');
+            } catch (e) { showToast('خطأ: ' + e.message, true); }
         };
 
         // ================ نظام الحذف المتقدم ================
@@ -1043,11 +1262,6 @@
             const docSnap = await getDoc(doc(db, "settings", "systemConfig"));
             if (docSnap.exists()) { globalSettings = docSnap.data(); } 
             else { globalSettings = { locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'], courseTypes: [{name: 'ACLS', validity: 24}, {name: 'BLS', validity: 24}, {name: 'PHTLS', validity: 24}], logoUrl: 'logo.png', stampUrl: '' }; await setDoc(doc(db, "settings", "systemConfig"), globalSettings); }
-            // تحديث الشعار والختم في الطباعة
-            const stampImg = document.getElementById('stampImg');
-            if (stampImg && globalSettings.stampUrl) stampImg.src = globalSettings.stampUrl;
-            const printLogo = document.querySelector('.logo-print');
-            if (printLogo && globalSettings.logoUrl) printLogo.src = globalSettings.logoUrl;
             populateDynamicSelects(); renderSettings();
         }
 
@@ -1069,7 +1283,7 @@
             if(typeList) { typeList.innerHTML = ''; globalSettings.courseTypes.forEach((type, index) => typeList.innerHTML += `<div class="settings-item"><span>${type.name} (صلاحية: ${type.validity} شهر)</span><button class="delete-icon" onclick="deleteSettingItem('courseTypes', ${index})">حذف</button></div>`); }
         };
 
-        window.saveBranding = async () => { globalSettings.logoUrl = document.getElementById('logoUrlInput').value.trim(); globalSettings.stampUrl = document.getElementById('stampUrlInput').value.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); const stampImg = document.getElementById('stampImg'); if (stampImg) stampImg.src = globalSettings.stampUrl || 'logo.png'; const printLogo = document.querySelector('.logo-print'); if (printLogo) printLogo.src = globalSettings.logoUrl || 'logo.png'; showToast('تم حفظ الشعار والختم'); };
+        window.saveBranding = async () => { globalSettings.logoUrl = document.getElementById('logoUrlInput').value.trim(); globalSettings.stampUrl = document.getElementById('stampUrlInput').value.trim(); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); showToast('تم حفظ الشعار والختم'); };
         window.addLocation = async () => { const input = document.getElementById('newLocationInput'); const val = input.value.trim(); if(!val) return; globalSettings.locations.push(val); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); input.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
         window.addCourseType = async () => { const nameInput = document.getElementById('newCourseNameInput'); const validityInput = document.getElementById('newCourseValidityInput'); const name = nameInput.value.trim(); const validity = parseInt(validityInput.value); if(!name || !validity) return showToast('يرجى تعبئة الحقول', true); globalSettings.courseTypes.push({ name, validity }); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); nameInput.value = ''; validityInput.value = ''; populateDynamicSelects(); renderSettings(); showToast('تمت الإضافة'); };
         window.deleteSettingItem = async (key, index) => { if(confirm('هل أنت متأكد من الحذف؟')) { globalSettings[key].splice(index, 1); await setDoc(doc(db, "settings", "systemConfig"), globalSettings); populateDynamicSelects(); renderSettings(); showToast('تم الحذف'); } };
@@ -1081,6 +1295,10 @@
                 snapshot.forEach((docSnap) => { allUsersDict[docSnap.id] = docSnap.data(); allEmployeesData.push({ id: docSnap.id, ...docSnap.data() }); });
                 renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee'));
                 renderDashboardStats();
+                // تحديث قائمة المشاركين في النشاط السابق
+                if (document.getElementById('eventsReports').classList.contains('active')) {
+                    renderHistParticipantsList(document.getElementById('histParticipantSearch').value || '');
+                }
             });
             onSnapshot(collection(db, "certificates"), (snapshot) => {
                 allCertificatesData = []; snapshot.forEach((docSnap) => allCertificatesData.push({ id: docSnap.id, ...docSnap.data() }));
@@ -1362,41 +1580,7 @@
             const ws = XLSX.utils.json_to_sheet(dataToExport); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "المؤتمرات"); XLSX.writeFile(wb, `المؤتمرات_${new Date().toISOString().split('T')[0]}.xlsx`);
         };
 
-        // ================ 🆕 حفظ نشاط سابق ================
-        window.saveHistoricalEvent = async () => {
-            const type = document.getElementById('histEventType').value;
-            const title = document.getElementById('histEventTitle').value.trim();
-            const startDate = document.getElementById('histEventStartDate').value;
-            const endDate = document.getElementById('histEventEndDate').value;
-            const location = document.getElementById('histEventLocation').value.trim();
-            const organizer = document.getElementById('histEventOrganizer').value.trim();
-            const participantsText = document.getElementById('histEventParticipants').value;
-            const notes = document.getElementById('histEventNotes').value.trim();
-            if (!type || !title || !startDate || !endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
-
-            const participants = participantsText.split('\n').map(s => s.trim()).filter(Boolean);
-            try {
-                await addDoc(collection(db, "events"), {
-                    type, title, startDate, endDate, location, organizer,
-                    assignedIds: '',
-                    historicalParticipants: participants,
-                    isHistorical: true,
-                    notes: notes || '',
-                    createdAt: serverTimestamp()
-                });
-                showToast(`تم حفظ النشاط السابق مع ${participants.length} مشارك`);
-                document.getElementById('histEventType').value = '';
-                document.getElementById('histEventTitle').value = '';
-                document.getElementById('histEventStartDate').value = '';
-                document.getElementById('histEventEndDate').value = '';
-                document.getElementById('histEventLocation').value = '';
-                document.getElementById('histEventOrganizer').value = '';
-                document.getElementById('histEventParticipants').value = '';
-                document.getElementById('histEventNotes').value = '';
-            } catch (e) { showToast('خطأ: ' + e.message, true); }
-        };
-
-        // ================ 🆕 تقارير المؤتمرات والورش ================
+        // ================ تقارير المؤتمرات والورش ================
         window.applyEventsFilters = () => {
             const type = document.getElementById('filterEventType').value;
             const fromDate = document.getElementById('filterEventFromDate').value;
@@ -1423,9 +1607,7 @@
                 const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
                 const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
                 const pendingCount = assignedIds.length - receivedCount;
-                const histParticipantsCount = (ev.historicalParticipants || []).length;
-                const totalCount = assignedIds.length + histParticipantsCount;
-                totalAssigned += totalCount;
+                totalAssigned += assignedIds.length;
                 totalReceived += receivedCount;
                 totalPending += pendingCount;
                 let typeColor = '#1565c0';
@@ -1438,10 +1620,10 @@
                     <td>${ev.startDate || '-'} إلى ${ev.endDate || '-'}</td>
                     <td>${ev.location || '-'}</td>
                     <td>${ev.organizer || '-'}</td>
-                    <td><strong>${totalCount}</strong></td>
+                    <td><strong>${assignedIds.length}</strong></td>
                     <td style="color:var(--success); font-weight:bold;">${receivedCount}</td>
                     <td style="color:${pendingCount > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${pendingCount}</td>
-                    <td style="max-width:200px; white-space:normal; font-size:13px;">${ev.notes || '-'}${histParticipantsCount ? ` (${histParticipantsCount} مشارك مسجل يدوياً)` : ''}</td>
+                    <td style="max-width:200px; white-space:normal; font-size:13px;">${ev.notes || '-'}</td>
                 </tr>`;
             });
             tbody.innerHTML += `<tr style="background:#f0f0f0; font-weight:bold; border-top:2px solid var(--primary-green);">
@@ -1463,7 +1645,6 @@
                 const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
                 const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
                 const pendingCount = assignedIds.length - receivedCount;
-                const histParticipants = ev.historicalParticipants || [];
                 return {
                     'النوع': ev.type || '',
                     'العنوان': ev.title || '',
@@ -1476,7 +1657,6 @@
                     'تم الاستلام': receivedCount,
                     'لم يستلم': pendingCount,
                     'أسماء المكلفين': assignedIds.map(id => allUsersDict[id]?.fullName || id).join('، '),
-                    'المشاركون السابقون': histParticipants.join('، '),
                     'ملاحظات': ev.notes || ''
                 };
             });
@@ -1487,7 +1667,6 @@
             showToast('تم تصدير الملف بنجاح');
         };
 
-        // ================ تصدير تقرير المحافظات Excel ================
         window.exportGovReportToExcel = () => {
             const table = document.getElementById('govReportsTable');
             const wb = XLSX.utils.table_to_book(table, {sheet: "المحافظات"});
