@@ -53,6 +53,7 @@
         .btn-copy { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px;}
         .btn-export { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-left: 10px; font-family: inherit;}
         .btn-export-pdf { background: #f44336; }
+        .btn-print { background: #17a2b8; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-left: 10px; font-family: inherit;}
         
         .tab-content { display: none; }
         .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
@@ -76,8 +77,8 @@
         .cert-item.warning { border-right-color: var(--warning); }
         #qrcode { display: flex; justify-content: center; margin: 20px 0; }
         
-        .attendance-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
-        .attendance-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee; align-items: center; }
+        .attendance-list { display: flex; flex-direction: column; gap: 10px; }
+        .attendance-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
         
         #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: all 0.4s; z-index: 1000; }
         #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -91,6 +92,34 @@
         .bg-success { background: var(--success); }
         .bg-danger { background: var(--danger); }
         .bg-warning { background: var(--warning); }
+
+        .historical-badge { background: #6c757d; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-right: 5px; }
+
+        .participants-box { max-height: 300px; overflow-y: auto; border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 10px; background: #fafafa; }
+        .participant-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; transition: 0.2s; border-bottom: 1px solid #eee; }
+        .participant-item:hover { background: #eef5ff; }
+        .participant-item.selected { background: #e3f2fd; border-right: 3px solid #1565c0; }
+        .participant-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        .participant-item .info { flex: 1; font-size: 14px; }
+        .participant-item .info strong { color: var(--primary-green); }
+        .selected-count-badge { display: inline-block; background: #1565c0; color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-right: 10px; }
+
+        @media print {
+            @page { margin: 10mm; size: A4 landscape; }
+            body > *:not(#printWrapper) { display: none !important; }
+            #printWrapper { display: block !important; }
+            #printWrapper .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
+            #printWrapper .print-header-official .logo-print { height: 130px; width: auto; margin: 0 auto 8px; display: block; }
+            #printWrapper .print-header-official h1 { font-size: 24px; margin: 6px 0; color: #000; font-weight: 800; }
+            #printWrapper .print-header-official h2 { font-size: 17px; margin: 3px 0; color: #333; font-weight: 600; }
+            #printWrapper .print-header-official .report-type { margin-top: 10px; padding-top: 8px; border-top: 1px solid #666; font-size: 19px; font-weight: 800; color: #000; }
+            #printWrapper .print-header-official .report-meta { margin-top: 8px; font-size: 12px; color: #444; display: flex; justify-content: space-around; }
+            #printWrapper .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
+            #printWrapper .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; display: inline-block; }
+            #printWrapper table { width: 100%; border-collapse: collapse; }
+            #printWrapper th, #printWrapper td { padding: 6px !important; font-size: 11px !important; border: 1px solid #999 !important; color: black !important; white-space: nowrap !important; }
+            #printWrapper th { background: #eee !important; }
+        }
 
         @media (max-width: 768px) {
             body { flex-direction: column; }
@@ -119,6 +148,7 @@
             <div class="menu-item" onclick="switchTab('events', this)"><span>🎤</span> المؤتمرات والورش</div>
             <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
             <div class="menu-item" onclick="switchTab('reports', this)"><span>📑</span> التقارير والسجلات</div>
+            <div class="menu-item" onclick="switchTab('eventsReports', this)"><span>🎤</span> تقارير المؤتمرات والورش</div>
         </div>
         <div class="sidebar-footer">
             <div style="text-align:center; color:#ccc; font-size:13px; margin-bottom:5px;">مرحباً، <span id="currentUserName" style="color:var(--primary-gold); font-weight:bold;">-</span></div>
@@ -192,13 +222,7 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>نوع النشاط</label>
-                        <select id="eventType" class="form-control" required>
-                            <option value="">اختر النوع...</option>
-                            <option value="مؤتمر">مؤتمر</option>
-                            <option value="ورشة عمل">ورشة عمل</option>
-                            <option value="ندوة">ندوة</option>
-                            <option value="اجتماع">اجتماع</option>
-                        </select>
+                        <select id="eventType" class="form-control" required></select>
                     </div>
                     <div class="form-group"><label>عنوان النشاط</label><input type="text" id="eventTitle" class="form-control" placeholder="اسم المؤتمر أو الورشة" required></div>
                     <div class="form-group"><label>تاريخ البداية</label><input type="date" id="eventStartDate" class="form-control" required></div>
@@ -244,9 +268,7 @@
                     <div class="form-group"><label>الاسم الثلاثي</label><input type="text" id="newEmpName" class="form-control" required></div>
                     <div class="form-group">
                         <label>المحافظة / الولاية</label>
-                        <select id="newEmpGov" class="form-control">
-                            <option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="مسندم">مسندم</option><option value="البريمي">البريمي</option><option value="الداخلية">الداخلية</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="الوسطى">الوسطى</option>
-                        </select>
+                        <select id="newEmpGov" class="form-control"></select>
                     </div>
                     <div class="form-group">
                         <label>الرتبة</label>
@@ -269,9 +291,7 @@
                     <div class="form-group"><label>كود الدخول</label><input type="text" id="editEmpCode" class="form-control" required></div>
                     <div class="form-group">
                         <label>المحافظة / الولاية</label>
-                        <select id="editEmpGov" class="form-control">
-                            <option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="مسندم">مسندم</option><option value="البريمي">البريمي</option><option value="الداخلية">الداخلية</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="الوسطى">الوسطى</option>
-                        </select>
+                        <select id="editEmpGov" class="form-control"></select>
                     </div>
                     <div class="form-group"><label>الرتبة</label><select id="editEmpRank" class="form-control"><option value="جندي">جندي</option><option value="عريف">عريف</option><option value="رقيب">رقيب</option><option value="رقيب أول">رقيب أول</option><option value="وكيل">وكيل</option><option value="وكيل أول">وكيل أول</option><option value="ملازم">ملازم</option><option value="ملازم أول">ملازم أول</option><option value="نقيب">نقيب</option><option value="رائد">رائد</option><option value="مقدم">مقدم</option></select></div>
                     <div class="form-group"><label>المسمى الوظيفي</label><select id="editEmpJob" class="form-control"><option value="فني طوارئ طبية">فني طوارئ طبية</option><option value="مساعد صحي">مساعد صحي</option></select></div>
@@ -296,32 +316,125 @@
         <div id="reports" class="tab-content">
             <div class="page-header"><h1 class="page-title">التقارير والسجلات الشاملة</h1></div>
             <div class="card">
-                <h3>فلترة وتصدير البيانات</h3>
-                <div class="filters-grid">
-                    <div class="form-group">
-                        <label>نوع الدورة / الشهادة</label>
-                        <select id="filterCertType" class="form-control" onchange="applyFilters()"><option value="">الكل</option></select>
+                <div id="printArea">
+                    <h3 style="display: flex; justify-content: space-between;">
+                        <span>تقرير الشهادات والصلاحيات</span>
+                        <div style="display:flex; gap: 10px;">
+                            <button class="btn-print" onclick="printReport('تقرير الشهادات والصلاحيات')">🖨️ طباعة</button>
+                            <button class="btn-export" onclick="exportToExcel()">📊 Excel</button>
+                            <button class="btn-export-pdf" onclick="exportToPDF('reportTableContainer', 'تقرير_الشهادات')">📄 PDF</button>
+                        </div>
+                    </h3>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label>نوع الدورة / الشهادة</label>
+                            <select id="filterCertType" class="form-control" onchange="applyFilters()"><option value="">الكل</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>حالة الصلاحية</label>
+                            <select id="filterCertStatus" class="form-control" onchange="applyFilters()">
+                                <option value="">الكل</option><option value="valid">سارية</option><option value="warning">تنتهي قريباً</option><option value="expired">منتهية</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>المحافظة</label>
+                            <select id="filterCertGov" class="form-control" onchange="applyFilters()"><option value="">الكل</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>بحث بالاسم أو الرقم</label>
+                            <input type="text" id="filterSearch" class="form-control" placeholder="اكتب للبحث..." oninput="applyFilters()">
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>حالة الصلاحية</label>
-                        <select id="filterCertStatus" class="form-control" onchange="applyFilters()">
-                            <option value="">الكل</option><option value="valid">سارية</option><option value="warning">تنتهي قريباً</option><option value="expired">منتهية</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>بحث بالاسم أو الرقم</label>
-                        <input type="text" id="filterSearch" class="form-control" placeholder="اكتب للبحث..." oninput="applyFilters()">
+                    <div class="table-responsive" id="reportTableContainer">
+                        <table id="reportTable">
+                            <thead><tr><th>الاسم</th><th>الرقم العسكري</th><th>الرتبة</th><th>المحافظة</th><th>نوع الشهادة</th><th>تاريخ الإصدار</th><th>تاريخ الانتهاء</th><th>الحالة</th></tr></thead>
+                            <tbody id="reportTableBody"><tr><td colspan="8" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                        </table>
                     </div>
                 </div>
-                <div style="display:flex; justify-content: flex-end; margin-bottom: 15px; gap: 10px;">
-                    <button class="btn-export" onclick="exportToExcel()">📊 تصدير Excel</button>
-                    <button class="btn-export btn-export-pdf" onclick="exportToPDF()">📄 تصدير PDF</button>
+            </div>
+        </div>
+
+        <div id="eventsReports" class="tab-content">
+            <div class="page-header"><h1 class="page-title">تقارير المؤتمرات والورش</h1></div>
+
+            <div class="card">
+                <h3>📜 إضافة نشاط سابق (كشف قديم)</h3>
+                <p style="font-size: 13px; color: #666; margin-bottom: 15px;">يُستخدم لإدخال الكشوفات القديمة. اختر المشاركين من القائمة أدناه.</p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>نوع النشاط</label>
+                        <select id="histEventType" class="form-control" required></select>
+                    </div>
+                    <div class="form-group"><label>عنوان النشاط</label><input type="text" id="histEventTitle" class="form-control" placeholder="اسم النشاط" required></div>
+                    <div class="form-group"><label>تاريخ البداية</label><input type="date" id="histEventStartDate" class="form-control" required></div>
+                    <div class="form-group"><label>تاريخ النهاية</label><input type="date" id="histEventEndDate" class="form-control" required></div>
+                    <div class="form-group"><label>المكان</label><input type="text" id="histEventLocation" class="form-control" placeholder="المكان" required></div>
+                    <div class="form-group"><label>الجهة المنظمة</label><input type="text" id="histEventOrganizer" class="form-control" placeholder="الجهة المنظمة" required></div>
                 </div>
-                <div class="table-responsive" id="reportTableContainer">
-                    <table id="reportTable">
-                        <thead><tr><th>الاسم</th><th>الرقم العسكري</th><th>الرتبة</th><th>نوع الشهادة</th><th>تاريخ الإصدار</th><th>تاريخ الانتهاء</th><th>الحالة</th></tr></thead>
-                        <tbody id="reportTableBody"><tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr></tbody>
-                    </table>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>
+                        اختيار المشاركين 
+                        <span class="selected-count-badge" id="histSelectedCount">0</span>
+                        <button type="button" class="btn-sm btn-edit" style="margin-right: 10px;" onclick="toggleAllHistParticipants()">تحديد / إلغاء الكل</button>
+                    </label>
+                    <input type="text" id="histParticipantSearch" class="form-control" placeholder="🔍 ابحث..." oninput="filterHistParticipants()" style="margin-bottom: 10px;">
+                    <div class="participants-box" id="histParticipantsBox">
+                        <p style="text-align:center; color:#888; padding:10px;">جاري التحميل...</p>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>ملاحظات إضافية</label>
+                    <textarea id="histEventNotes" class="form-control" rows="2" placeholder="أي تفاصيل..."></textarea>
+                </div>
+                <button class="btn-primary" onclick="saveHistoricalEvent()">💾 حفظ النشاط السابق</button>
+            </div>
+
+            <div class="card">
+                <div id="printAreaEvents">
+                    <h3 style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                        <span>تقرير المؤتمرات والورش</span>
+                        <div style="display:flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn-print" onclick="printReport('تقرير المؤتمرات والورش')">🖨️ طباعة</button>
+                            <button class="btn-export" onclick="exportEventsReportToExcel()">📊 Excel</button>
+                            <button class="btn-export-pdf" onclick="exportToPDF('eventsReportTableContainer', 'تقرير_المؤتمرات')">📄 PDF</button>
+                        </div>
+                    </h3>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label>نوع النشاط</label>
+                            <select id="filterEventType" class="form-control" onchange="applyEventsFilters()">
+                                <option value="">الكل</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>من تاريخ</label><input type="date" id="filterEventFromDate" class="form-control" onchange="applyEventsFilters()"></div>
+                        <div class="form-group"><label>إلى تاريخ</label><input type="date" id="filterEventToDate" class="form-control" onchange="applyEventsFilters()"></div>
+                        <div class="form-group"><label>بحث بالعنوان أو المكان</label><input type="text" id="filterEventSearch" class="form-control" placeholder="اكتب للبحث..." oninput="applyEventsFilters()"></div>
+                    </div>
+                    <div class="dash-grid" style="margin-bottom: 20px;">
+                        <div class="dash-card" style="border-bottom-color: #1565c0;"><h3>عدد الأنشطة</h3><div class="number" id="eventsReportTotal" style="color: #1565c0;">0</div></div>
+                        <div class="dash-card" style="border-bottom-color: var(--success);"><h3>إجمالي المكلفين</h3><div class="number" id="eventsReportAssigned" style="color: var(--success);">0</div></div>
+                        <div class="dash-card" style="border-bottom-color: var(--warning);"><h3>تم الاستلام</h3><div class="number" id="eventsReportReceived" style="color: var(--warning);">0</div></div>
+                        <div class="dash-card" style="border-bottom-color: var(--danger);"><h3>لم يستلم</h3><div class="number" id="eventsReportPending" style="color: var(--danger);">0</div></div>
+                    </div>
+                    <div class="table-responsive" id="eventsReportTableContainer">
+                        <table id="eventsReportTable">
+                            <thead>
+                                <tr>
+                                    <th>النوع</th>
+                                    <th>العنوان</th>
+                                    <th>الفترة</th>
+                                    <th>المكان</th>
+                                    <th>المنظم</th>
+                                    <th>أسماء المكلفين</th>
+                                    <th>عددهم</th>
+                                    <th>تم الاستلام</th>
+                                    <th>لم يستلم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eventsReportTableBody"><tr><td colspan="9" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -404,10 +517,13 @@
         let allCoursesData = [];
         let allEventsData = [];
         let allAssignmentsData = [];
-        let globalSettings = { locations: [], courseTypes: [], logoUrl: 'logo.png', stampUrl: '' };
+        let globalSettings = { locations: [], courseTypes: [], eventTypes: [], governorates: [], logoUrl: 'logo.png', stampUrl: '' };
 
         let assignMode = 'course';
         let assignSelectedIds = [];
+        let currentUserName = 'غير محدد';
+        let histSelectedParticipants = [];
+        let filteredEventsReport = [];
 
         // ========== أدوات مساعدة ==========
         function showToast(message, isError = false) {
@@ -437,6 +553,7 @@
             if (tabId === 'events') renderEventsTable(allEventsData);
             if (tabId === 'reports') { populateReportFilters(); applyFilters(); }
             if (tabId === 'dashboard') renderDashboardStats();
+            if (tabId === 'eventsReports') { renderHistParticipantsList(''); applyEventsFilters(); }
         };
 
         // ========== التحقق من الجلسة ==========
@@ -450,6 +567,7 @@
         } else {
             const nameEl = document.getElementById('currentUserName');
             if (nameEl) nameEl.innerText = userFullName || 'المشرف';
+            currentUserName = userFullName || 'المشرف';
             const codeInput = document.getElementById('newEmpCode');
             if (codeInput) codeInput.value = generateAccessCode();
         }
@@ -464,15 +582,24 @@
             window.location.href = 'index.html';
         });
 
-        // ========== الإعدادات ==========
+        // ========== الإعدادات (onSnapshot) ==========
         function loadSettingsFromDB() {
             onSnapshot(doc(db, "settings", "systemConfig"), (docSnap) => {
-                if (docSnap.exists()) globalSettings = docSnap.data();
-                else globalSettings = {
-                    locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'],
-                    courseTypes: [{ name: 'ACLS', validity: 24 }, { name: 'BLS', validity: 24 }, { name: 'PHTLS', validity: 24 }],
-                    logoUrl: 'logo.png', stampUrl: ''
-                };
+                if (docSnap.exists()) {
+                    globalSettings = docSnap.data();
+                } else {
+                    globalSettings = {
+                        locations: ['قاعة التدريب الرئيسية', 'مبنى الهيئة'],
+                        courseTypes: [{ name: 'ACLS', validity: 24 }, { name: 'BLS', validity: 24 }, { name: 'PHTLS', validity: 24 }],
+                        eventTypes: ['مؤتمر','ورشة عمل','ندوة','اجتماع'],
+                        governorates: ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'],
+                        logoUrl: 'logo.png', stampUrl: ''
+                    };
+                }
+                // ضمان وجود الحقول حتى لا ينهار الكود
+                if (!globalSettings.eventTypes) globalSettings.eventTypes = ['مؤتمر','ورشة عمل','ندوة','اجتماع'];
+                if (!globalSettings.governorates) globalSettings.governorates = ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'];
+                
                 populateDynamicSelects();
                 if (document.getElementById('reports').classList.contains('active')) populateReportFilters();
             }, (err) => console.error("settings error:", err));
@@ -500,6 +627,35 @@
                     locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
                 });
             }
+            const eventTypeSelect = document.getElementById('eventType');
+            if (eventTypeSelect) {
+                eventTypeSelect.innerHTML = '<option value="">اختر النوع...</option>';
+                (globalSettings.eventTypes || []).forEach(type => {
+                    eventTypeSelect.innerHTML += `<option value="${type}">${type}</option>`;
+                });
+            }
+            const histEventTypeSelect = document.getElementById('histEventType');
+            if (histEventTypeSelect) {
+                histEventTypeSelect.innerHTML = '<option value="">اختر النوع...</option>';
+                (globalSettings.eventTypes || []).forEach(type => {
+                    histEventTypeSelect.innerHTML += `<option value="${type}">${type}</option>`;
+                });
+            }
+            const filterEventTypeSelect = document.getElementById('filterEventType');
+            if (filterEventTypeSelect) {
+                filterEventTypeSelect.innerHTML = '<option value="">الكل</option>';
+                (globalSettings.eventTypes || []).forEach(type => {
+                    filterEventTypeSelect.innerHTML += `<option value="${type}">${type}</option>`;
+                });
+            }
+            
+            // المحافظات
+            const newEmpGov = document.getElementById('newEmpGov');
+            if (newEmpGov) { newEmpGov.innerHTML = ''; (globalSettings.governorates || []).forEach(g => newEmpGov.innerHTML += `<option value="${g}">${g}</option>`); }
+            const editEmpGov = document.getElementById('editEmpGov');
+            if (editEmpGov) { editEmpGov.innerHTML = ''; (globalSettings.governorates || []).forEach(g => editEmpGov.innerHTML += `<option value="${g}">${g}</option>`); }
+            const filterCertGov = document.getElementById('filterCertGov');
+            if (filterCertGov) { filterCertGov.innerHTML = '<option value="">الكل</option>'; (globalSettings.governorates || []).forEach(g => filterCertGov.innerHTML += `<option value="${g}">${g}</option>`); }
         }
 
         // ========== المستخدمون والشهادات ==========
@@ -512,6 +668,9 @@
                 });
                 renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee'));
                 renderDashboardStats();
+                if (document.getElementById('eventsReports').classList.contains('active')) {
+                    renderHistParticipantsList(document.getElementById('histParticipantSearch').value || '');
+                }
             }, (err) => console.error("users error:", err));
 
             onSnapshot(collection(db, "certificates"), (snapshot) => {
@@ -563,6 +722,7 @@
                 snapshot.forEach(d => allAssignmentsData.push({ id: d.id, ...d.data() }));
                 renderCoursesTable(allCoursesData);
                 renderEventsTable(allEventsData);
+                if (document.getElementById('eventsReports').classList.contains('active')) applyEventsFilters();
             }, (err) => console.error("assignments error:", err));
         }
 
@@ -643,24 +803,91 @@
             document.getElementById('attendanceModal').style.display = 'flex';
         };
 
+        // ========== إدارة المشاركين (للنشاط السابق) ==========
+        window.renderHistParticipantsList = (filterText) => {
+            const box = document.getElementById('histParticipantsBox');
+            if (!box) return;
+            const term = filterText.toLowerCase();
+            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            const filtered = employees.filter(emp => 
+                !term || 
+                (emp.fullName && emp.fullName.toLowerCase().includes(term)) || 
+                (emp.employeeId && emp.employeeId.includes(term)) ||
+                (emp.governorate && emp.governorate.includes(term))
+            );
+            box.innerHTML = '';
+            if (filtered.length === 0) { box.innerHTML = '<p style="text-align:center; color:#888; padding:10px;">لا توجد نتائج.</p>'; return; }
+            filtered.forEach(emp => {
+                const isChecked = histSelectedParticipants.includes(emp.employeeId) ? 'checked' : '';
+                const isSelectedClass = histSelectedParticipants.includes(emp.employeeId) ? 'selected' : '';
+                box.innerHTML += `
+                    <label class="participant-item ${isSelectedClass}" data-empid="${emp.employeeId}">
+                        <input type="checkbox" value="${emp.employeeId}" ${isChecked} onchange="toggleHistParticipant('${emp.employeeId}', this.checked)">
+                        <div class="info"><strong>${emp.fullName}</strong> - ${emp.rank || '-'} <span style="color:#888; font-size:12px;">(${emp.employeeId} - ${emp.governorate || '-'})</span></div>
+                    </label>`;
+            });
+            document.getElementById('histSelectedCount').innerText = histSelectedParticipants.length;
+        };
+
+        window.toggleHistParticipant = (empId, checked) => {
+            if (checked) { if (!histSelectedParticipants.includes(empId)) histSelectedParticipants.push(empId); }
+            else { histSelectedParticipants = histSelectedParticipants.filter(id => id !== empId); }
+            const label = document.querySelector(`.participant-item[data-empid="${empId}"]`);
+            if (label) label.classList.toggle('selected', checked);
+            document.getElementById('histSelectedCount').innerText = histSelectedParticipants.length;
+        };
+
+        window.filterHistParticipants = () => { renderHistParticipantsList(document.getElementById('histParticipantSearch').value); };
+
+        window.toggleAllHistParticipants = () => {
+            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            if (histSelectedParticipants.length === employees.length) { histSelectedParticipants = []; }
+            else { histSelectedParticipants = employees.map(e => e.employeeId); }
+            renderHistParticipantsList(document.getElementById('histParticipantSearch').value);
+        };
+
+        window.saveHistoricalEvent = async () => {
+            const type = document.getElementById('histEventType').value;
+            const title = document.getElementById('histEventTitle').value.trim();
+            const startDate = document.getElementById('histEventStartDate').value;
+            const endDate = document.getElementById('histEventEndDate').value;
+            const location = document.getElementById('histEventLocation').value.trim();
+            const organizer = document.getElementById('histEventOrganizer').value.trim();
+            const notes = document.getElementById('histEventNotes').value.trim();
+            if (!type || !title || !startDate || !endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
+            if (histSelectedParticipants.length === 0) return showToast('يرجى اختيار مشارك واحد على الأقل', true);
+            try {
+                await addDoc(collection(db, "events"), { type, title, startDate, endDate, location, organizer, assignedIds: histSelectedParticipants.join(','), historicalParticipants: histSelectedParticipants, isHistorical: true, notes: notes || '', createdAt: serverTimestamp() });
+                showToast(`تم حفظ النشاط السابق مع ${histSelectedParticipants.length} مشارك`);
+                document.getElementById('histEventType').value = '';
+                document.getElementById('histEventTitle').value = '';
+                document.getElementById('histEventStartDate').value = '';
+                document.getElementById('histEventEndDate').value = '';
+                document.getElementById('histEventLocation').value = '';
+                document.getElementById('histEventOrganizer').value = '';
+                document.getElementById('histEventNotes').value = '';
+                document.getElementById('histParticipantSearch').value = '';
+                histSelectedParticipants = [];
+                renderHistParticipantsList('');
+            } catch (e) { showToast('خطأ: ' + e.message, true); }
+        };
+
         // ========== الدورات ==========
         function loadCourses() {
-            try {
-                onSnapshot(query(collection(db, "courses"), orderBy("createdAt", "desc")), (snapshot) => {
+            onSnapshot(query(collection(db, "courses"), orderBy("createdAt", "desc")), (snapshot) => {
+                allCoursesData = [];
+                snapshot.forEach(d => allCoursesData.push({ id: d.id, ...d.data() }));
+                renderDashboardStats();
+                renderCoursesTable(allCoursesData);
+            }, (err) => {
+                console.warn("courses orderBy failed:", err);
+                onSnapshot(collection(db, "courses"), (snap) => {
                     allCoursesData = [];
-                    snapshot.forEach(d => allCoursesData.push({ id: d.id, ...d.data() }));
+                    snap.forEach(d => allCoursesData.push({ id: d.id, ...d.data() }));
                     renderDashboardStats();
                     renderCoursesTable(allCoursesData);
-                }, (err) => {
-                    console.warn("courses orderBy failed:", err);
-                    onSnapshot(collection(db, "courses"), (snap) => {
-                        allCoursesData = [];
-                        snap.forEach(d => allCoursesData.push({ id: d.id, ...d.data() }));
-                        renderDashboardStats();
-                        renderCoursesTable(allCoursesData);
-                    });
                 });
-            } catch (e) { console.error("loadCourses error:", e); }
+            });
         }
 
         function renderCoursesTable(courses) {
@@ -723,22 +950,22 @@
 
         // ========== المؤتمرات ==========
         function loadEvents() {
-            try {
-                onSnapshot(query(collection(db, "events"), orderBy("createdAt", "desc")), (snapshot) => {
+            onSnapshot(query(collection(db, "events"), orderBy("createdAt", "desc")), (snapshot) => {
+                allEventsData = [];
+                snapshot.forEach(d => allEventsData.push({ id: d.id, ...d.data() }));
+                renderEventsTable(allEventsData);
+                renderDashboardStats();
+                if(document.getElementById('eventsReports').classList.contains('active')) applyEventsFilters();
+            }, (err) => {
+                console.warn("events orderBy failed:", err);
+                onSnapshot(collection(db, "events"), (snap) => {
                     allEventsData = [];
-                    snapshot.forEach(d => allEventsData.push({ id: d.id, ...d.data() }));
+                    snap.forEach(d => allEventsData.push({ id: d.id, ...d.data() }));
                     renderEventsTable(allEventsData);
                     renderDashboardStats();
-                }, (err) => {
-                    console.warn("events orderBy failed:", err);
-                    onSnapshot(collection(db, "events"), (snap) => {
-                        allEventsData = [];
-                        snap.forEach(d => allEventsData.push({ id: d.id, ...d.data() }));
-                        renderEventsTable(allEventsData);
-                        renderDashboardStats();
-                    });
+                    if(document.getElementById('eventsReports').classList.contains('active')) applyEventsFilters();
                 });
-            } catch (e) { console.error("loadEvents error:", e); }
+            });
         }
 
         function renderEventsTable(events) {
@@ -752,9 +979,10 @@
             events.forEach(ev => {
                 const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
                 const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
+                const isHistorical = ev.isHistorical ? '<span class="historical-badge">📜 سابق</span>' : '';
                 tbody.innerHTML += `<tr>
                     <td><span style="background:#e3f2fd; padding:4px 8px; border-radius:4px; color:#1565c0; font-weight:bold;">${ev.type || '-'}</span></td>
-                    <td><strong>${ev.title || '-'}</strong></td>
+                    <td><strong>${ev.title || '-'}</strong> ${isHistorical}</td>
                     <td>${ev.startDate || '-'} إلى ${ev.endDate || '-'}</td>
                     <td>${ev.location || '-'}</td>
                     <td>${ev.organizer || '-'}</td>
@@ -818,6 +1046,99 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "المؤتمرات والورش");
             XLSX.writeFile(wb, `المؤتمرات_والورش_${new Date().toISOString().split('T')[0]}.xlsx`);
+        };
+
+        // ========== تقارير المؤتمرات ==========
+        window.applyEventsFilters = () => {
+            const type = document.getElementById('filterEventType').value;
+            const fromDate = document.getElementById('filterEventFromDate').value;
+            const toDate = document.getElementById('filterEventToDate').value;
+            const searchTerm = document.getElementById('filterEventSearch').value.toLowerCase();
+            let filtered = allEventsData;
+            if (type) filtered = filtered.filter(ev => ev.type === type);
+            if (fromDate) filtered = filtered.filter(ev => ev.startDate && ev.startDate >= fromDate);
+            if (toDate) filtered = filtered.filter(ev => ev.endDate && ev.endDate <= toDate);
+            if (searchTerm) filtered = filtered.filter(ev => (ev.title || '').toLowerCase().includes(searchTerm) || (ev.location || '').toLowerCase().includes(searchTerm) || (ev.organizer || '').toLowerCase().includes(searchTerm));
+            filteredEventsReport = filtered;
+            renderEventsReportTable();
+        };
+
+        function renderEventsReportTable() {
+            const tbody = document.getElementById('eventsReportTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (filteredEventsReport.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
+                ['eventsReportTotal','eventsReportAssigned','eventsReportReceived','eventsReportPending'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerText = '0';
+                });
+                return;
+            }
+            let totalAssigned = 0, totalReceived = 0, totalPending = 0;
+            filteredEventsReport.forEach(ev => {
+                const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
+                const pendingCount = assignedIds.length - receivedCount;
+                totalAssigned += assignedIds.length;
+                totalReceived += receivedCount;
+                totalPending += pendingCount;
+                let typeColor = '#1565c0';
+                if (ev.type === 'مؤتمر') typeColor = '#6f42c1';
+                if (ev.type === 'ورشة عمل') typeColor = '#c5a059';
+                const isHistorical = ev.isHistorical ? '<span class="historical-badge">📜 سابق</span>' : '';
+                const namesList = assignedIds.map(id => { const emp = allUsersDict[id]; return emp ? emp.fullName : id; }).join('، ');
+                tbody.innerHTML += `<tr>
+                    <td><span style="background:${typeColor}20; padding:4px 8px; border-radius:4px; color:${typeColor}; font-weight:bold; border:1px solid ${typeColor}40;">${ev.type || '-'}</span></td>
+                    <td><strong>${ev.title || '-'}</strong> ${isHistorical}</td>
+                    <td>${ev.startDate || '-'} إلى ${ev.endDate || '-'}</td>
+                    <td>${ev.location || '-'}</td>
+                    <td>${ev.organizer || '-'}</td>
+                    <td style="max-width:350px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${namesList || '-'}</td>
+                    <td><strong>${assignedIds.length}</strong></td>
+                    <td style="color:var(--success); font-weight:bold;">${receivedCount}</td>
+                    <td style="color:${pendingCount > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${pendingCount}</td>
+                </tr>`;
+            });
+            tbody.innerHTML += `<tr style="background:#f0f0f0; font-weight:bold; border-top:2px solid var(--primary-green);">
+                <td colspan="6" style="text-align:center;">الإجمالي</td>
+                <td>${totalAssigned}</td>
+                <td style="color:var(--success);">${totalReceived}</td>
+                <td style="color:var(--danger);">${totalPending}</td>
+            </tr>`;
+            const set = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+            set('eventsReportTotal', filteredEventsReport.length);
+            set('eventsReportAssigned', totalAssigned);
+            set('eventsReportReceived', totalReceived);
+            set('eventsReportPending', totalPending);
+        }
+
+        window.exportEventsReportToExcel = () => {
+            if (filteredEventsReport.length === 0) return showToast('لا توجد بيانات للتصدير', true);
+            const dataToExport = filteredEventsReport.map(ev => {
+                const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
+                const pendingCount = assignedIds.length - receivedCount;
+                return {
+                    'النوع': ev.type || '',
+                    'العنوان': ev.title || '',
+                    'حالة': ev.isHistorical ? 'سابق' : 'حالي',
+                    'تاريخ البداية': ev.startDate || '',
+                    'تاريخ النهاية': ev.endDate || '',
+                    'المكان': ev.location || '',
+                    'المنظم': ev.organizer || '',
+                    'أسماء المكلفين': assignedIds.map(id => allUsersDict[id]?.fullName || id).join('، '),
+                    'عدد المكلفين': assignedIds.length,
+                    'تم الاستلام': receivedCount,
+                    'لم يستلم': pendingCount,
+                    'ملاحظات': ev.notes || ''
+                };
+            });
+            const ws = XLSX.utils.json_to_sheet(dataToExport);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "المؤتمرات والورش");
+            XLSX.writeFile(wb, `تقرير_المؤتمرات_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('تم تصدير الملف بنجاح');
         };
 
         // ========== المسعفون ==========
@@ -912,6 +1233,200 @@
             }
         }
 
+        // ========== الطباعة المحسّنة ==========
+        window.printReport = (reportTitle) => {
+            let sourceId = 'printArea';
+            if (document.getElementById('eventsReports').classList.contains('active')) sourceId = 'printAreaEvents';
+            else if (document.getElementById('reports').classList.contains('active')) sourceId = 'printArea';
+            
+            const sourceEl = document.getElementById(sourceId);
+            if (!sourceEl) { alert('لم يتم العثور على محتوى للطباعة'); return; }
+
+            const clone = sourceEl.cloneNode(true);
+            clone.querySelectorAll('.btn-print, .btn-export, .btn-export-pdf, .filters-grid, .search-bar, button').forEach(el => el.remove());
+
+            const logoUrl = globalSettings.logoUrl || 'logo.png';
+            const stampUrl = globalSettings.stampUrl || logoUrl;
+            
+            const printHTML = `
+                <!DOCTYPE html>
+                <html dir="rtl" lang="ar">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${reportTitle}</title>
+                    <style>
+                        @page { margin: 10mm; size: A4 landscape; }
+                        * { box-sizing: border-box; margin: 0; padding: 0; }
+                        body { font-family: 'Tajawal', Arial, sans-serif; padding: 15px; background: white; color: black; }
+                        .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
+                        .print-header-official .logo-print { height: 130px; width: auto; margin: 0 auto 8px; display: block; object-fit: contain; }
+                        .print-header-official h1 { font-size: 24px; margin: 6px 0; color: #000; font-weight: 800; }
+                        .print-header-official h2 { font-size: 17px; margin: 3px 0; color: #333; font-weight: 600; }
+                        .print-header-official .report-type { margin-top: 10px; padding-top: 8px; border-top: 1px solid #666; font-size: 19px; font-weight: 800; color: #000; }
+                        .print-header-official .report-meta { margin-top: 8px; font-size: 12px; color: #444; display: flex; justify-content: space-around; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                        th, td { padding: 6px; font-size: 11px; border: 1px solid #999; text-align: right; white-space: nowrap; color: black; }
+                        th { background: #eee; font-weight: bold; }
+                        .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
+                        .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; display: inline-block; }
+                        .dash-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+                        .dash-card { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; text-align: center; }
+                        .dash-card h3 { font-size: 12px; color: #666; margin-bottom: 5px; }
+                        .dash-card .number { font-size: 22px; font-weight: 800; }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header-official">
+                        <img src="${logoUrl}" class="logo-print" onerror="this.style.display='none'">
+                        <h1>هيئة الدفاع المدني والإسعاف</h1>
+                        <h2>الإدارة العامة للإسعاف</h2>
+                        <div class="report-type">${reportTitle}</div>
+                        <div class="report-meta">
+                            <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
+                            <span>طُبع بواسطة: ${currentUserName}</span>
+                        </div>
+                    </div>
+                    ${clone.innerHTML}
+                    <div class="print-footer-official">
+                        <img src="${stampUrl}" class="stamp-print" onerror="this.style.display='none'">
+                        <div>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف</div>
+                        <div>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>
+                    </div>
+                </body>
+                </html>`;
+
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            document.body.appendChild(iframe);
+
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(printHTML);
+            doc.close();
+
+            iframe.onload = () => {
+                setTimeout(() => {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                    setTimeout(() => { document.body.removeChild(iframe); }, 2000);
+                }, 500);
+            };
+        };
+
+        // ========== تصدير PDF ==========
+        window.exportToPDF = async (containerId, filename) => {
+            const element = document.getElementById(containerId);
+            if (!element) return showToast('لا يوجد محتوى للتصدير', true);
+            
+            const logoUrl = globalSettings.logoUrl || 'logo.png';
+            const stampUrl = globalSettings.stampUrl || logoUrl;
+            
+            await new Promise((resolve) => {
+                const img1 = new Image(); img1.crossOrigin = 'anonymous'; img1.onload = img1.onerror = resolve; img1.src = logoUrl;
+                setTimeout(resolve, 2000);
+            });
+            
+            const clone = element.cloneNode(true);
+            clone.querySelectorAll('button, .filters-grid, .search-bar').forEach(b => b.remove());
+            
+            const headerHTML = `
+                <div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;">
+                    <img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'">
+                    <div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div>
+                    <div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف</div>
+                    <div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}</div>
+                    <div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;">
+                        <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
+                        <span>طُبع بواسطة: ${currentUserName}</span>
+                    </div>
+                </div>`;
+            
+            const footerHTML = `
+                <div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #999; font-size:10px; color:#555;">
+                    <img src="${stampUrl}" style="height:60px; margin-bottom:4px;" onerror="this.style.display='none'"><br>
+                    تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف<br>
+                    تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}
+                </div>`;
+            
+            const wrapper = document.createElement('div');
+            wrapper.style.background = 'white';
+            wrapper.style.padding = '15px';
+            wrapper.style.width = '100%';
+            wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
+            
+            const opt = {
+                margin: [8, 8, 8, 8],
+                filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, allowTaint: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+            html2pdf().set(opt).from(wrapper).save();
+            showToast('تم تصدير PDF');
+        };
+
+        // ========== التقارير العادية ==========
+        function populateReportFilters() {
+            const filterType = document.getElementById('filterCertType');
+            if (!filterType) return;
+            filterType.innerHTML = '<option value="">كل الأنواع</option>';
+            (globalSettings.courseTypes || []).forEach(type => {
+                filterType.innerHTML += `<option value="${type.name}">${type.name}</option>`;
+            });
+        }
+
+        window.applyFilters = () => {
+            const filterType = document.getElementById('filterCertType').value;
+            const filterStatus = document.getElementById('filterCertStatus').value;
+            const filterGov = document.getElementById('filterCertGov').value;
+            const searchTerm = document.getElementById('filterSearch').value.toLowerCase();
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '';
+            const today = new Date();
+            let filteredData = allCertificatesData;
+            if (filterType) filteredData = filteredData.filter(c => c.type === filterType);
+            if (filterGov) filteredData = filteredData.filter(c => { const emp = allUsersDict[c.userId]; return emp && emp.governorate === filterGov; });
+            if (filterStatus) filteredData = filteredData.filter(c => {
+                const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                if (filterStatus === 'valid') return diffDays > 90;
+                if (filterStatus === 'warning') return diffDays >= 0 && diffDays <= 90;
+                if (filterStatus === 'expired') return diffDays < 0;
+                return true;
+            });
+            if (searchTerm) filteredData = filteredData.filter(c => {
+                const emp = allUsersDict[c.userId] || { fullName: '', employeeId: '' };
+                return (emp.fullName && emp.fullName.toLowerCase().includes(searchTerm)) || (emp.employeeId && emp.employeeId.includes(searchTerm));
+            });
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
+                return;
+            }
+            filteredData.forEach(c => {
+                const emp = allUsersDict[c.userId];
+                const empName = emp ? emp.fullName : 'مسعف محذوف أو غير مسجل';
+                const empId = emp ? emp.employeeId : '-';
+                const empRank = emp ? emp.rank : '-';
+                const empGov = emp ? (emp.governorate || '-') : '-';
+                const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
+                let statusBadge = `<span class="status-badge bg-success">سارية</span>`;
+                if (diffDays < 0) statusBadge = `<span class="status-badge bg-danger">منتهية</span>`;
+                else if (diffDays <= 90) statusBadge = `<span class="status-badge bg-warning">تنتهي قريباً</span>`;
+                tbody.innerHTML += `<tr><td><strong>${empName}</strong></td><td>${empId}</td><td>${empRank}</td><td>${empGov}</td><td>${c.type || 'شهادة غير مسماة'}</td><td>${c.issueDate || '-'}</td><td>${c.expiryDate || '-'}</td><td>${statusBadge}</td></tr>`;
+            });
+        };
+
+        window.exportToExcel = () => {
+            const table = document.getElementById('reportTable');
+            const wb = XLSX.utils.table_to_book(table, { sheet: "التقارير" });
+            XLSX.writeFile(wb, `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.xlsx`);
+        };
+
         // ========== ربط الأزرار ==========
         function bindEventListeners() {
             const addEmpBtn = document.getElementById('addEmpBtn');
@@ -966,7 +1481,7 @@
                     capacity: parseInt(document.getElementById('courseCapacity').value) || 0,
                     assignedIds: assignedIds
                 };
-                if (!editId) data.createdAt = new Date(); // فقط عند الإضافة
+                if (!editId) data.createdAt = new Date();
                 if (!data.type || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول', true);
                 try {
                     let courseId = editId;
@@ -1017,7 +1532,7 @@
                     assignedIds: assignedIds,
                     notes: document.getElementById('eventNotes').value
                 };
-                if (!editId) data.createdAt = serverTimestamp(); // فقط عند الإضافة
+                if (!editId) data.createdAt = serverTimestamp();
                 if (!data.type || !data.title || !data.startDate || !data.endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
                 try {
                     let eventId = editId;
@@ -1081,75 +1596,6 @@
             });
         }
 
-        // ========== التسجيلات ==========
-        function loadRegistrations() {
-            onSnapshot(collection(db, "registrations"), (snapshot) => {
-                allRegistrationsData = [];
-                snapshot.forEach(d => allRegistrationsData.push({ id: d.id, ...d.data() }));
-                renderDashboardStats();
-                if (document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
-            }, (err) => console.error("registrations error:", err));
-        }
-
-        // ========== التقارير ==========
-        function populateReportFilters() {
-            const filterType = document.getElementById('filterCertType');
-            if (!filterType) return;
-            filterType.innerHTML = '<option value="">كل الأنواع</option>';
-            (globalSettings.courseTypes || []).forEach(type => {
-                filterType.innerHTML += `<option value="${type.name}">${type.name}</option>`;
-            });
-        }
-
-        window.applyFilters = () => {
-            const filterType = document.getElementById('filterCertType').value;
-            const filterStatus = document.getElementById('filterCertStatus').value;
-            const searchTerm = document.getElementById('filterSearch').value.toLowerCase();
-            const tbody = document.getElementById('reportTableBody');
-            tbody.innerHTML = '';
-            const today = new Date();
-            let filteredData = allCertificatesData;
-            if (filterType) filteredData = filteredData.filter(c => c.type === filterType);
-            if (filterStatus) filteredData = filteredData.filter(c => {
-                const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
-                if (filterStatus === 'valid') return diffDays > 90;
-                if (filterStatus === 'warning') return diffDays >= 0 && diffDays <= 90;
-                if (filterStatus === 'expired') return diffDays < 0;
-                return true;
-            });
-            if (searchTerm) filteredData = filteredData.filter(c => {
-                const emp = allUsersDict[c.userId] || { fullName: '', employeeId: '' };
-                return (emp.fullName && emp.fullName.toLowerCase().includes(searchTerm)) || (emp.employeeId && emp.employeeId.includes(searchTerm));
-            });
-            if (filteredData.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
-                return;
-            }
-            filteredData.forEach(c => {
-                const emp = allUsersDict[c.userId];
-                const empName = emp ? emp.fullName : 'مسعف محذوف أو غير مسجل';
-                const empId = emp ? emp.employeeId : '-';
-                const empRank = emp ? emp.rank : '-';
-                const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
-                let statusBadge = `<span class="status-badge bg-success">سارية</span>`;
-                if (diffDays < 0) statusBadge = `<span class="status-badge bg-danger">منتهية</span>`;
-                else if (diffDays <= 90) statusBadge = `<span class="status-badge bg-warning">تنتهي قريباً</span>`;
-                tbody.innerHTML += `<tr><td><strong>${empName}</strong></td><td>${empId}</td><td>${empRank}</td><td>${c.type || 'شهادة غير مسماة'}</td><td>${c.issueDate || '-'}</td><td>${c.expiryDate || '-'}</td><td>${statusBadge}</td></tr>`;
-            });
-        };
-
-        window.exportToExcel = () => {
-            const table = document.getElementById('reportTable');
-            const wb = XLSX.utils.table_to_book(table, { sheet: "التقارير" });
-            XLSX.writeFile(wb, `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.xlsx`);
-        };
-
-        window.exportToPDF = () => {
-            const element = document.getElementById('reportTableContainer');
-            const opt = { margin: 10, filename: `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } };
-            html2pdf().set(opt).from(element).save();
-        };
-
         // ========== التشغيل النهائي ==========
         try {
             bindEventListeners();
@@ -1163,6 +1609,15 @@
         } catch (err) {
             console.error("❌ Initialization error:", err);
             alert("حدث خطأ أثناء تحميل الصفحة: " + err.message);
+        }
+
+        function loadRegistrations() {
+            onSnapshot(collection(db, "registrations"), (snapshot) => {
+                allRegistrationsData = [];
+                snapshot.forEach(d => allRegistrationsData.push({ id: d.id, ...d.data() }));
+                renderDashboardStats();
+                if (document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
+            }, (err) => console.error("registrations error:", err));
         }
     </script>
 </body>
