@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة المشرف - نظام التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -47,7 +46,6 @@
         tr:hover { background-color: #f9fbf9; }
         .btn-sm { padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; font-size: 13px; margin-right: 5px; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px;}
         .btn-edit { background: #e3f2fd; color: #1565c0; }
-        .btn-qr { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;}
         .btn-profile { background: var(--primary-green); color: white; }
         .btn-view { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
         .btn-copy { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px;}
@@ -75,7 +73,6 @@
         .cert-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid #eee; border-radius: 8px; border-right: 4px solid var(--success); background:#fff; }
         .cert-item.expired { border-right-color: var(--danger); }
         .cert-item.warning { border-right-color: var(--warning); }
-        #qrcode { display: flex; justify-content: center; margin: 20px 0; }
         
         .attendance-list { display: flex; flex-direction: column; gap: 10px; }
         .attendance-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
@@ -440,15 +437,6 @@
         </div>
     </main>
 
-    <div class="modal-overlay" id="qrModal">
-        <div class="modal-content" style="max-width: 350px; text-align:center;">
-            <div class="modal-header"><h3>بطاقة المسعف</h3><button class="close-btn" onclick="document.getElementById('qrModal').style.display='none'">×</button></div>
-            <h4 id="qrEmployeeName" style="color: var(--primary-green); margin-bottom: 10px;"></h4>
-            <div id="qrcode"></div>
-            <button class="btn-primary" onclick="document.getElementById('qrModal').style.display='none'">إغلاق</button>
-        </div>
-    </div>
-
     <div class="modal-overlay" id="profileModal">
         <div class="modal-content">
             <div class="modal-header"><h3>ملف المسعف التدريبي</h3><button class="close-btn" onclick="document.getElementById('profileModal').style.display='none'">×</button></div>
@@ -457,7 +445,7 @@
             <div class="cert-list" id="profileCertsList"></div>
             
             <div style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 20px;">
-                <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة جديدة</h4>
+                <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة جديدة / تجديد</h4>
                 <form id="addCertForm">
                     <input type="hidden" id="certEmpDocId">
                     <div class="form-grid">
@@ -596,7 +584,7 @@
                         logoUrl: 'logo.png', stampUrl: ''
                     };
                 }
-                // ضمان وجود الحقول حتى لا ينهار الكود
+                // ضمان وجود الحقول
                 if (!globalSettings.eventTypes) globalSettings.eventTypes = ['مؤتمر','ورشة عمل','ندوة','اجتماع'];
                 if (!globalSettings.governorates) globalSettings.governorates = ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'];
                 
@@ -1161,7 +1149,6 @@
                     <td>
                         <button class="btn-sm btn-profile" onclick='openProfile("${u.id}")'>الملف</button>
                         <button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>
-                        <button class="btn-sm btn-qr" onclick='showQRCode("${u.id}")'>باركود</button>
                     </td>
                 </tr>`;
             });
@@ -1185,16 +1172,6 @@
             document.getElementById('editEmpStatus').value = emp.status || 'active';
             document.getElementById('editEmployeeCard').style.display = 'block';
             window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        window.showQRCode = (docId) => {
-            const emp = allUsersDict[docId];
-            if (!emp) return;
-            document.getElementById('qrEmployeeName').innerText = `${emp.rank || ''} / ${emp.fullName || ''}`;
-            const qrContainer = document.getElementById('qrcode');
-            qrContainer.innerHTML = '';
-            new QRCode(qrContainer, { text: `كود الدخول: ${emp.accessCode}\nالرقم: ${emp.employeeId}`, width: 200, height: 200, colorDark: "#3b4d3a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
-            document.getElementById('qrModal').style.display = 'flex';
         };
 
         window.openProfile = (docId) => {
@@ -1296,23 +1273,12 @@
                 </html>`;
 
             const iframe = document.createElement('iframe');
-            iframe.style.position = 'fixed';
-            iframe.style.right = '0';
-            iframe.style.bottom = '0';
-            iframe.style.width = '0';
-            iframe.style.height = '0';
-            iframe.style.border = '0';
+            iframe.style.position = 'fixed'; iframe.style.right = '0'; iframe.style.bottom = '0'; iframe.style.width = '0'; iframe.style.height = '0'; iframe.style.border = '0';
             document.body.appendChild(iframe);
-
-            const doc = iframe.contentWindow.document;
-            doc.open();
-            doc.write(printHTML);
-            doc.close();
-
+            const doc = iframe.contentWindow.document; doc.open(); doc.write(printHTML); doc.close();
             iframe.onload = () => {
                 setTimeout(() => {
-                    iframe.contentWindow.focus();
-                    iframe.contentWindow.print();
+                    iframe.contentWindow.focus(); iframe.contentWindow.print();
                     setTimeout(() => { document.body.removeChild(iframe); }, 2000);
                 }, 500);
             };
@@ -1322,53 +1288,14 @@
         window.exportToPDF = async (containerId, filename) => {
             const element = document.getElementById(containerId);
             if (!element) return showToast('لا يوجد محتوى للتصدير', true);
-            
-            const logoUrl = globalSettings.logoUrl || 'logo.png';
-            const stampUrl = globalSettings.stampUrl || logoUrl;
-            
-            await new Promise((resolve) => {
-                const img1 = new Image(); img1.crossOrigin = 'anonymous'; img1.onload = img1.onerror = resolve; img1.src = logoUrl;
-                setTimeout(resolve, 2000);
-            });
-            
-            const clone = element.cloneNode(true);
-            clone.querySelectorAll('button, .filters-grid, .search-bar').forEach(b => b.remove());
-            
-            const headerHTML = `
-                <div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;">
-                    <img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'">
-                    <div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div>
-                    <div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف</div>
-                    <div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}</div>
-                    <div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;">
-                        <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
-                        <span>طُبع بواسطة: ${currentUserName}</span>
-                    </div>
-                </div>`;
-            
-            const footerHTML = `
-                <div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #999; font-size:10px; color:#555;">
-                    <img src="${stampUrl}" style="height:60px; margin-bottom:4px;" onerror="this.style.display='none'"><br>
-                    تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف<br>
-                    تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}
-                </div>`;
-            
-            const wrapper = document.createElement('div');
-            wrapper.style.background = 'white';
-            wrapper.style.padding = '15px';
-            wrapper.style.width = '100%';
-            wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
-            
-            const opt = {
-                margin: [8, 8, 8, 8],
-                filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, allowTaint: true },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
-                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-            };
-            html2pdf().set(opt).from(wrapper).save();
-            showToast('تم تصدير PDF');
+            const logoUrl = globalSettings.logoUrl || 'logo.png'; const stampUrl = globalSettings.stampUrl || logoUrl;
+            await new Promise((resolve) => { const img1 = new Image(); img1.crossOrigin = 'anonymous'; img1.onload = img1.onerror = resolve; img1.src = logoUrl; setTimeout(resolve, 2000); });
+            const clone = element.cloneNode(true); clone.querySelectorAll('button, .filters-grid, .search-bar').forEach(b => b.remove());
+            const headerHTML = `<div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;"><img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'"><div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div><div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف</div><div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}</div><div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;"><span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span><span>طُبع بواسطة: ${currentUserName}</span></div></div>`;
+            const footerHTML = `<div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #999; font-size:10px; color:#555;"><img src="${stampUrl}" style="height:60px; margin-bottom:4px;" onerror="this.style.display='none'"><br>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف<br>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>`;
+            const wrapper = document.createElement('div'); wrapper.style.background = 'white'; wrapper.style.padding = '15px'; wrapper.style.width = '100%'; wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
+            const opt = { margin: [8, 8, 8, 8], filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, allowTaint: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }, pagebreak: { mode: ['avoid-all', 'css', 'legacy'] } };
+            html2pdf().set(opt).from(wrapper).save(); showToast('تم تصدير PDF');
         };
 
         // ========== التقارير العادية ==========
@@ -1576,20 +1503,44 @@
             if (certIssueDate) certIssueDate.addEventListener('input', calculateExpiry);
             if (certDuration) certDuration.addEventListener('input', calculateExpiry);
 
+            // منع التكرار والتجديد التلقائي
             const addCertForm = document.getElementById('addCertForm');
             if (addCertForm) addCertForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const docId = document.getElementById('certEmpDocId').value;
+                const certType = document.getElementById('certType').value;
+                const issueDate = document.getElementById('certIssueDate').value;
+                const expiryDate = document.getElementById('certExpiryDate').value;
+                const duration = parseInt(document.getElementById('certDuration').value);
+
+                const existingCert = allCertificatesData.find(c => c.userId === docId && c.type === certType);
+                const today = new Date();
+                
                 try {
-                    await addDoc(collection(db, "certificates"), {
-                        userId: docId,
-                        type: document.getElementById('certType').value,
-                        issueDate: document.getElementById('certIssueDate').value,
-                        expiryDate: document.getElementById('certExpiryDate').value,
-                        durationMonths: parseInt(document.getElementById('certDuration').value),
-                        createdAt: serverTimestamp()
-                    });
-                    showToast('تم إضافة الشهادة!');
+                    if (existingCert) {
+                        const isExpired = new Date(existingCert.expiryDate) < today;
+                        if (!isExpired) {
+                            return showToast(`الشهادة ${certType} موجودة وسارية (تنتهي في ${existingCert.expiryDate}). لتجديدها، يرجى الانتظار حتى انتهائها.`, true);
+                        } else {
+                            await updateDoc(doc(db, "certificates", existingCert.id), {
+                                issueDate: issueDate,
+                                expiryDate: expiryDate,
+                                durationMonths: duration,
+                                renewedAt: serverTimestamp()
+                            });
+                            showToast(`تم تجديد الشهادة ${certType} بنجاح! (الانتهاء الجديد: ${expiryDate})`);
+                        }
+                    } else {
+                        await addDoc(collection(db, "certificates"), {
+                            userId: docId,
+                            type: certType,
+                            issueDate: issueDate,
+                            expiryDate: expiryDate,
+                            durationMonths: duration,
+                            createdAt: serverTimestamp()
+                        });
+                        showToast(`تم إضافة شهادة ${certType} بنجاح!`);
+                    }
                     document.getElementById('addCertForm').reset();
                     document.getElementById('certExpiryDate').value = '';
                 } catch (error) { showToast('خطأ: ' + error.message, true); }
