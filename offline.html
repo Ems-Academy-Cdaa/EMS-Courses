@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لا يوجد اتصال - نظام إدارة التدريب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #3b4d3a 0%, #2c3e50 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .offline-box {
+            background: white;
+            color: #2c3e50;
+            padding: 40px 30px;
+            border-radius: 20px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            border-top: 8px solid #c5a059;
+        }
+        .offline-box img { height: 100px; margin-bottom: 20px; object-fit: contain; }
+        .offline-box h1 { color: #3b4d3a; font-size: 26px; margin-bottom: 15px; font-weight: 800; }
+        .offline-box p { color: #555; font-size: 16px; line-height: 1.7; margin-bottom: 25px; }
+        .icon { font-size: 70px; margin-bottom: 15px; }
+        .btn-retry {
+            background: #3b4d3a;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+        .btn-retry:hover { background: #2a3a2a; transform: translateY(-2px); }
+        .note { margin-top: 20px; font-size: 13px; color: #888; border-top: 1px dashed #ddd; padding-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="offline-box">
+        <div class="icon">📡</div>
+        <img src="logo.png" alt="الشعار" onerror="this.style.display='none'">
+        <h1>لا يوجد اتصال بالإنترنت</h1>
+        <p>
+            يبدو أن جهازك غير متصل بالشبكة حالياً.<br>
+            نظام إدارة التدريب يحتاج اتصالاً بالإنترنت لجلب البيانات من الخادم.
+        </p>
+        <button class="btn-retry" onclick="window.location.reload()">🔄 إعادة المحاولة</button>
+        <div class="note">💡 تأكد من تشغيل الواي فاي أو بيانات الجوال ثم أعد المحاولة</div>
+    </div>
+    <script>
+        window.addEventListener('online', () => { window.location.reload(); });
+    </script>
+</body>
+</html>
