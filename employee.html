@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>بوابة المسعف - نظام التدريب</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- ===== PWA Meta Tags ===== -->
+    <meta name="theme-color" content="#3b4d3a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="نظام التدريب">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
     <style>
         :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #f4f6f5; --text-dark: #2c3e50; --danger: #d32f2f; --success: #2e7d32; --warning: #ef6c00; --info: #17a2b8; --purple: #6f42c1;}
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,7 +46,6 @@
         
         .section-title { color: var(--primary-green); font-size: 22px; margin-bottom: 15px; border-bottom: 2px solid var(--primary-gold); display: inline-block; padding-bottom: 5px; }
 
-        /* ================= تصميم بطاقات الشهادات الاحترافية ================= */
         .certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px; }
         .cert-card { border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.08); border: 1px solid #eaeaea; background: white; position: relative; transition: transform 0.2s;}
         .cert-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.12);}
@@ -58,7 +69,6 @@
         .btn-view-cert { display: block; text-align: center; margin-top: 12px; background: #f4f6f5; color: var(--primary-green); padding: 10px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: 0.3s; border: 1px solid #ddd;}
         .btn-view-cert:hover { background: var(--primary-green); color: white; }
 
-        /* ألوان البطاقات حسب النوع */
         .cert-bls .cert-header { background: linear-gradient(135deg, #0077be, #005a9c); }
         .cert-bls .cert-course-name { color: #0077be; }
         .cert-acls .cert-header { background: linear-gradient(135deg, #b22222, #8b0000); }
@@ -72,7 +82,6 @@
         .cert-default .cert-header { background: linear-gradient(135deg, var(--primary-green), #2c3e2a); }
         .cert-default .cert-course-name { color: var(--primary-green); }
 
-        /* ================= تصميم التكليفات ================= */
         .assignment-list { display: flex; flex-direction: column; gap: 20px; }
         .assign-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-right: 6px solid var(--primary-gold); }
         .assign-card.pending { border-right-color: var(--info); background: #f0f8ff; }
@@ -98,6 +107,27 @@
         
         #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary-green); color: white; padding: 15px 30px; border-radius: 50px; font-weight: 700; opacity: 0; transition: all 0.4s; z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.3);}
         #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* ===== زر تثبيت PWA ===== */
+        #installPwaBtn {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: #3b4d3a;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+        #installPwaBtn:hover { background: #2a3a2a; transform: translateY(-2px); }
         
         @media (max-width: 600px) { 
             .assign-details { grid-template-columns: 1fr; } 
@@ -121,7 +151,6 @@
         <div id="loadingScreen" style="text-align: center; padding: 50px; font-size: 18px; font-weight: bold; color: var(--primary-green);">جاري التحقق من بياناتك... ⏳</div>
         
         <div id="mainInterface">
-            <!-- بطاقة الترحيب -->
             <div class="welcome-card">
                 <div>
                     <h2>مرحباً، <span id="displayName"></span></h2>
@@ -131,11 +160,9 @@
                 <div class="welcome-icon">👨‍⚕️</div>
             </div>
 
-            <!-- قسم الشهادات -->
             <h3 class="section-title">🎖️ تصاريحي وشهاداتي</h3>
             <div class="certs-grid" id="certsContainer"></div>
 
-            <!-- التبويبات -->
             <div class="tabs">
                 <button class="tab-btn active" onclick="switchTab('newAssignments', this)">
                     📥 التكليفات الجديدة
@@ -144,12 +171,10 @@
                 <button class="tab-btn" onclick="switchTab('historyAssignments', this)">📁 سجل التكليفات</button>
             </div>
 
-            <!-- التكليفات الجديدة -->
             <div id="newAssignments" class="tab-content" style="display:block;">
                 <div class="assignment-list" id="newAssignmentsContainer"></div>
             </div>
             
-            <!-- سجل التكليفات -->
             <div id="historyAssignments" class="tab-content" style="display:none;">
                 <div class="assignment-list" id="historyAssignmentsContainer"></div>
             </div>
@@ -157,6 +182,9 @@
     </div>
 
     <div id="toast"></div>
+
+    <!-- زر تثبيت PWA -->
+    <button id="installPwaBtn">📲 تثبيت التطبيق</button>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -182,9 +210,7 @@
             document.getElementById(tabId).style.display = 'block'; element.classList.add('active'); 
         };
 
-        // ================ التحقق من الهوية ================
         async function checkAuth() {
-            // استخدام userId الجديد من نظامنا الموحد
             const empId = localStorage.getItem('userId') || localStorage.getItem('employeeId'); 
             if (!empId) { window.location.href = 'index.html'; return; }
             
@@ -220,7 +246,6 @@
         
         document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.clear(); window.location.href = 'index.html'; });
 
-        // ================ 1. عرض الشهادات كبطاقات احترافية ================
         function loadCertificates() {
             onSnapshot(query(collection(db, "certificates"), where("userId", "==", currentUser.id)), (snapshot) => {
                 const container = document.getElementById('certsContainer'); 
@@ -240,7 +265,6 @@
                     if (diffDays < 0) { statusClass = 'status-expired'; statusText = `منتهية منذ ${Math.abs(diffDays)} يوم`; }
                     else if (diffDays <= 90) { statusClass = 'status-warning'; statusText = `تنتهي قريباً (${diffDays} يوم)`; }
                     
-                    // تحديد كلاس البطاقة والجهة المانحة حسب النوع
                     let cardClass = 'cert-default'; let providerName = 'Training Center';
                     const type = cert.type.toUpperCase();
                     
@@ -283,7 +307,6 @@
             });
         }
 
-        // ================ 2. تحميل الدورات والمؤتمرات ================
         async function loadAllCoursesAndEvents() {
             const coursesSnap = await getDocs(collection(db, "courses"));
             coursesSnap.forEach(d => { allCourses[d.id] = d.data(); });
@@ -292,7 +315,6 @@
             eventsSnap.forEach(d => { allEvents[d.id] = d.data(); });
         }
 
-        // ================ 3. تحميل التكليفات الخاصة بالمسعف ================
         function loadMyAssignments() {
             onSnapshot(query(collection(db, "assignments"), where("employeeId", "==", currentUser.employeeId || currentUser.id)), (snapshot) => {
                 allMyAssignments = [];
@@ -313,7 +335,7 @@
 
             allMyAssignments.forEach(assign => {
                 const itemData = assign.itemType === 'course' ? allCourses[assign.itemId] : allEvents[assign.itemId];
-                if (!itemData) return; // إذا تم حذف الدورة أو المؤتمر
+                if (!itemData) return;
 
                 const isPending = assign.status === 'pending';
                 const typeBadge = assign.itemType === 'course' 
@@ -364,7 +386,6 @@
                 historyContainer.innerHTML = '<div class="empty-state"><h3>سجلك فارغ</h3><p>لم يتم تكليفك بأي دورات أو مؤتمرات سابقة.</p></div>';
             }
 
-            // تحديث عداد الإشعارات
             if (pendingCount > 0) {
                 badge.innerText = pendingCount;
                 badge.style.display = 'inline-block';
@@ -373,7 +394,6 @@
             }
         }
 
-        // ================ 4. استلام التكليف ================
         window.receiveAssignment = async (assignId) => {
             if (!confirm('هل أنت متأكد من استلام هذا التكليف؟ سيتم إشعار الإدارة بذلك.')) return;
             try {
@@ -386,6 +406,54 @@
                 showToast('خطأ: ' + error.message, true);
             }
         };
+
+        // ===== PWA: Service Worker Registration =====
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => {
+                        console.log('✅ SW registered:', reg.scope);
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    if (confirm('🎉 يوجد تحديث جديد للنظام. هل تريد تحديث الصفحة الآن؟')) {
+                                        newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                        window.location.reload();
+                                    }
+                                }
+                            });
+                        });
+                    })
+                    .catch((err) => console.warn('⚠️ SW failed:', err));
+            });
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) { refreshing = true; window.location.reload(); }
+            });
+        }
+
+        // ===== PWA: Install Button =====
+        let deferredPrompt;
+        const installBtn = document.getElementById('installPwaBtn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installBtn) installBtn.style.display = 'block';
+        });
+        if (installBtn) {
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBtn.style.display = 'none';
+            });
+        }
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA installed');
+            if (installBtn) installBtn.style.display = 'none';
+        });
     </script>
 </body>
 </html>
