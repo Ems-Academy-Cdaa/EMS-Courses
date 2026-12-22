@@ -9,6 +9,17 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
+    <!-- ===== PWA Meta Tags ===== -->
+    <meta name="theme-color" content="#3b4d3a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="نظام التدريب">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
     <style>
         :root { --primary-green: #3b4d3a; --primary-gold: #c5a059; --bg-color: #f4f6f5; --card-bg: #ffffff; --text-dark: #2c3e50; --danger: #d32f2f; --success: #2e7d32; --warning: #ef6c00; --info: #17a2b8; --purple: #6f42c1; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -101,9 +112,29 @@
         .participant-item .info strong { color: var(--primary-green); }
         .selected-count-badge { display: inline-block; background: #1565c0; color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-right: 10px; }
 
-        /* ===== ✅ شريط معلومات للمشرف المحلي (للقراءة فقط) ===== */
         .readonly-banner { background: linear-gradient(135deg, #fff8e1, #ffecb3); border: 2px solid var(--primary-gold); color: #5d4037; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 15px; }
         .readonly-banner .icon { font-size: 24px; }
+
+        /* ===== زر تثبيت PWA ===== */
+        #installPwaBtn {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: #3b4d3a;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+        #installPwaBtn:hover { background: #2a3a2a; transform: translateY(-2px); }
 
         @media print {
             @page { margin: 10mm; size: A4 landscape; }
@@ -135,7 +166,7 @@
     </style>
 </head>
 <body>
-<!-- ===== SUPERVISOR V3 — مشرف المحافظة للقراءة فقط ===== -->
+<!-- ===== SUPERVISOR V3 — مشرف المحافظة للقراءة فقط + PWA ===== -->
 
     <div class="mobile-navbar">
         <div style="display:flex; align-items:center; gap:10px;"><img src="logo.png" style="height:40px; background:white; border-radius:5px; padding:2px;" onerror="this.style.display='none'"><strong>المشرف</strong></div>
@@ -182,7 +213,6 @@
         <div id="courses" class="tab-content">
             <div class="page-header"><h1 class="page-title">الدورات</h1></div>
             
-            <!-- ===== ✅ نموذج إضافة/تعديل دورة — يظهر فقط للمشرف العام ===== -->
             <div class="card" id="courseFormCard">
                 <h3>إضافة / تعديل دورة</h3>
                 <input type="hidden" id="editCourseId">
@@ -221,7 +251,6 @@
         <div id="events" class="tab-content">
             <div class="page-header"><h1 class="page-title">المؤتمرات والورش</h1></div>
             
-            <!-- ===== ✅ نموذج إضافة/تعديل نشاط — يظهر فقط للمشرف العام ===== -->
             <div class="card" id="eventFormCard">
                 <h3 id="eventFormTitle">إضافة مؤتمر / ورشة جديدة</h3>
                 <input type="hidden" id="editEventId">
@@ -267,7 +296,6 @@
         <div id="employees" class="tab-content">
             <div class="page-header"><h1 class="page-title">المسعفون</h1></div>
             
-            <!-- ===== ✅ نموذج إضافة مسعف — يظهر فقط للمشرف العام ===== -->
             <div class="card" id="addEmployeeCard">
                 <h3>إضافة مسعف جديد للنظام</h3>
                 <div class="form-grid">
@@ -289,7 +317,6 @@
                 <button class="btn-primary" id="addEmpBtn">إنشاء الحساب وإعطاء الكود</button>
             </div>
 
-            <!-- ===== ✅ نموذج تعديل المسعف — يظهر فقط للمشرف العام ===== -->
             <div class="card" id="editEmployeeCard" style="display: none;">
                 <h3>تعديل بيانات المسعف</h3>
                 <input type="hidden" id="editEmpDocId">
@@ -366,7 +393,6 @@
         <div id="eventsReports" class="tab-content">
             <div class="page-header"><h1 class="page-title">تقارير المؤتمرات والورش</h1></div>
 
-            <!-- ===== ✅ نموذج إضافة نشاط سابق — يظهر فقط للمشرف العام ===== -->
             <div class="card" id="histEventFormCard">
                 <h3>📜 إضافة نشاط سابق (كشف قديم)</h3>
                 <p style="font-size: 13px; color: #666; margin-bottom: 15px;">يُستخدم لإدخال الكشوفات القديمة. اختر المشاركين من القائمة أدناه.</p>
@@ -449,7 +475,6 @@
             <h4 style="color: var(--primary-green); margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">سجل الشهادات والتصاريح</h4>
             <div class="cert-list" id="profileCertsList"></div>
             
-            <!-- ===== ✅ نموذج إضافة شهادة — يظهر فقط للمشرف العام ===== -->
             <div id="addCertSection" style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 20px;">
                 <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة جديدة / تجديد</h4>
                 <form id="addCertForm">
@@ -494,6 +519,9 @@
     </div>
 
     <div id="toast"></div>
+
+    <!-- زر تثبيت PWA -->
+    <button id="installPwaBtn">📲 تثبيت التطبيق</button>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -549,13 +577,11 @@
             if (tabId === 'eventsReports') { if (!isGovSupervisor) renderHistParticipantsList(''); applyEventsFilters(); }
         };
 
-        // ========== التحقق من الجلسة والصلاحية ==========
         const userId = localStorage.getItem('userId');
         const userRole = localStorage.getItem('userRole');
         const userFullName = localStorage.getItem('userFullName');
         const managedGovernorate = localStorage.getItem('managedGovernorate') || '';
 
-        // ✅ هل هذا مشرف محافظة؟ (للقراءة والعرض فقط)
         const isGovSupervisor = (userRole === 'governorate_supervisor');
 
         if (!userId || (userRole !== 'supervisor' && userRole !== 'governorate_supervisor' && userRole !== 'admin')) {
@@ -580,7 +606,6 @@
             }
         }
 
-        // ========== دوال النطاق ==========
         function isUserIdInScope(empId) {
             if (!isGovSupervisor) return true;
             const emp = allUsersDict[empId];
@@ -606,7 +631,6 @@
             window.location.href = 'index.html';
         });
 
-        // ========== الإعدادات ==========
         function loadSettingsFromDB() {
             onSnapshot(doc(db, "settings", "systemConfig"), (docSnap) => {
                 if (docSnap.exists()) {
@@ -681,11 +705,9 @@
             if (filterCertGov) { filterCertGov.innerHTML = '<option value="">الكل</option>'; (globalSettings.governorates || []).forEach(g => filterCertGov.innerHTML += `<option value="${g}">${g}</option>`); }
         }
 
-        // ========== ✅ تقييد الواجهة للمشرف المحلي (للقراءة فقط) ==========
         function applyScopeRestrictions() {
             if (!isGovSupervisor) return;
             
-            // 1) إخفاء نماذج الإضافة/التعديل
             const formsToHide = [
                 'courseFormCard', 'eventFormCard', 'addEmployeeCard', 
                 'editEmployeeCard', 'histEventFormCard', 'addCertSection'
@@ -695,25 +717,22 @@
                 if (el) el.style.display = 'none';
             });
 
-            // 2) إخفاء زر "+ إضافة مسعف"
             const addToggleBtn = document.getElementById('addEmpToggleBtn');
             if (addToggleBtn) addToggleBtn.style.display = 'none';
 
-            // 3) إضافة شريط معلومات في كل تبويب
             const tabsToBanner = ['courses', 'events', 'employees', 'eventsReports'];
             tabsToBanner.forEach(tabId => {
                 const tab = document.getElementById(tabId);
                 if (!tab) return;
                 const header = tab.querySelector('.page-header');
                 if (!header) return;
-                if (header.querySelector('.readonly-banner')) return; // لا تكرر
+                if (header.querySelector('.readonly-banner')) return;
                 const banner = document.createElement('div');
                 banner.className = 'readonly-banner';
                 banner.innerHTML = `<span class="icon">🔒</span><span>وضع المتابعة: يمكنك عرض البيانات والطباعة والتصدير فقط. لا يمكن إضافة أو تعديل أي بيانات.</span>`;
                 header.after(banner);
             });
 
-            // 4) تثبيت حقل المحافظة في التقارير
             const filterCertGov = document.getElementById('filterCertGov');
             if (filterCertGov) {
                 filterCertGov.innerHTML = `<option value="${managedGovernorate}">${managedGovernorate}</option>`;
@@ -721,7 +740,6 @@
                 filterCertGov.disabled = true;
             }
 
-            // 5) تغيير عنوان تبويب المؤتمرات
             const eventsTitle = document.querySelector('#events .page-title');
             if (eventsTitle) eventsTitle.innerText = 'المؤتمرات والورش';
             const coursesTitle = document.querySelector('#courses .page-title');
@@ -730,7 +748,6 @@
             if (empTitle) empTitle.innerText = 'المسعفون';
         }
 
-        // ========== المستخدمون والشهادات ==========
         function loadUsersAndCerts() {
             let usersQuery;
             if (isGovSupervisor) {
@@ -761,7 +778,6 @@
             }, (err) => console.error("certs error:", err));
         }
 
-        // ========== لوحة المعلومات ==========
         function renderDashboardStats() {
             let employeesOnly = filterEmployeesInScope();
             const set = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
@@ -796,7 +812,6 @@
             });
         }
 
-        // ========== التكليفات ==========
         function loadAssignments() {
             onSnapshot(collection(db, "assignments"), (snapshot) => {
                 allAssignmentsData = [];
@@ -888,7 +903,6 @@
             document.getElementById('attendanceModal').style.display = 'flex';
         };
 
-        // ========== المشاركون (للنشاط السابق) ==========
         window.renderHistParticipantsList = (filterText) => {
             const box = document.getElementById('histParticipantsBox');
             if (!box) return;
@@ -966,7 +980,6 @@
             } catch (e) { showToast('خطأ: ' + e.message, true); }
         };
 
-        // ========== الدورات ==========
         function loadCourses() {
             onSnapshot(query(collection(db, "courses"), orderBy("createdAt", "desc")), (snapshot) => {
                 allCoursesData = [];
@@ -1002,7 +1015,6 @@
                     a.itemId === d.id && a.itemType === 'course' && a.status === 'received' &&
                     (!isGovSupervisor || isUserIdInScope(a.employeeId))
                 ).length;
-                // ✅ إخفاء زر التعديل لمشرف المحافظة
                 const editBtn = isGovSupervisor 
                     ? '' 
                     : `<button class="btn-sm btn-edit" onclick='editCourse("${d.id}")'>تعديل</button>`;
@@ -1055,7 +1067,6 @@
             document.getElementById('cancelCourseBtn').style.display = 'none';
         };
 
-        // ========== المؤتمرات ==========
         function loadEvents() {
             onSnapshot(query(collection(db, "events"), orderBy("createdAt", "desc")), (snapshot) => {
                 allEventsData = [];
@@ -1094,7 +1105,6 @@
                     (!isGovSupervisor || isUserIdInScope(a.employeeId))
                 ).length;
                 const isHistorical = ev.isHistorical ? '<span class="historical-badge">📜 سابق</span>' : '';
-                // ✅ إخفاء زر التعديل لمشرف المحافظة
                 const editBtn = isGovSupervisor 
                     ? '' 
                     : `<button class="btn-sm btn-edit" onclick="editEvent('${ev.id}')">تعديل</button>`;
@@ -1169,7 +1179,6 @@
             XLSX.writeFile(wb, `المؤتمرات_والورش_${new Date().toISOString().split('T')[0]}.xlsx`);
         };
 
-        // ========== تقارير المؤتمرات ==========
         window.applyEventsFilters = () => {
             const type = document.getElementById('filterEventType').value;
             const fromDate = document.getElementById('filterEventFromDate').value;
@@ -1276,7 +1285,6 @@
             showToast('تم تصدير الملف بنجاح');
         };
 
-        // ========== المسعفون ==========
         function renderEmployeesTable(dataArray) {
             const tbody = document.getElementById('employeesTableBody');
             if (!tbody) return;
@@ -1286,7 +1294,6 @@
                 return;
             }
             dataArray.forEach((u) => {
-                // ✅ إخفاء أزرار التعديل لمشرف المحافظة — فقط "الملف" (عرض)
                 const editBtn = isGovSupervisor 
                     ? '' 
                     : `<button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>`;
@@ -1365,7 +1372,6 @@
             }
         }
 
-        // ========== الطباعة ==========
         window.printReport = (reportTitle) => {
             let sourceId = 'printArea';
             if (document.getElementById('eventsReports').classList.contains('active')) sourceId = 'printAreaEvents';
@@ -1452,7 +1458,6 @@
             html2pdf().set(opt).from(wrapper).save(); showToast('تم تصدير PDF');
         };
 
-        // ========== التقارير ==========
         function populateReportFilters() {
             const filterType = document.getElementById('filterCertType');
             if (!filterType) return;
@@ -1517,7 +1522,6 @@
             XLSX.writeFile(wb, `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.xlsx`);
         };
 
-        // ========== ربط الأزرار ==========
         function bindEventListeners() {
             const addEmpBtn = document.getElementById('addEmpBtn');
             if (addEmpBtn) addEmpBtn.addEventListener('click', async () => {
@@ -1723,7 +1727,6 @@
             });
         }
 
-        // ========== التشغيل النهائي ==========
         try {
             bindEventListeners();
             loadSettingsFromDB();
@@ -1732,7 +1735,7 @@
             loadRegistrations();
             loadEvents();
             loadAssignments();
-            console.log("✅ Supervisor V3 initialized (isGovSupervisor=" + isGovSupervisor + ")");
+            console.log("✅ Supervisor V3 + PWA initialized (isGovSupervisor=" + isGovSupervisor + ")");
         } catch (err) {
             console.error("❌ Initialization error:", err);
             alert("حدث خطأ أثناء تحميل الصفحة: " + err.message);
@@ -1746,6 +1749,54 @@
                 if (document.getElementById('courses').classList.contains('active')) renderCoursesTable(allCoursesData);
             }, (err) => console.error("registrations error:", err));
         }
+
+        // ===== PWA: Service Worker Registration =====
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => {
+                        console.log('✅ SW registered:', reg.scope);
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    if (confirm('🎉 يوجد تحديث جديد للنظام. هل تريد تحديث الصفحة الآن؟')) {
+                                        newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                        window.location.reload();
+                                    }
+                                }
+                            });
+                        });
+                    })
+                    .catch((err) => console.warn('⚠️ SW failed:', err));
+            });
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) { refreshing = true; window.location.reload(); }
+            });
+        }
+
+        // ===== PWA: Install Button =====
+        let deferredPrompt;
+        const installBtn = document.getElementById('installPwaBtn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installBtn) installBtn.style.display = 'block';
+        });
+        if (installBtn) {
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBtn.style.display = 'none';
+            });
+        }
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA installed');
+            if (installBtn) installBtn.style.display = 'none';
+        });
     </script>
 </body>
 </html>
