@@ -7,6 +7,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
+    <!-- ===== PWA Meta Tags ===== -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="غرفة العمليات">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
     <style>
         :root { 
             --bg-dark: #0f172a; 
@@ -90,6 +101,30 @@
         .fill-green { background: var(--accent-green); }
         .fill-red { background: var(--accent-red); }
 
+        /* ===== زر تثبيت PWA ===== */
+        #installPwaBtn {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: 0.3s;
+        }
+        #installPwaBtn:hover {
+            background: #d4b06a;
+            transform: translateY(-2px);
+        }
+
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: var(--bg-dark); }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
@@ -168,6 +203,9 @@
         </div>
     </main>
 
+    <!-- زر تثبيت PWA -->
+    <button id="installPwaBtn">📲 تثبيت التطبيق</button>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getFirestore, collection, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
@@ -209,21 +247,17 @@
 
         // المتغيرات العامة
         let allUsers = {}, allCourses = {}, allEvents = {}, allRegistrations = {}, allCertificates = [];
-        let allCourseTypes = []; // 🔑 قائمة الأنواع الرسمية من إعدادات الإدارة
+        let allCourseTypes = [];
         let certsChartInstance = null, coursesChartInstance = null;
 
-        // 🔑 المصدر الرسمي لأنواع الدورات = settings/systemConfig → courseTypes
         function getDynamicCourseTypes() {
             const typesSet = new Set();
-            // 1) الأنواع الرسمية من إعدادات الإدارة (المصدر الأساسي)
             allCourseTypes.forEach(t => { if (t.name) typesSet.add(t.name); });
-            // 2) احتياطاً: أي نوع ظهر في الدورات أو الشهادات ولم يُعرّف في الإعدادات
             Object.values(allCourses).forEach(c => { if (c.type) typesSet.add(c.type); });
             allCertificates.forEach(c => { if (c.type) typesSet.add(c.type); });
             return Array.from(typesSet).sort();
         }
 
-        // 1. تحميل البيانات من Firebase
         onSnapshot(collection(db, "users"), (snapshot) => { 
             allUsers = {}; let empCount = 0;
             snapshot.forEach(docSnap => {
@@ -278,7 +312,6 @@
             updateCertsChart(valid, warning, expired);
         });
 
-        // 🔑 الاستماع لأنواع الدورات الرسمية من إعدادات الإدارة
         onSnapshot(doc(db, "settings", "systemConfig"), (docSnap) => {
             if (docSnap.exists()) {
                 const data = docSnap.data();
@@ -286,12 +319,10 @@
             } else {
                 allCourseTypes = [];
             }
-            // إعادة بناء الجدول والرسم البياني فوراً عند أي تغيير في الأنواع
             renderReadinessTable();
             updateCoursesChart();
         });
 
-        // 2. الرسوم البيانية
         function updateCertsChart(valid, warning, expired) {
             const ctx = document.getElementById('certsChart').getContext('2d');
             if (certsChartInstance) certsChartInstance.destroy();
@@ -312,9 +343,7 @@
         function updateCoursesChart() {
             const ctx = document.getElementById('coursesChart').getContext('2d');
             const coursesByType = {};
-            // نبدأ بقائمة الأنواع الرسمية (حتى لو لم تُسجّل لها دورة بعد)
             allCourseTypes.forEach(t => { if (t.name) coursesByType[t.name] = 0; });
-            // ثم نحسب عدد الدورات لكل نوع
             Object.values(allCourses).forEach(c => { if (c.type) coursesByType[c.type] = (coursesByType[c.type] || 0) + 1; });
             if (coursesChartInstance) coursesChartInstance.destroy();
             coursesChartInstance = new Chart(ctx, {
@@ -334,13 +363,11 @@
             });
         }
 
-        // 3. جدول الجاهزية (ديناميكي بالكامل)
         function renderReadinessTable(filterText = '') {
             const thead = document.getElementById('readinessTableHead');
             const tbody = document.getElementById('readinessTableBody');
             const dynamicTypes = getDynamicCourseTypes();
 
-            // بناء رأس الجدول ديناميكياً
             let headHTML = `<tr>
                 <th>الرقم العسكري</th>
                 <th>الاسم</th>
@@ -400,7 +427,6 @@
         }
         document.getElementById('searchReadiness').addEventListener('input', (e) => renderReadinessTable(e.target.value.trim()));
 
-        // 4. كروت الدورات
         function renderCourses() {
             const grid = document.getElementById('operationsGridCourses'); 
             grid.innerHTML = '';
@@ -433,7 +459,6 @@
             }
         }
 
-        // 5. كروت المؤتمرات والورش
         function renderEvents() {
             const grid = document.getElementById('operationsGridEvents'); 
             grid.innerHTML = '';
@@ -461,6 +486,54 @@
                     </div>`;
             });
         }
+
+        // ===== PWA: Service Worker Registration =====
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => {
+                        console.log('✅ SW registered:', reg.scope);
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    if (confirm('🎉 يوجد تحديث جديد للنظام. هل تريد تحديث الصفحة الآن؟')) {
+                                        newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                        window.location.reload();
+                                    }
+                                }
+                            });
+                        });
+                    })
+                    .catch((err) => console.warn('⚠️ SW failed:', err));
+            });
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) { refreshing = true; window.location.reload(); }
+            });
+        }
+
+        // ===== PWA: Install Button =====
+        let deferredPrompt;
+        const installBtn = document.getElementById('installPwaBtn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installBtn) installBtn.style.display = 'block';
+        });
+        if (installBtn) {
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBtn.style.display = 'none';
+            });
+        }
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA installed');
+            if (installBtn) installBtn.style.display = 'none';
+        });
     </script>
 </body>
 </html>
