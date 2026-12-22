@@ -22,7 +22,6 @@
             -webkit-text-size-adjust: 100%; 
         }
 
-        /* القسم الأيمن: الهوية المؤسسية */
         .brand-section {
             flex: 1;
             background: linear-gradient(135deg, var(--main-color) 0%, var(--main-dark) 100%);
@@ -53,14 +52,12 @@
         .brand-content h1 { font-size: 38px; font-weight: 800; margin-bottom: 15px; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
         .brand-content p { font-size: 18px; color: #f0f0f0; max-width: 500px; line-height: 1.6; }
 
-        /* القسم الأيسر: نموذج تسجيل الدخول */
         .login-section { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; padding: 20px; }
         .login-box { width: 100%; max-width: 420px; padding: 40px 30px; background: white; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); border-top: 8px solid var(--main-color); animation: fadeInUp 1s ease-out; position: relative; z-index: 2; }
         .mobile-logo { display: none; text-align: center; margin-bottom: 20px; }
         .mobile-logo img { height: 90px; background: white; padding: 10px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         .login-box h2 { color: var(--main-dark); font-size: 26px; font-weight: 800; margin-bottom: 30px; text-align: center; }
 
-        /* الحقول */
         .form-group { margin-bottom: 20px; text-align: right; }
         .form-group label { display: block; margin-bottom: 8px; color: #444; font-weight: 700; font-size: 15px; }
         .form-control { width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 12px; font-family: inherit; font-size: 16px; transition: all 0.3s ease; background: #f9f9f9; }
@@ -74,7 +71,6 @@
         .login-form-container { display: none; animation: fadeIn 0.4s ease-in-out; }
         .login-form-container.active { display: block; }
 
-        /* زر الإدارة */
         .admin-toggle { margin-top: 25px; text-align: center; border-top: 1px dashed #ddd; padding-top: 20px; }
         .admin-toggle a { color: #888; font-size: 14px; font-weight: bold; cursor: pointer; text-decoration: none; transition: 0.3s; }
         .admin-toggle a:hover { color: var(--main-dark); }
@@ -95,7 +91,6 @@
 </head>
 <body>
 
-    <!-- القسم الأيمن: الهوية -->
     <div class="brand-section">
         <div class="brand-content">
             <img src="logo.png" alt="شعار الهيئة" onerror="this.src='https://via.placeholder.com/200?text=Logo'">
@@ -104,7 +99,6 @@
         </div>
     </div>
 
-    <!-- القسم الأيسر: الدخول -->
     <div class="login-section">
         <div class="login-box">
             <div class="mobile-logo">
@@ -113,7 +107,6 @@
 
             <h2 id="loginTitle">تسجيل الدخول</h2>
             
-            <!-- نموذج الدخول الموحد (مسعف + مشرف + عمليات) -->
             <div id="form-unified" class="login-form-container active">
                 <div class="form-group">
                     <label>الرقم العسكري</label>
@@ -128,7 +121,6 @@
                 </button>
             </div>
 
-            <!-- نموذج الإدارة (مخفي افتراضياً) -->
             <div id="form-admin" class="login-form-container">
                 <div class="form-group">
                     <label>البريد الإلكتروني للإدارة</label>
@@ -145,7 +137,6 @@
 
             <p id="message"></p>
             
-            <!-- زر التبديل بين الدخول الموحد ودخول الإدارة -->
             <div class="admin-toggle">
                 <a id="toggleModeBtn" onclick="toggleLoginMode()">الدخول كإدارة</a>
             </div>
@@ -160,7 +151,6 @@
         const firebaseConfig = { apiKey: "AIzaSyBbeRrORv5Y4Zhpd889w4uOqrUCF7xj3FE", authDomain: "ems-courses-3f90d.firebaseapp.com", projectId: "ems-courses-3f90d", storageBucket: "ems-courses-3f90d.firebasestorage.app", messagingSenderId: "164619640421", appId: "1:164619640421:web:94342aa932d996e415308c" };
         const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
 
-        // التبديل بين نموذج الدخول الموحد ونموذج الإدارة
         window.toggleLoginMode = () => {
             const unifiedForm = document.getElementById('form-unified');
             const adminForm = document.getElementById('form-admin');
@@ -181,7 +171,6 @@
             document.getElementById('message').innerText = '';
         };
 
-        // دالة الدخول الموحد الذكي
         window.loginUnified = async () => {
             const id = document.getElementById('unifiedIdInput').value.trim();
             const code = document.getElementById('unifiedCodeInput').value.trim();
@@ -200,7 +189,6 @@
             }
 
             try {
-                // البحث في قاعدة البيانات باستخدام الرقم العسكري
                 const docSnap = await getDoc(doc(db, "users", id));
                 if (!docSnap.exists()) throw new Error("الرقم العسكري غير مسجل في النظام.");
                 
@@ -208,20 +196,23 @@
                 if (data.accessCode !== code) throw new Error("كود الدخول غير صحيح.");
                 if (data.status === 'inactive') throw new Error("هذا الحساب موقوف. يرجى مراجعة الإدارة.");
                 
-                // معرفة الدور وتوجيه المستخدم
-                const role = data.role || 'employee'; // افتراضياً مسعف إذا لم يحدد
+                // ===== التوجيه حسب الدور =====
+                const role = data.role || 'employee';
                 
                 let redirectPage = 'employee.html';
                 if (role === 'supervisor') redirectPage = 'supervisor.html';
+                else if (role === 'governorate_supervisor') redirectPage = 'supervisor.html';
                 else if (role === 'operations') redirectPage = 'operations.html';
-                else if (role === 'admin') redirectPage = 'admin.html'; // في حال وجود حساب إدارة بهذه الطريقة
+                else if (role === 'admin') redirectPage = 'admin.html';
 
-                // حفظ الجلسة
+                // ===== حفظ الجلسة =====
                 localStorage.setItem('userId', id);
                 localStorage.setItem('userRole', role);
                 localStorage.setItem('userFullName', data.fullName || '');
                 localStorage.setItem('userRank', data.rank || '');
                 localStorage.setItem('accessCode', code);
+                // حفظ المحافظة المُدارة (فارغة للمشرف العام)
+                localStorage.setItem('managedGovernorate', data.managedGovernorate || '');
 
                 msg.style.color = 'green'; msg.innerText = 'تم التعرف عليك! جاري التحويل...';
                 setTimeout(() => { window.location.href = redirectPage; }, 600);
@@ -234,7 +225,6 @@
             }
         };
 
-        // دالة دخول الإدارة (بالبريد)
         window.loginAdmin = (btnElement) => {
             const email = document.getElementById('adminEmail').value;
             const pass = document.getElementById('adminPassword').value;
@@ -255,6 +245,7 @@
                 localStorage.setItem('userId', userCredential.user.uid);
                 localStorage.setItem('userRole', 'admin');
                 localStorage.setItem('userFullName', 'الإدارة العليا');
+                localStorage.setItem('managedGovernorate', '');
                 msg.style.color = 'green'; msg.innerText = 'تم الدخول بنجاح!';
                 setTimeout(() => { window.location.href = 'admin.html'; }, 500);
             }).catch(() => {
