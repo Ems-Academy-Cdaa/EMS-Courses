@@ -101,6 +101,8 @@
         .participant-item .info strong { color: var(--primary-green); }
         .selected-count-badge { display: inline-block; background: #1565c0; color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-right: 10px; }
 
+        .scope-badge { display: inline-block; background: var(--primary-gold); color: #2c3e50; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-right: 10px; }
+
         @media print {
             @page { margin: 10mm; size: A4 landscape; }
             body > *:not(#printWrapper) { display: none !important; }
@@ -131,6 +133,7 @@
     </style>
 </head>
 <body>
+<!-- ===== SUPERVISOR V2 ===== -->
 
     <div class="mobile-navbar">
         <div style="display:flex; align-items:center; gap:10px;"><img src="logo.png" style="height:40px; background:white; border-radius:5px; padding:2px;" onerror="this.style.display='none'"><strong>المشرف</strong></div>
@@ -138,7 +141,7 @@
     </div>
 
     <aside class="sidebar">
-        <div class="sidebar-header"><img src="logo.png" alt="الشعار" onerror="this.style.display='none'"><h2>لوحة المشرف</h2></div>
+        <div class="sidebar-header"><img src="logo.png" alt="الشعار" onerror="this.style.display='none'"><h2 id="sidebarTitle">لوحة المشرف</h2></div>
         <div class="sidebar-menu">
             <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
             <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
@@ -418,15 +421,8 @@
                         <table id="eventsReportTable">
                             <thead>
                                 <tr>
-                                    <th>النوع</th>
-                                    <th>العنوان</th>
-                                    <th>الفترة</th>
-                                    <th>المكان</th>
-                                    <th>المنظم</th>
-                                    <th>أسماء المكلفين</th>
-                                    <th>عددهم</th>
-                                    <th>تم الاستلام</th>
-                                    <th>لم يستلم</th>
+                                    <th>النوع</th><th>العنوان</th><th>الفترة</th><th>المكان</th><th>المنظم</th>
+                                    <th>أسماء المكلفين</th><th>عددهم</th><th>تم الاستلام</th><th>لم يستلم</th>
                                 </tr>
                             </thead>
                             <tbody id="eventsReportTableBody"><tr><td colspan="9" style="text-align:center;">جاري التحميل...</td></tr></tbody>
@@ -544,20 +540,51 @@
             if (tabId === 'eventsReports') { renderHistParticipantsList(''); applyEventsFilters(); }
         };
 
-        // ========== التحقق من الجلسة ==========
+        // ========== التحقق من الجلسة والصلاحية ==========
         const userId = localStorage.getItem('userId');
         const userRole = localStorage.getItem('userRole');
         const userFullName = localStorage.getItem('userFullName');
+        const managedGovernorate = localStorage.getItem('managedGovernorate') || '';
 
-        if (!userId || (userRole !== 'supervisor' && userRole !== 'admin')) {
+        // هل هذا مشرف محافظة؟ (يرى بيانات محافظته فقط)
+        const isGovSupervisor = (userRole === 'governorate_supervisor');
+
+        if (!userId || (userRole !== 'supervisor' && userRole !== 'governorate_supervisor' && userRole !== 'admin')) {
             alert('يرجى تسجيل الدخول أولاً.');
             window.location.href = 'index.html';
         } else {
             const nameEl = document.getElementById('currentUserName');
-            if (nameEl) nameEl.innerText = userFullName || 'المشرف';
+            if (nameEl) {
+                nameEl.innerText = isGovSupervisor 
+                    ? `${userFullName || 'المشرف'} - ${managedGovernorate}` 
+                    : (userFullName || 'المشرف');
+            }
             currentUserName = userFullName || 'المشرف';
             const codeInput = document.getElementById('newEmpCode');
             if (codeInput) codeInput.value = generateAccessCode();
+            
+            // تعديل عنوان الصفحة والشريط الجانبي للمشرف المحلي
+            if (isGovSupervisor) {
+                const pageTitle = document.querySelector('#dashboard .page-title');
+                if (pageTitle) pageTitle.innerText = `لوحة مشرف محافظة ${managedGovernorate}`;
+                const sidebarTitle = document.getElementById('sidebarTitle');
+                if (sidebarTitle) sidebarTitle.innerText = `مشرف ${managedGovernorate}`;
+            }
+        }
+
+        // ========== دوال النطاق ==========
+        function isUserIdInScope(empId) {
+            if (!isGovSupervisor) return true;
+            const emp = allUsersDict[empId];
+            return emp && emp.governorate === managedGovernorate;
+        }
+
+        function filterEmployeesInScope() {
+            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            if (isGovSupervisor) {
+                return employees.filter(emp => emp.governorate === managedGovernorate);
+            }
+            return employees;
         }
 
         const logoutBtn = document.getElementById('logoutBtn');
@@ -567,10 +594,11 @@
             localStorage.removeItem('userFullName');
             localStorage.removeItem('userRank');
             localStorage.removeItem('accessCode');
+            localStorage.removeItem('managedGovernorate');
             window.location.href = 'index.html';
         });
 
-        // ========== الإعدادات (onSnapshot) ==========
+        // ========== الإعدادات ==========
         function loadSettingsFromDB() {
             onSnapshot(doc(db, "settings", "systemConfig"), (docSnap) => {
                 if (docSnap.exists()) {
@@ -584,12 +612,12 @@
                         logoUrl: 'logo.png', stampUrl: ''
                     };
                 }
-                // ضمان وجود الحقول
                 if (!globalSettings.eventTypes) globalSettings.eventTypes = ['مؤتمر','ورشة عمل','ندوة','اجتماع'];
                 if (!globalSettings.governorates) globalSettings.governorates = ['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'];
                 
                 populateDynamicSelects();
                 if (document.getElementById('reports').classList.contains('active')) populateReportFilters();
+                applyScopeRestrictions();
             }, (err) => console.error("settings error:", err));
         }
 
@@ -637,7 +665,6 @@
                 });
             }
             
-            // المحافظات
             const newEmpGov = document.getElementById('newEmpGov');
             if (newEmpGov) { newEmpGov.innerHTML = ''; (globalSettings.governorates || []).forEach(g => newEmpGov.innerHTML += `<option value="${g}">${g}</option>`); }
             const editEmpGov = document.getElementById('editEmpGov');
@@ -646,15 +673,52 @@
             if (filterCertGov) { filterCertGov.innerHTML = '<option value="">الكل</option>'; (globalSettings.governorates || []).forEach(g => filterCertGov.innerHTML += `<option value="${g}">${g}</option>`); }
         }
 
+        // ========== تقييد الحقول للمشرف المحلي ==========
+        function applyScopeRestrictions() {
+            if (!isGovSupervisor) return;
+            
+            // تثبيت حقل المحافظة في نموذج إضافة مسعف
+            const newEmpGov = document.getElementById('newEmpGov');
+            if (newEmpGov) {
+                newEmpGov.innerHTML = `<option value="${managedGovernorate}">${managedGovernorate}</option>`;
+                newEmpGov.value = managedGovernorate;
+                newEmpGov.disabled = true;
+            }
+            
+            // تثبيت حقل المحافظة في نموذج تعديل المسعف
+            const editEmpGov = document.getElementById('editEmpGov');
+            if (editEmpGov) {
+                editEmpGov.innerHTML = `<option value="${managedGovernorate}">${managedGovernorate}</option>`;
+                editEmpGov.value = managedGovernorate;
+                editEmpGov.disabled = true;
+            }
+            
+            // تثبيت فلتر المحافظة في التقارير
+            const filterCertGov = document.getElementById('filterCertGov');
+            if (filterCertGov) {
+                filterCertGov.innerHTML = `<option value="${managedGovernorate}">${managedGovernorate}</option>`;
+                filterCertGov.value = managedGovernorate;
+                filterCertGov.disabled = true;
+            }
+        }
+
         // ========== المستخدمون والشهادات ==========
         function loadUsersAndCerts() {
-            onSnapshot(collection(db, "users"), (snapshot) => {
+            // فلترة المستخدمين حسب المحافظة للمشرف المحلي
+            let usersQuery;
+            if (isGovSupervisor) {
+                usersQuery = query(collection(db, "users"), where("governorate", "==", managedGovernorate));
+            } else {
+                usersQuery = collection(db, "users");
+            }
+
+            onSnapshot(usersQuery, (snapshot) => {
                 allUsersDict = {}; allEmployeesData = [];
                 snapshot.forEach((docSnap) => {
                     allUsersDict[docSnap.id] = docSnap.data();
                     allEmployeesData.push({ id: docSnap.id, ...docSnap.data() });
                 });
-                renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee'));
+                renderEmployeesTable(filterEmployeesInScope());
                 renderDashboardStats();
                 if (document.getElementById('eventsReports').classList.contains('active')) {
                     renderHistParticipantsList(document.getElementById('histParticipantSearch').value || '');
@@ -675,20 +739,25 @@
 
         // ========== لوحة المعلومات ==========
         function renderDashboardStats() {
-            const employeesOnly = allEmployeesData.filter(u => !u.role || u.role === 'employee');
+            let employeesOnly = filterEmployeesInScope();
             const set = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
             set('statEmployees', employeesOnly.length);
             set('statCourses', allCoursesData.length);
             set('statEvents', allEventsData.length);
 
             const today = new Date();
-            const expired = allCertificatesData.filter(c => new Date(c.expiryDate) < today).length;
+            const empIdsInScope = new Set(employeesOnly.map(e => e.id));
+            const certsInScope = isGovSupervisor 
+                ? allCertificatesData.filter(c => empIdsInScope.has(c.userId))
+                : allCertificatesData;
+
+            const expired = certsInScope.filter(c => new Date(c.expiryDate) < today).length;
             set('statExpired', expired);
 
             const tbody = document.getElementById('expiringSoonTableBody');
             if (!tbody) return;
             tbody.innerHTML = '';
-            const soon = allCertificatesData.filter(c => {
+            const soon = certsInScope.filter(c => {
                 const days = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
                 return days >= 0 && days <= 90;
             });
@@ -728,7 +797,7 @@
             const tbody = document.getElementById('assignListBody');
             tbody.innerHTML = '';
             const term = filterText.toLowerCase();
-            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            let employees = filterEmployeesInScope();
             const filtered = employees.filter(emp =>
                 !term ||
                 (emp.fullName && emp.fullName.toLowerCase().includes(term)) ||
@@ -775,7 +844,8 @@
             list.innerHTML = '';
             const item = type === 'course' ? allCoursesData.find(c => c.id === itemId) : allEventsData.find(e => e.id === itemId);
             if (!item) return;
-            const assignedIds = (item.assignedIds || '').split(',').filter(Boolean);
+            let assignedIds = (item.assignedIds || '').split(',').filter(Boolean);
+            if (isGovSupervisor) assignedIds = assignedIds.filter(id => isUserIdInScope(id));
             if (assignedIds.length === 0) {
                 list.innerHTML = '<p style="text-align:center;">لا يوجد مكلفون.</p>';
             } else {
@@ -791,12 +861,12 @@
             document.getElementById('attendanceModal').style.display = 'flex';
         };
 
-        // ========== إدارة المشاركين (للنشاط السابق) ==========
+        // ========== المشاركون (للنشاط السابق) ==========
         window.renderHistParticipantsList = (filterText) => {
             const box = document.getElementById('histParticipantsBox');
             if (!box) return;
             const term = filterText.toLowerCase();
-            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            let employees = filterEmployeesInScope();
             const filtered = employees.filter(emp => 
                 !term || 
                 (emp.fullName && emp.fullName.toLowerCase().includes(term)) || 
@@ -828,13 +898,18 @@
         window.filterHistParticipants = () => { renderHistParticipantsList(document.getElementById('histParticipantSearch').value); };
 
         window.toggleAllHistParticipants = () => {
-            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            const employees = filterEmployeesInScope();
             if (histSelectedParticipants.length === employees.length) { histSelectedParticipants = []; }
             else { histSelectedParticipants = employees.map(e => e.employeeId); }
             renderHistParticipantsList(document.getElementById('histParticipantSearch').value);
         };
 
         window.saveHistoricalEvent = async () => {
+            // التحقق من النطاق للمشرف المحلي
+            if (isGovSupervisor) {
+                const invalid = histSelectedParticipants.filter(id => !isUserIdInScope(id));
+                if (invalid.length > 0) return showToast('بعض المشاركين خارج نطاق محافظتك', true);
+            }
             const type = document.getElementById('histEventType').value;
             const title = document.getElementById('histEventTitle').value.trim();
             const startDate = document.getElementById('histEventStartDate').value;
@@ -845,7 +920,13 @@
             if (!type || !title || !startDate || !endDate) return showToast('يرجى تعبئة الحقول الأساسية', true);
             if (histSelectedParticipants.length === 0) return showToast('يرجى اختيار مشارك واحد على الأقل', true);
             try {
-                await addDoc(collection(db, "events"), { type, title, startDate, endDate, location, organizer, assignedIds: histSelectedParticipants.join(','), historicalParticipants: histSelectedParticipants, isHistorical: true, notes: notes || '', createdAt: serverTimestamp() });
+                await addDoc(collection(db, "events"), { 
+                    type, title, startDate, endDate, location, organizer, 
+                    assignedIds: histSelectedParticipants.join(','), 
+                    historicalParticipants: histSelectedParticipants, 
+                    isHistorical: true, notes: notes || '', 
+                    createdAt: serverTimestamp() 
+                });
                 showToast(`تم حفظ النشاط السابق مع ${histSelectedParticipants.length} مشارك`);
                 document.getElementById('histEventType').value = '';
                 document.getElementById('histEventTitle').value = '';
@@ -887,8 +968,15 @@
                 return;
             }
             courses.forEach((d) => {
-                const assignedIds = (d.assignedIds || '').split(',').filter(Boolean);
-                const receivedCount = allAssignmentsData.filter(a => a.itemId === d.id && a.itemType === 'course' && a.status === 'received').length;
+                let assignedIds = (d.assignedIds || '').split(',').filter(Boolean);
+                if (isGovSupervisor) {
+                    assignedIds = assignedIds.filter(id => isUserIdInScope(id));
+                    if (assignedIds.length === 0) return;
+                }
+                const receivedCount = allAssignmentsData.filter(a => 
+                    a.itemId === d.id && a.itemType === 'course' && a.status === 'received' &&
+                    (!isGovSupervisor || isUserIdInScope(a.employeeId))
+                ).length;
                 tbody.innerHTML += `<tr>
                     <td><strong>${d.code || '-'}</strong></td>
                     <td>${d.type || '-'}</td>
@@ -905,6 +993,11 @@
         window.editCourse = (id) => {
             const data = allCoursesData.find(c => c.id === id);
             if (!data) return;
+            if (isGovSupervisor) {
+                const assignedIds = (data.assignedIds || '').split(',').filter(Boolean);
+                const hasLocal = assignedIds.some(empId => isUserIdInScope(empId));
+                if (!hasLocal) return showToast('لا يمكنك تعديل دورة لا تضم مسعفين من محافظتك', true);
+            }
             document.getElementById('editCourseId').value = id;
             document.getElementById('courseType').value = data.type || '';
             document.getElementById('courseCode').value = data.code || '';
@@ -965,8 +1058,15 @@
                 return;
             }
             events.forEach(ev => {
-                const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
-                const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
+                let assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                if (isGovSupervisor) {
+                    assignedIds = assignedIds.filter(id => isUserIdInScope(id));
+                    if (assignedIds.length === 0) return;
+                }
+                const receivedCount = allAssignmentsData.filter(a => 
+                    a.itemId === ev.id && a.itemType === 'event' && a.status === 'received' &&
+                    (!isGovSupervisor || isUserIdInScope(a.employeeId))
+                ).length;
                 const isHistorical = ev.isHistorical ? '<span class="historical-badge">📜 سابق</span>' : '';
                 tbody.innerHTML += `<tr>
                     <td><span style="background:#e3f2fd; padding:4px 8px; border-radius:4px; color:#1565c0; font-weight:bold;">${ev.type || '-'}</span></td>
@@ -984,6 +1084,11 @@
         window.editEvent = (id) => {
             const ev = allEventsData.find(e => e.id === id);
             if (!ev) return;
+            if (isGovSupervisor) {
+                const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                const hasLocal = assignedIds.some(empId => isUserIdInScope(empId));
+                if (!hasLocal) return showToast('لا يمكنك تعديل نشاط لا يضم مسعفين من محافظتك', true);
+            }
             document.getElementById('editEventId').value = ev.id;
             document.getElementById('eventType').value = ev.type || '';
             document.getElementById('eventTitle').value = ev.title || '';
@@ -1018,7 +1123,8 @@
         window.exportEventsToExcel = () => {
             if (allEventsData.length === 0) return showToast('لا توجد بيانات للتصدير', true);
             const dataToExport = allEventsData.map(ev => {
-                const teamsArr = (ev.assignedIds || '').split(',').filter(Boolean);
+                let teamsArr = (ev.assignedIds || '').split(',').filter(Boolean);
+                if (isGovSupervisor) teamsArr = teamsArr.filter(id => isUserIdInScope(id));
                 return {
                     'النوع': ev.type,
                     'العنوان': ev.title,
@@ -1029,7 +1135,7 @@
                     'المكلفون': teamsArr.map(id => allUsersDict[id]?.fullName || id).join('، '),
                     'ملاحظات': ev.notes || ''
                 };
-            });
+            }).filter(row => row['المكلفون'] !== '' || !isGovSupervisor);
             const ws = XLSX.utils.json_to_sheet(dataToExport);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "المؤتمرات والورش");
@@ -1043,6 +1149,12 @@
             const toDate = document.getElementById('filterEventToDate').value;
             const searchTerm = document.getElementById('filterEventSearch').value.toLowerCase();
             let filtered = allEventsData;
+            if (isGovSupervisor) {
+                filtered = filtered.filter(ev => {
+                    const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                    return assignedIds.some(id => isUserIdInScope(id));
+                });
+            }
             if (type) filtered = filtered.filter(ev => ev.type === type);
             if (fromDate) filtered = filtered.filter(ev => ev.startDate && ev.startDate >= fromDate);
             if (toDate) filtered = filtered.filter(ev => ev.endDate && ev.endDate <= toDate);
@@ -1065,8 +1177,12 @@
             }
             let totalAssigned = 0, totalReceived = 0, totalPending = 0;
             filteredEventsReport.forEach(ev => {
-                const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
-                const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
+                let assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                if (isGovSupervisor) assignedIds = assignedIds.filter(id => isUserIdInScope(id));
+                const receivedCount = allAssignmentsData.filter(a => 
+                    a.itemId === ev.id && a.itemType === 'event' && a.status === 'received' &&
+                    (!isGovSupervisor || isUserIdInScope(a.employeeId))
+                ).length;
                 const pendingCount = assignedIds.length - receivedCount;
                 totalAssigned += assignedIds.length;
                 totalReceived += receivedCount;
@@ -1104,8 +1220,12 @@
         window.exportEventsReportToExcel = () => {
             if (filteredEventsReport.length === 0) return showToast('لا توجد بيانات للتصدير', true);
             const dataToExport = filteredEventsReport.map(ev => {
-                const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
-                const receivedCount = allAssignmentsData.filter(a => a.itemId === ev.id && a.itemType === 'event' && a.status === 'received').length;
+                let assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                if (isGovSupervisor) assignedIds = assignedIds.filter(id => isUserIdInScope(id));
+                const receivedCount = allAssignmentsData.filter(a => 
+                    a.itemId === ev.id && a.itemType === 'event' && a.status === 'received' &&
+                    (!isGovSupervisor || isUserIdInScope(a.employeeId))
+                ).length;
                 const pendingCount = assignedIds.length - receivedCount;
                 return {
                     'النوع': ev.type || '',
@@ -1162,6 +1282,9 @@
         window.editEmployee = (docId) => {
             const emp = allUsersDict[docId];
             if (!emp) return;
+            if (isGovSupervisor && emp.governorate !== managedGovernorate) {
+                return showToast('هذا المسعف خارج نطاق محافظتك', true);
+            }
             document.getElementById('editEmpDocId').value = docId;
             document.getElementById('editEmpName').value = emp.fullName || '';
             document.getElementById('editEmpId').value = emp.employeeId || '';
@@ -1171,12 +1294,18 @@
             document.getElementById('editEmpJob').value = emp.jobTitle || 'فني طوارئ طبية';
             document.getElementById('editEmpStatus').value = emp.status || 'active';
             document.getElementById('editEmployeeCard').style.display = 'block';
+            if (isGovSupervisor) {
+                document.getElementById('editEmpGov').disabled = true;
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         window.openProfile = (docId) => {
             const emp = allUsersDict[docId];
             if (!emp) return;
+            if (isGovSupervisor && emp.governorate !== managedGovernorate) {
+                return showToast('هذا المسعف خارج نطاق محافظتك', true);
+            }
             document.getElementById('profileInfo').innerHTML = `<p><strong>الاسم:</strong> ${emp.fullName}</p><p><strong>الرقم:</strong> ${emp.employeeId}</p><p><strong>الرتبة:</strong> ${emp.rank}</p><p><strong>المحافظة:</strong> ${emp.governorate || '-'}</p>`;
             document.getElementById('certEmpDocId').value = docId;
             renderEmployeeCerts(docId);
@@ -1210,7 +1339,7 @@
             }
         }
 
-        // ========== الطباعة المحسّنة ==========
+        // ========== الطباعة ==========
         window.printReport = (reportTitle) => {
             let sourceId = 'printArea';
             if (document.getElementById('eventsReports').classList.contains('active')) sourceId = 'printAreaEvents';
@@ -1257,7 +1386,7 @@
                         <img src="${logoUrl}" class="logo-print" onerror="this.style.display='none'">
                         <h1>هيئة الدفاع المدني والإسعاف</h1>
                         <h2>الإدارة العامة للإسعاف</h2>
-                        <div class="report-type">${reportTitle}</div>
+                        <div class="report-type">${reportTitle}${isGovSupervisor ? ' - محافظة ' + managedGovernorate : ''}</div>
                         <div class="report-meta">
                             <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
                             <span>طُبع بواسطة: ${currentUserName}</span>
@@ -1284,21 +1413,20 @@
             };
         };
 
-        // ========== تصدير PDF ==========
         window.exportToPDF = async (containerId, filename) => {
             const element = document.getElementById(containerId);
             if (!element) return showToast('لا يوجد محتوى للتصدير', true);
             const logoUrl = globalSettings.logoUrl || 'logo.png'; const stampUrl = globalSettings.stampUrl || logoUrl;
             await new Promise((resolve) => { const img1 = new Image(); img1.crossOrigin = 'anonymous'; img1.onload = img1.onerror = resolve; img1.src = logoUrl; setTimeout(resolve, 2000); });
             const clone = element.cloneNode(true); clone.querySelectorAll('button, .filters-grid, .search-bar').forEach(b => b.remove());
-            const headerHTML = `<div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;"><img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'"><div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div><div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف</div><div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}</div><div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;"><span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span><span>طُبع بواسطة: ${currentUserName}</span></div></div>`;
+            const headerHTML = `<div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;"><img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'"><div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div><div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف</div><div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}${isGovSupervisor ? ' - محافظة ' + managedGovernorate : ''}</div><div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;"><span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span><span>طُبع بواسطة: ${currentUserName}</span></div></div>`;
             const footerHTML = `<div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #999; font-size:10px; color:#555;"><img src="${stampUrl}" style="height:60px; margin-bottom:4px;" onerror="this.style.display='none'"><br>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف<br>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>`;
             const wrapper = document.createElement('div'); wrapper.style.background = 'white'; wrapper.style.padding = '15px'; wrapper.style.width = '100%'; wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
             const opt = { margin: [8, 8, 8, 8], filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, allowTaint: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }, pagebreak: { mode: ['avoid-all', 'css', 'legacy'] } };
             html2pdf().set(opt).from(wrapper).save(); showToast('تم تصدير PDF');
         };
 
-        // ========== التقارير العادية ==========
+        // ========== التقارير ==========
         function populateReportFilters() {
             const filterType = document.getElementById('filterCertType');
             if (!filterType) return;
@@ -1311,12 +1439,22 @@
         window.applyFilters = () => {
             const filterType = document.getElementById('filterCertType').value;
             const filterStatus = document.getElementById('filterCertStatus').value;
-            const filterGov = document.getElementById('filterCertGov').value;
+            let filterGov = document.getElementById('filterCertGov').value;
             const searchTerm = document.getElementById('filterSearch').value.toLowerCase();
             const tbody = document.getElementById('reportTableBody');
             tbody.innerHTML = '';
             const today = new Date();
             let filteredData = allCertificatesData;
+            
+            // فرض محافظة المشرف المحلي
+            if (isGovSupervisor) {
+                filteredData = filteredData.filter(c => {
+                    const emp = allUsersDict[c.userId];
+                    return emp && emp.governorate === managedGovernorate;
+                });
+                filterGov = managedGovernorate;
+            }
+            
             if (filterType) filteredData = filteredData.filter(c => c.type === filterType);
             if (filterGov) filteredData = filteredData.filter(c => { const emp = allUsersDict[c.userId]; return emp && emp.governorate === filterGov; });
             if (filterStatus) filteredData = filteredData.filter(c => {
@@ -1331,7 +1469,7 @@
                 return (emp.fullName && emp.fullName.toLowerCase().includes(searchTerm)) || (emp.employeeId && emp.employeeId.includes(searchTerm));
             });
             if (filteredData.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>';
                 return;
             }
             filteredData.forEach(c => {
@@ -1364,10 +1502,20 @@
                 const rank = document.getElementById('newEmpRank').value;
                 const job = document.getElementById('newEmpJob').value;
                 const gov = document.getElementById('newEmpGov').value;
+                
+                // التحقق من النطاق للمشرف المحلي
+                if (isGovSupervisor && gov !== managedGovernorate) {
+                    return showToast(`لا يمكنك إضافة مسعف من محافظة ${gov}. صلاحيتك محصورة في ${managedGovernorate}`, true);
+                }
+                
                 if (!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
                 if (allUsersDict[empId]) return showToast('هذا الرقم العسكري مسجل مسبقاً!', true);
                 try {
-                    await setDoc(doc(db, "users", empId), { employeeId: empId, accessCode: code, fullName: name, rank, jobTitle: job, governorate: gov, status: 'active', role: 'employee', createdAt: serverTimestamp() });
+                    await setDoc(doc(db, "users", empId), { 
+                        employeeId: empId, accessCode: code, fullName: name, 
+                        rank, jobTitle: job, governorate: gov, 
+                        status: 'active', role: 'employee', createdAt: serverTimestamp() 
+                    });
                     showToast(`تم الإضافة. الكود: ${code}`);
                     document.getElementById('newEmpId').value = '';
                     document.getElementById('newEmpName').value = '';
@@ -1378,12 +1526,16 @@
             const updateEmpBtn = document.getElementById('updateEmpBtn');
             if (updateEmpBtn) updateEmpBtn.addEventListener('click', async () => {
                 const docId = document.getElementById('editEmpDocId').value;
+                const emp = allUsersDict[docId];
+                if (isGovSupervisor && emp && emp.governorate !== managedGovernorate) {
+                    return showToast('هذا المسعف خارج نطاق محافظتك', true);
+                }
                 try {
                     await updateDoc(doc(db, "users", docId), {
                         employeeId: document.getElementById('editEmpId').value.trim(),
                         accessCode: document.getElementById('editEmpCode').value,
                         fullName: document.getElementById('editEmpName').value,
-                        governorate: document.getElementById('editEmpGov').value,
+                        governorate: isGovSupervisor ? managedGovernorate : document.getElementById('editEmpGov').value,
                         rank: document.getElementById('editEmpRank').value,
                         jobTitle: document.getElementById('editEmpJob').value,
                         status: document.getElementById('editEmpStatus').value
@@ -1486,16 +1638,24 @@
             const searchEmpInput = document.getElementById('searchEmployee');
             if (searchEmpInput) searchEmpInput.addEventListener('input', (e) => {
                 const term = e.target.value.toLowerCase();
-                renderEmployeesTable(allEmployeesData.filter(u =>
-                    (!u.role || u.role === 'employee') &&
-                    ((u.fullName && u.fullName.includes(term)) || (u.employeeId && u.employeeId.includes(term)) || (u.governorate && u.governorate.includes(term)))
+                let data = filterEmployeesInScope();
+                renderEmployeesTable(data.filter(u =>
+                    (u.fullName && u.fullName.includes(term)) || 
+                    (u.employeeId && u.employeeId.includes(term)) || 
+                    (u.governorate && u.governorate.includes(term))
                 ));
             });
 
             const searchEventInput = document.getElementById('searchEvent');
             if (searchEventInput) searchEventInput.addEventListener('input', (e) => {
                 const term = e.target.value.toLowerCase();
-                renderEventsTable(allEventsData.filter(ev => (ev.title || '').toLowerCase().includes(term) || (ev.type || '').toLowerCase().includes(term) || (ev.location || '').toLowerCase().includes(term)));
+                renderEventsTable(allEventsData.filter(ev => {
+                    if (isGovSupervisor) {
+                        const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
+                        if (!assignedIds.some(id => isUserIdInScope(id))) return false;
+                    }
+                    return (ev.title || '').toLowerCase().includes(term) || (ev.type || '').toLowerCase().includes(term) || (ev.location || '').toLowerCase().includes(term);
+                }));
             });
 
             const certIssueDate = document.getElementById('certIssueDate');
@@ -1503,7 +1663,6 @@
             if (certIssueDate) certIssueDate.addEventListener('input', calculateExpiry);
             if (certDuration) certDuration.addEventListener('input', calculateExpiry);
 
-            // منع التكرار والتجديد التلقائي
             const addCertForm = document.getElementById('addCertForm');
             if (addCertForm) addCertForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -1512,6 +1671,12 @@
                 const issueDate = document.getElementById('certIssueDate').value;
                 const expiryDate = document.getElementById('certExpiryDate').value;
                 const duration = parseInt(document.getElementById('certDuration').value);
+
+                // التحقق من النطاق للمشرف المحلي
+                const emp = allUsersDict[docId];
+                if (isGovSupervisor && emp && emp.governorate !== managedGovernorate) {
+                    return showToast('هذا المسعف خارج نطاق محافظتك', true);
+                }
 
                 const existingCert = allCertificatesData.find(c => c.userId === docId && c.type === certType);
                 const today = new Date();
@@ -1556,7 +1721,7 @@
             loadRegistrations();
             loadEvents();
             loadAssignments();
-            console.log("✅ Supervisor initialized successfully");
+            console.log("✅ Supervisor V2 initialized (isGovSupervisor=" + isGovSupervisor + ")");
         } catch (err) {
             console.error("❌ Initialization error:", err);
             alert("حدث خطأ أثناء تحميل الصفحة: " + err.message);
