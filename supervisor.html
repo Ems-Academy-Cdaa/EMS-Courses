@@ -101,7 +101,9 @@
         .participant-item .info strong { color: var(--primary-green); }
         .selected-count-badge { display: inline-block; background: #1565c0; color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-right: 10px; }
 
-        .scope-badge { display: inline-block; background: var(--primary-gold); color: #2c3e50; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-right: 10px; }
+        /* ===== ✅ شريط معلومات للمشرف المحلي (للقراءة فقط) ===== */
+        .readonly-banner { background: linear-gradient(135deg, #fff8e1, #ffecb3); border: 2px solid var(--primary-gold); color: #5d4037; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 15px; }
+        .readonly-banner .icon { font-size: 24px; }
 
         @media print {
             @page { margin: 10mm; size: A4 landscape; }
@@ -133,7 +135,7 @@
     </style>
 </head>
 <body>
-<!-- ===== SUPERVISOR V2 ===== -->
+<!-- ===== SUPERVISOR V3 — مشرف المحافظة للقراءة فقط ===== -->
 
     <div class="mobile-navbar">
         <div style="display:flex; align-items:center; gap:10px;"><img src="logo.png" style="height:40px; background:white; border-radius:5px; padding:2px;" onerror="this.style.display='none'"><strong>المشرف</strong></div>
@@ -144,11 +146,11 @@
         <div class="sidebar-header"><img src="logo.png" alt="الشعار" onerror="this.style.display='none'"><h2 id="sidebarTitle">لوحة المشرف</h2></div>
         <div class="sidebar-menu">
             <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
-            <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
+            <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> الدورات</div>
             <div class="menu-item" onclick="switchTab('events', this)"><span>🎤</span> المؤتمرات والورش</div>
-            <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> إدارة المسعفين</div>
-            <div class="menu-item" onclick="switchTab('reports', this)"><span>📑</span> التقارير والسجلات</div>
-            <div class="menu-item" onclick="switchTab('eventsReports', this)"><span>🎤</span> تقارير المؤتمرات والورش</div>
+            <div class="menu-item" onclick="switchTab('employees', this)"><span>👥</span> المسعفون</div>
+            <div class="menu-item" onclick="switchTab('reports', this)"><span>📑</span> تقرير الشهادات</div>
+            <div class="menu-item" onclick="switchTab('eventsReports', this)"><span>🎤</span> تقارير المؤتمرات</div>
         </div>
         <div class="sidebar-footer">
             <div style="text-align:center; color:#ccc; font-size:13px; margin-bottom:5px;">مرحباً، <span id="currentUserName" style="color:var(--primary-gold); font-weight:bold;">-</span></div>
@@ -178,8 +180,10 @@
         </div>
 
         <div id="courses" class="tab-content">
-            <div class="page-header"><h1 class="page-title">إدارة الدورات</h1></div>
-            <div class="card">
+            <div class="page-header"><h1 class="page-title">الدورات</h1></div>
+            
+            <!-- ===== ✅ نموذج إضافة/تعديل دورة — يظهر فقط للمشرف العام ===== -->
+            <div class="card" id="courseFormCard">
                 <h3>إضافة / تعديل دورة</h3>
                 <input type="hidden" id="editCourseId">
                 <div class="form-grid">
@@ -202,6 +206,7 @@
                 <button class="btn-primary" id="saveCourseBtn">حفظ الدورة وإرسال التكليفات</button>
                 <button class="btn-sm" id="cancelCourseBtn" style="display: none; width: 100%; margin-top: 10px; justify-content: center; padding: 12px; background:#eee; color:#333;" onclick="resetCourseForm()">إلغاء التعديل</button>
             </div>
+            
             <div class="card">
                 <h3>الجدول الشامل للدورات</h3>
                 <div class="table-responsive">
@@ -214,9 +219,10 @@
         </div>
 
         <div id="events" class="tab-content">
-            <div class="page-header"><h1 class="page-title">إدارة المؤتمرات والورش</h1></div>
+            <div class="page-header"><h1 class="page-title">المؤتمرات والورش</h1></div>
             
-            <div class="card">
+            <!-- ===== ✅ نموذج إضافة/تعديل نشاط — يظهر فقط للمشرف العام ===== -->
+            <div class="card" id="eventFormCard">
                 <h3 id="eventFormTitle">إضافة مؤتمر / ورشة جديدة</h3>
                 <input type="hidden" id="editEventId">
                 <div class="form-grid">
@@ -259,8 +265,9 @@
         </div>
 
         <div id="employees" class="tab-content">
-            <div class="page-header"><h1 class="page-title">إدارة المسعفين</h1></div>
+            <div class="page-header"><h1 class="page-title">المسعفون</h1></div>
             
+            <!-- ===== ✅ نموذج إضافة مسعف — يظهر فقط للمشرف العام ===== -->
             <div class="card" id="addEmployeeCard">
                 <h3>إضافة مسعف جديد للنظام</h3>
                 <div class="form-grid">
@@ -282,6 +289,7 @@
                 <button class="btn-primary" id="addEmpBtn">إنشاء الحساب وإعطاء الكود</button>
             </div>
 
+            <!-- ===== ✅ نموذج تعديل المسعف — يظهر فقط للمشرف العام ===== -->
             <div class="card" id="editEmployeeCard" style="display: none;">
                 <h3>تعديل بيانات المسعف</h3>
                 <input type="hidden" id="editEmpDocId">
@@ -302,7 +310,7 @@
             </div>
 
             <div class="card">
-                <h3>قائمة المسعفين <button class="btn-sm btn-profile" style="float:left;" onclick="document.getElementById('addEmployeeCard').style.display='block'">+ إضافة مسعف</button></h3>
+                <h3>قائمة المسعفين <button class="btn-sm btn-profile" id="addEmpToggleBtn" style="float:left;" onclick="document.getElementById('addEmployeeCard').style.display='block'">+ إضافة مسعف</button></h3>
                 <input type="text" id="searchEmployee" class="search-bar" placeholder="🔍 ابحث بالاسم، الرقم، أو المحافظة...">
                 <div class="table-responsive">
                     <table>
@@ -314,7 +322,7 @@
         </div>
 
         <div id="reports" class="tab-content">
-            <div class="page-header"><h1 class="page-title">التقارير والسجلات الشاملة</h1></div>
+            <div class="page-header"><h1 class="page-title">تقرير الشهادات والصلاحيات</h1></div>
             <div class="card">
                 <div id="printArea">
                     <h3 style="display: flex; justify-content: space-between;">
@@ -358,7 +366,8 @@
         <div id="eventsReports" class="tab-content">
             <div class="page-header"><h1 class="page-title">تقارير المؤتمرات والورش</h1></div>
 
-            <div class="card">
+            <!-- ===== ✅ نموذج إضافة نشاط سابق — يظهر فقط للمشرف العام ===== -->
+            <div class="card" id="histEventFormCard">
                 <h3>📜 إضافة نشاط سابق (كشف قديم)</h3>
                 <p style="font-size: 13px; color: #666; margin-bottom: 15px;">يُستخدم لإدخال الكشوفات القديمة. اختر المشاركين من القائمة أدناه.</p>
                 <div class="form-grid">
@@ -440,7 +449,8 @@
             <h4 style="color: var(--primary-green); margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">سجل الشهادات والتصاريح</h4>
             <div class="cert-list" id="profileCertsList"></div>
             
-            <div style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 20px;">
+            <!-- ===== ✅ نموذج إضافة شهادة — يظهر فقط للمشرف العام ===== -->
+            <div id="addCertSection" style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 20px;">
                 <h4 style="color: var(--primary-green); margin-bottom: 15px;">إضافة شهادة جديدة / تجديد</h4>
                 <form id="addCertForm">
                     <input type="hidden" id="certEmpDocId">
@@ -509,7 +519,6 @@
         let histSelectedParticipants = [];
         let filteredEventsReport = [];
 
-        // ========== أدوات مساعدة ==========
         function showToast(message, isError = false) {
             const toast = document.getElementById('toast');
             if (!toast) return;
@@ -532,12 +541,12 @@
                 if (sb) sb.classList.remove('open');
             }
 
-            if (tabId === 'employees') renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee'));
+            if (tabId === 'employees') renderEmployeesTable(filterEmployeesInScope());
             if (tabId === 'courses') renderCoursesTable(allCoursesData);
             if (tabId === 'events') renderEventsTable(allEventsData);
             if (tabId === 'reports') { populateReportFilters(); applyFilters(); }
             if (tabId === 'dashboard') renderDashboardStats();
-            if (tabId === 'eventsReports') { renderHistParticipantsList(''); applyEventsFilters(); }
+            if (tabId === 'eventsReports') { if (!isGovSupervisor) renderHistParticipantsList(''); applyEventsFilters(); }
         };
 
         // ========== التحقق من الجلسة والصلاحية ==========
@@ -546,7 +555,7 @@
         const userFullName = localStorage.getItem('userFullName');
         const managedGovernorate = localStorage.getItem('managedGovernorate') || '';
 
-        // هل هذا مشرف محافظة؟ (يرى بيانات محافظته فقط)
+        // ✅ هل هذا مشرف محافظة؟ (للقراءة والعرض فقط)
         const isGovSupervisor = (userRole === 'governorate_supervisor');
 
         if (!userId || (userRole !== 'supervisor' && userRole !== 'governorate_supervisor' && userRole !== 'admin')) {
@@ -563,12 +572,11 @@
             const codeInput = document.getElementById('newEmpCode');
             if (codeInput) codeInput.value = generateAccessCode();
             
-            // تعديل عنوان الصفحة والشريط الجانبي للمشرف المحلي
             if (isGovSupervisor) {
                 const pageTitle = document.querySelector('#dashboard .page-title');
-                if (pageTitle) pageTitle.innerText = `لوحة مشرف محافظة ${managedGovernorate}`;
+                if (pageTitle) pageTitle.innerText = `لوحة متابعة محافظة ${managedGovernorate}`;
                 const sidebarTitle = document.getElementById('sidebarTitle');
-                if (sidebarTitle) sidebarTitle.innerText = `مشرف ${managedGovernorate}`;
+                if (sidebarTitle) sidebarTitle.innerText = `متابعة ${managedGovernorate}`;
             }
         }
 
@@ -673,38 +681,57 @@
             if (filterCertGov) { filterCertGov.innerHTML = '<option value="">الكل</option>'; (globalSettings.governorates || []).forEach(g => filterCertGov.innerHTML += `<option value="${g}">${g}</option>`); }
         }
 
-        // ========== تقييد الحقول للمشرف المحلي ==========
+        // ========== ✅ تقييد الواجهة للمشرف المحلي (للقراءة فقط) ==========
         function applyScopeRestrictions() {
             if (!isGovSupervisor) return;
             
-            // تثبيت حقل المحافظة في نموذج إضافة مسعف
-            const newEmpGov = document.getElementById('newEmpGov');
-            if (newEmpGov) {
-                newEmpGov.innerHTML = `<option value="${managedGovernorate}">${managedGovernorate}</option>`;
-                newEmpGov.value = managedGovernorate;
-                newEmpGov.disabled = true;
-            }
-            
-            // تثبيت حقل المحافظة في نموذج تعديل المسعف
-            const editEmpGov = document.getElementById('editEmpGov');
-            if (editEmpGov) {
-                editEmpGov.innerHTML = `<option value="${managedGovernorate}">${managedGovernorate}</option>`;
-                editEmpGov.value = managedGovernorate;
-                editEmpGov.disabled = true;
-            }
-            
-            // تثبيت فلتر المحافظة في التقارير
+            // 1) إخفاء نماذج الإضافة/التعديل
+            const formsToHide = [
+                'courseFormCard', 'eventFormCard', 'addEmployeeCard', 
+                'editEmployeeCard', 'histEventFormCard', 'addCertSection'
+            ];
+            formsToHide.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+
+            // 2) إخفاء زر "+ إضافة مسعف"
+            const addToggleBtn = document.getElementById('addEmpToggleBtn');
+            if (addToggleBtn) addToggleBtn.style.display = 'none';
+
+            // 3) إضافة شريط معلومات في كل تبويب
+            const tabsToBanner = ['courses', 'events', 'employees', 'eventsReports'];
+            tabsToBanner.forEach(tabId => {
+                const tab = document.getElementById(tabId);
+                if (!tab) return;
+                const header = tab.querySelector('.page-header');
+                if (!header) return;
+                if (header.querySelector('.readonly-banner')) return; // لا تكرر
+                const banner = document.createElement('div');
+                banner.className = 'readonly-banner';
+                banner.innerHTML = `<span class="icon">🔒</span><span>وضع المتابعة: يمكنك عرض البيانات والطباعة والتصدير فقط. لا يمكن إضافة أو تعديل أي بيانات.</span>`;
+                header.after(banner);
+            });
+
+            // 4) تثبيت حقل المحافظة في التقارير
             const filterCertGov = document.getElementById('filterCertGov');
             if (filterCertGov) {
                 filterCertGov.innerHTML = `<option value="${managedGovernorate}">${managedGovernorate}</option>`;
                 filterCertGov.value = managedGovernorate;
                 filterCertGov.disabled = true;
             }
+
+            // 5) تغيير عنوان تبويب المؤتمرات
+            const eventsTitle = document.querySelector('#events .page-title');
+            if (eventsTitle) eventsTitle.innerText = 'المؤتمرات والورش';
+            const coursesTitle = document.querySelector('#courses .page-title');
+            if (coursesTitle) coursesTitle.innerText = 'الدورات';
+            const empTitle = document.querySelector('#employees .page-title');
+            if (empTitle) empTitle.innerText = 'المسعفون';
         }
 
         // ========== المستخدمون والشهادات ==========
         function loadUsersAndCerts() {
-            // فلترة المستخدمين حسب المحافظة للمشرف المحلي
             let usersQuery;
             if (isGovSupervisor) {
                 usersQuery = query(collection(db, "users"), where("governorate", "==", managedGovernorate));
@@ -720,9 +747,6 @@
                 });
                 renderEmployeesTable(filterEmployeesInScope());
                 renderDashboardStats();
-                if (document.getElementById('eventsReports').classList.contains('active')) {
-                    renderHistParticipantsList(document.getElementById('histParticipantSearch').value || '');
-                }
             }, (err) => console.error("users error:", err));
 
             onSnapshot(collection(db, "certificates"), (snapshot) => {
@@ -784,6 +808,7 @@
         }
 
         window.openAssignModal = (mode) => {
+            if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
             assignMode = mode;
             const hiddenInput = mode === 'course' ? document.getElementById('courseAssignedIds') : document.getElementById('eventAssignedIds');
             assignSelectedIds = hiddenInput.value ? hiddenInput.value.split(',').filter(Boolean) : [];
@@ -822,6 +847,7 @@
         }
 
         window.toggleAssign = (empId) => {
+            if (isGovSupervisor) return;
             if (assignSelectedIds.includes(empId)) assignSelectedIds = assignSelectedIds.filter(id => id !== empId);
             else assignSelectedIds.push(empId);
             renderAssignList(document.getElementById('assignSearch').value);
@@ -832,6 +858,7 @@
         };
 
         window.confirmAssign = () => {
+            if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
             const hiddenInput = assignMode === 'course' ? document.getElementById('courseAssignedIds') : document.getElementById('eventAssignedIds');
             const countSpan = assignMode === 'course' ? document.getElementById('selectedCourseCount') : document.getElementById('selectedEventCount');
             hiddenInput.value = assignSelectedIds.join(',');
@@ -888,6 +915,7 @@
         };
 
         window.toggleHistParticipant = (empId, checked) => {
+            if (isGovSupervisor) return;
             if (checked) { if (!histSelectedParticipants.includes(empId)) histSelectedParticipants.push(empId); }
             else { histSelectedParticipants = histSelectedParticipants.filter(id => id !== empId); }
             const label = document.querySelector(`.participant-item[data-empid="${empId}"]`);
@@ -898,6 +926,7 @@
         window.filterHistParticipants = () => { renderHistParticipantsList(document.getElementById('histParticipantSearch').value); };
 
         window.toggleAllHistParticipants = () => {
+            if (isGovSupervisor) return;
             const employees = filterEmployeesInScope();
             if (histSelectedParticipants.length === employees.length) { histSelectedParticipants = []; }
             else { histSelectedParticipants = employees.map(e => e.employeeId); }
@@ -905,11 +934,7 @@
         };
 
         window.saveHistoricalEvent = async () => {
-            // التحقق من النطاق للمشرف المحلي
-            if (isGovSupervisor) {
-                const invalid = histSelectedParticipants.filter(id => !isUserIdInScope(id));
-                if (invalid.length > 0) return showToast('بعض المشاركين خارج نطاق محافظتك', true);
-            }
+            if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
             const type = document.getElementById('histEventType').value;
             const title = document.getElementById('histEventTitle').value.trim();
             const startDate = document.getElementById('histEventStartDate').value;
@@ -977,6 +1002,10 @@
                     a.itemId === d.id && a.itemType === 'course' && a.status === 'received' &&
                     (!isGovSupervisor || isUserIdInScope(a.employeeId))
                 ).length;
+                // ✅ إخفاء زر التعديل لمشرف المحافظة
+                const editBtn = isGovSupervisor 
+                    ? '' 
+                    : `<button class="btn-sm btn-edit" onclick='editCourse("${d.id}")'>تعديل</button>`;
                 tbody.innerHTML += `<tr>
                     <td><strong>${d.code || '-'}</strong></td>
                     <td>${d.type || '-'}</td>
@@ -985,19 +1014,15 @@
                     <td>${d.capacity || 0}</td>
                     <td><strong>${assignedIds.length}</strong></td>
                     <td><button class="btn-sm btn-view" onclick="viewAttendance('course', '${d.id}')">👁️ ${receivedCount}/${assignedIds.length}</button></td>
-                    <td><button class="btn-sm btn-edit" onclick='editCourse("${d.id}")'>تعديل</button></td>
+                    <td>${editBtn}</td>
                 </tr>`;
             });
         }
 
         window.editCourse = (id) => {
+            if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
             const data = allCoursesData.find(c => c.id === id);
             if (!data) return;
-            if (isGovSupervisor) {
-                const assignedIds = (data.assignedIds || '').split(',').filter(Boolean);
-                const hasLocal = assignedIds.some(empId => isUserIdInScope(empId));
-                if (!hasLocal) return showToast('لا يمكنك تعديل دورة لا تضم مسعفين من محافظتك', true);
-            }
             document.getElementById('editCourseId').value = id;
             document.getElementById('courseType').value = data.type || '';
             document.getElementById('courseCode').value = data.code || '';
@@ -1015,6 +1040,7 @@
         };
 
         window.resetCourseForm = () => {
+            if (isGovSupervisor) return;
             document.getElementById('editCourseId').value = '';
             document.getElementById('courseType').value = '';
             document.getElementById('courseCode').value = '';
@@ -1068,6 +1094,10 @@
                     (!isGovSupervisor || isUserIdInScope(a.employeeId))
                 ).length;
                 const isHistorical = ev.isHistorical ? '<span class="historical-badge">📜 سابق</span>' : '';
+                // ✅ إخفاء زر التعديل لمشرف المحافظة
+                const editBtn = isGovSupervisor 
+                    ? '' 
+                    : `<button class="btn-sm btn-edit" onclick="editEvent('${ev.id}')">تعديل</button>`;
                 tbody.innerHTML += `<tr>
                     <td><span style="background:#e3f2fd; padding:4px 8px; border-radius:4px; color:#1565c0; font-weight:bold;">${ev.type || '-'}</span></td>
                     <td><strong>${ev.title || '-'}</strong> ${isHistorical}</td>
@@ -1076,19 +1106,15 @@
                     <td>${ev.organizer || '-'}</td>
                     <td><strong>${assignedIds.length}</strong></td>
                     <td><button class="btn-sm btn-view" onclick="viewAttendance('event', '${ev.id}')">👁️ ${receivedCount}/${assignedIds.length}</button></td>
-                    <td><button class="btn-sm btn-edit" onclick="editEvent('${ev.id}')">تعديل</button></td>
+                    <td>${editBtn}</td>
                 </tr>`;
             });
         }
 
         window.editEvent = (id) => {
+            if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
             const ev = allEventsData.find(e => e.id === id);
             if (!ev) return;
-            if (isGovSupervisor) {
-                const assignedIds = (ev.assignedIds || '').split(',').filter(Boolean);
-                const hasLocal = assignedIds.some(empId => isUserIdInScope(empId));
-                if (!hasLocal) return showToast('لا يمكنك تعديل نشاط لا يضم مسعفين من محافظتك', true);
-            }
             document.getElementById('editEventId').value = ev.id;
             document.getElementById('eventType').value = ev.type || '';
             document.getElementById('eventTitle').value = ev.title || '';
@@ -1106,6 +1132,7 @@
         };
 
         window.resetEventForm = () => {
+            if (isGovSupervisor) return;
             document.getElementById('editEventId').value = '';
             document.getElementById('eventType').value = '';
             document.getElementById('eventTitle').value = '';
@@ -1259,6 +1286,10 @@
                 return;
             }
             dataArray.forEach((u) => {
+                // ✅ إخفاء أزرار التعديل لمشرف المحافظة — فقط "الملف" (عرض)
+                const editBtn = isGovSupervisor 
+                    ? '' 
+                    : `<button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>`;
                 tbody.innerHTML += `<tr>
                     <td><strong>${u.employeeId || 'غير محدد'}</strong></td>
                     <td>${u.fullName || 'غير مكتمل'}</td>
@@ -1268,7 +1299,7 @@
                     <td>${u.status === 'active' ? '<span style="color:green">نشط</span>' : '<span style="color:red">موقوف</span>'}</td>
                     <td>
                         <button class="btn-sm btn-profile" onclick='openProfile("${u.id}")'>الملف</button>
-                        <button class="btn-sm btn-edit" onclick='editEmployee("${u.id}")'>تعديل</button>
+                        ${editBtn}
                     </td>
                 </tr>`;
             });
@@ -1280,11 +1311,9 @@
         };
 
         window.editEmployee = (docId) => {
+            if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
             const emp = allUsersDict[docId];
             if (!emp) return;
-            if (isGovSupervisor && emp.governorate !== managedGovernorate) {
-                return showToast('هذا المسعف خارج نطاق محافظتك', true);
-            }
             document.getElementById('editEmpDocId').value = docId;
             document.getElementById('editEmpName').value = emp.fullName || '';
             document.getElementById('editEmpId').value = emp.employeeId || '';
@@ -1294,9 +1323,6 @@
             document.getElementById('editEmpJob').value = emp.jobTitle || 'فني طوارئ طبية';
             document.getElementById('editEmpStatus').value = emp.status || 'active';
             document.getElementById('editEmployeeCard').style.display = 'block';
-            if (isGovSupervisor) {
-                document.getElementById('editEmpGov').disabled = true;
-            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
@@ -1446,7 +1472,6 @@
             const today = new Date();
             let filteredData = allCertificatesData;
             
-            // فرض محافظة المشرف المحلي
             if (isGovSupervisor) {
                 filteredData = filteredData.filter(c => {
                     const emp = allUsersDict[c.userId];
@@ -1496,26 +1521,17 @@
         function bindEventListeners() {
             const addEmpBtn = document.getElementById('addEmpBtn');
             if (addEmpBtn) addEmpBtn.addEventListener('click', async () => {
+                if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
                 const empId = document.getElementById('newEmpId').value.trim();
                 const code = document.getElementById('newEmpCode').value;
                 const name = document.getElementById('newEmpName').value.trim();
                 const rank = document.getElementById('newEmpRank').value;
                 const job = document.getElementById('newEmpJob').value;
                 const gov = document.getElementById('newEmpGov').value;
-                
-                // التحقق من النطاق للمشرف المحلي
-                if (isGovSupervisor && gov !== managedGovernorate) {
-                    return showToast(`لا يمكنك إضافة مسعف من محافظة ${gov}. صلاحيتك محصورة في ${managedGovernorate}`, true);
-                }
-                
                 if (!empId || !name) return showToast('يرجى تعبئة الرقم والاسم', true);
                 if (allUsersDict[empId]) return showToast('هذا الرقم العسكري مسجل مسبقاً!', true);
                 try {
-                    await setDoc(doc(db, "users", empId), { 
-                        employeeId: empId, accessCode: code, fullName: name, 
-                        rank, jobTitle: job, governorate: gov, 
-                        status: 'active', role: 'employee', createdAt: serverTimestamp() 
-                    });
+                    await setDoc(doc(db, "users", empId), { employeeId: empId, accessCode: code, fullName: name, rank, jobTitle: job, governorate: gov, status: 'active', role: 'employee', createdAt: serverTimestamp() });
                     showToast(`تم الإضافة. الكود: ${code}`);
                     document.getElementById('newEmpId').value = '';
                     document.getElementById('newEmpName').value = '';
@@ -1525,17 +1541,14 @@
 
             const updateEmpBtn = document.getElementById('updateEmpBtn');
             if (updateEmpBtn) updateEmpBtn.addEventListener('click', async () => {
+                if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
                 const docId = document.getElementById('editEmpDocId').value;
-                const emp = allUsersDict[docId];
-                if (isGovSupervisor && emp && emp.governorate !== managedGovernorate) {
-                    return showToast('هذا المسعف خارج نطاق محافظتك', true);
-                }
                 try {
                     await updateDoc(doc(db, "users", docId), {
                         employeeId: document.getElementById('editEmpId').value.trim(),
                         accessCode: document.getElementById('editEmpCode').value,
                         fullName: document.getElementById('editEmpName').value,
-                        governorate: isGovSupervisor ? managedGovernorate : document.getElementById('editEmpGov').value,
+                        governorate: document.getElementById('editEmpGov').value,
                         rank: document.getElementById('editEmpRank').value,
                         jobTitle: document.getElementById('editEmpJob').value,
                         status: document.getElementById('editEmpStatus').value
@@ -1547,6 +1560,7 @@
 
             const saveCourseBtn = document.getElementById('saveCourseBtn');
             if (saveCourseBtn) saveCourseBtn.addEventListener('click', async () => {
+                if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
                 const editId = document.getElementById('editCourseId').value;
                 const assignedIds = document.getElementById('courseAssignedIds').value;
                 const data = {
@@ -1586,6 +1600,7 @@
 
             const courseTypeSelect = document.getElementById('courseType');
             if (courseTypeSelect) courseTypeSelect.addEventListener('change', async (e) => {
+                if (isGovSupervisor) return;
                 const type = e.target.value;
                 const codeInput = document.getElementById('courseCode');
                 const editId = document.getElementById('editCourseId').value;
@@ -1599,6 +1614,7 @@
 
             const saveEventBtn = document.getElementById('saveEventBtn');
             if (saveEventBtn) saveEventBtn.addEventListener('click', async () => {
+                if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
                 const editId = document.getElementById('editEventId').value;
                 const assignedIds = document.getElementById('eventAssignedIds').value;
                 const data = {
@@ -1666,17 +1682,12 @@
             const addCertForm = document.getElementById('addCertForm');
             if (addCertForm) addCertForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
+                if (isGovSupervisor) return showToast('هذا الإجراء غير متاح لمشرف المحافظة', true);
                 const docId = document.getElementById('certEmpDocId').value;
                 const certType = document.getElementById('certType').value;
                 const issueDate = document.getElementById('certIssueDate').value;
                 const expiryDate = document.getElementById('certExpiryDate').value;
                 const duration = parseInt(document.getElementById('certDuration').value);
-
-                // التحقق من النطاق للمشرف المحلي
-                const emp = allUsersDict[docId];
-                if (isGovSupervisor && emp && emp.governorate !== managedGovernorate) {
-                    return showToast('هذا المسعف خارج نطاق محافظتك', true);
-                }
 
                 const existingCert = allCertificatesData.find(c => c.userId === docId && c.type === certType);
                 const today = new Date();
@@ -1721,7 +1732,7 @@
             loadRegistrations();
             loadEvents();
             loadAssignments();
-            console.log("✅ Supervisor V2 initialized (isGovSupervisor=" + isGovSupervisor + ")");
+            console.log("✅ Supervisor V3 initialized (isGovSupervisor=" + isGovSupervisor + ")");
         } catch (err) {
             console.error("❌ Initialization error:", err);
             alert("حدث خطأ أثناء تحميل الصفحة: " + err.message);
