@@ -348,11 +348,16 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>نوع الحساب</label>
-                        <select id="staffRole" class="form-control" required>
+                        <select id="staffRole" class="form-control" required onchange="toggleStaffManagedGov()">
                             <option value="">اختر النوع...</option>
-                            <option value="supervisor">مشرف</option>
+                            <option value="supervisor">مشرف عام</option>
+                            <option value="governorate_supervisor">مشرف محافظة</option>
                             <option value="operations">غرفة عمليات</option>
                         </select>
+                    </div>
+                    <div class="form-group" id="staffManagedGovGroup" style="display:none;">
+                        <label>المحافظة المُدارة</label>
+                        <select id="staffManagedGov" class="form-control"></select>
                     </div>
                     <div class="form-group"><label>الرقم العسكري</label><input type="text" id="staffEmpId" class="form-control" required></div>
                     <div class="form-group"><label>الاسم الثلاثي</label><input type="text" id="staffFullName" class="form-control" required></div>
@@ -937,37 +942,102 @@
             }; reader.readAsArrayBuffer(file);
         };
 
+        // ===== ✅ إضافة: دالة إظهار/إخفاء حقل المحافظة المُدارة =====
+        window.toggleStaffManagedGov = () => {
+            const role = document.getElementById('staffRole').value;
+            const group = document.getElementById('staffManagedGovGroup');
+            const sel = document.getElementById('staffManagedGov');
+            if (role === 'governorate_supervisor') {
+                group.style.display = 'flex';
+                // تعبئة قائمة المحافظات
+                if (sel.options.length === 0) {
+                    sel.innerHTML = '';
+                    (globalSettings.governorates || []).forEach(g => {
+                        sel.innerHTML += `<option value="${g}">${g}</option>`;
+                    });
+                }
+            } else {
+                group.style.display = 'none';
+                sel.value = '';
+            }
+        };
+
         function loadStaff() {
             onSnapshot(collection(db, "users"), (snapshot) => {
-                allStaffData = []; snapshot.forEach(docSnap => { const data = docSnap.data(); if (data.role === 'supervisor' || data.role === 'operations') allStaffData.push({ id: docSnap.id, ...data }); }); renderStaffTable(allStaffData);
+                allStaffData = []; snapshot.forEach(docSnap => { const data = docSnap.data(); if (data.role === 'supervisor' || data.role === 'governorate_supervisor' || data.role === 'operations') allStaffData.push({ id: docSnap.id, ...data }); }); renderStaffTable(allStaffData);
             });
         }
         function renderStaffTable(dataArray) {
             const tbody = document.getElementById('staffTableBody'); if (!tbody) return; tbody.innerHTML = '';
             if (dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا توجد حسابات.</td></tr>'; return; }
             dataArray.forEach(staff => {
-                const roleBadge = staff.role === 'supervisor' ? '<span style="background:#17a2b8; color:white; padding:4px 8px; border-radius:4px; font-weight:bold;">مشرف</span>' : '<span style="background:#6f42c1; color:white; padding:4px 8px; border-radius:4px; font-weight:bold;">عمليات</span>';
+                // ===== ✅ إضافة: تمييز مشرف المحافظة =====
+                let roleBadge = '';
+                if (staff.role === 'supervisor') {
+                    roleBadge = '<span style="background:#17a2b8; color:white; padding:4px 8px; border-radius:4px; font-weight:bold;">مشرف عام</span>';
+                } else if (staff.role === 'governorate_supervisor') {
+                    roleBadge = `<span style="background:#c5a059; color:white; padding:4px 8px; border-radius:4px; font-weight:bold;">مشرف ${staff.managedGovernorate || '-'}</span>`;
+                } else {
+                    roleBadge = '<span style="background:#6f42c1; color:white; padding:4px 8px; border-radius:4px; font-weight:bold;">عمليات</span>';
+                }
                 tbody.innerHTML += `<tr><td>${roleBadge}</td><td><strong>${staff.employeeId || '-'}</strong></td><td>${staff.fullName || '-'}</td><td>${staff.phone || '-'}</td><td>${staff.rank || '-'}</td><td><span style="background:#f0f0f0; padding:4px 8px; border-radius:4px; font-weight:bold; color:var(--primary-green);">${staff.accessCode || '-'}</span><button class="btn-copy" onclick="copyToClipboard('${staff.accessCode}')">نسخ</button></td><td>${staff.status === 'active' ? '<span style="color:green">نشط</span>' : '<span style="color:red">موقوف</span>'}</td><td><button class="btn-sm btn-edit" onclick="editStaff('${staff.id}')">تعديل</button><button class="btn-sm btn-delete" onclick="deleteStaff('${staff.id}')">حذف</button></td></tr>`;
             });
         }
         document.getElementById('saveStaffBtn').addEventListener('click', async () => {
             const editId = document.getElementById('editStaffId').value; const role = document.getElementById('staffRole').value; const empId = document.getElementById('staffEmpId').value.trim(); const fullName = document.getElementById('staffFullName').value.trim(); const phone = document.getElementById('staffPhone').value.trim(); const rank = document.getElementById('staffRank').value; const accessCode = document.getElementById('staffAccessCode').value; const status = document.getElementById('staffStatus').value;
+            // ===== ✅ إضافة: قراءة المحافظة المُدارة =====
+            const managedGov = (role === 'governorate_supervisor') ? document.getElementById('staffManagedGov').value : '';
+            
             if (!role || !empId || !fullName) return showToast('يرجى تعبئة الحقول', true);
+            // ===== ✅ إضافة: التحقق من وجود محافظة =====
+            if (role === 'governorate_supervisor' && !managedGov) return showToast('يرجى اختيار المحافظة المُدارة', true);
+            
             try {
-                if (editId) { await updateDoc(doc(db, "users", editId), { role, employeeId: empId, fullName, phone, rank, accessCode, status }); showToast('تم تعديل المستخدم'); } 
-                else { if (allUsersDict[empId]) return showToast('هذا الرقم مسجل مسبقاً!', true); await setDoc(doc(db, "users", empId), { role, employeeId: empId, fullName, phone, rank, accessCode, status, createdAt: serverTimestamp() }); showToast(`تم إنشاء الحساب. الكود: ${accessCode}`); }
+                if (editId) { 
+                    await updateDoc(doc(db, "users", editId), { 
+                        role, employeeId: empId, fullName, phone, rank, accessCode, status,
+                        managedGovernorate: managedGov
+                    }); 
+                    showToast('تم تعديل المستخدم'); 
+                } 
+                else { 
+                    if (allUsersDict[empId]) return showToast('هذا الرقم مسجل مسبقاً!', true); 
+                    await setDoc(doc(db, "users", empId), { 
+                        role, employeeId: empId, fullName, phone, rank, accessCode, status,
+                        managedGovernorate: managedGov,
+                        createdAt: serverTimestamp() 
+                    }); 
+                    showToast(`تم إنشاء الحساب. الكود: ${accessCode}`); 
+                }
                 resetStaffForm();
             } catch (e) { showToast('خطأ: ' + e.message, true); }
         });
         window.editStaff = (id) => {
             const staff = allStaffData.find(s => s.id === id); if (!staff) return;
-            document.getElementById('editStaffId').value = staff.id; document.getElementById('staffRole').value = staff.role; document.getElementById('staffEmpId').value = staff.employeeId; document.getElementById('staffFullName').value = staff.fullName; document.getElementById('staffPhone').value = staff.phone || ''; document.getElementById('staffRank').value = staff.rank; document.getElementById('staffAccessCode').value = staff.accessCode; document.getElementById('staffStatus').value = staff.status || 'active'; document.getElementById('staffFormTitle').innerText = 'تعديل بيانات المستخدم'; document.getElementById('cancelStaffBtn').style.display = 'flex'; window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('editStaffId').value = staff.id; document.getElementById('staffRole').value = staff.role; document.getElementById('staffEmpId').value = staff.employeeId; document.getElementById('staffFullName').value = staff.fullName; document.getElementById('staffPhone').value = staff.phone || ''; document.getElementById('staffRank').value = staff.rank; document.getElementById('staffAccessCode').value = staff.accessCode; document.getElementById('staffStatus').value = staff.status || 'active'; 
+            // ===== ✅ إضافة: تعبئة المحافظة المُدارة =====
+            toggleStaffManagedGov();
+            if (staff.role === 'governorate_supervisor') {
+                document.getElementById('staffManagedGov').value = staff.managedGovernorate || '';
+            }
+            document.getElementById('staffFormTitle').innerText = 'تعديل بيانات المستخدم'; document.getElementById('cancelStaffBtn').style.display = 'flex'; window.scrollTo({ top: 0, behavior: 'smooth' });
         };
         window.resetStaffForm = () => {
             document.getElementById('editStaffId').value = ''; document.getElementById('staffRole').value = ''; document.getElementById('staffEmpId').value = ''; document.getElementById('staffFullName').value = ''; document.getElementById('staffPhone').value = ''; document.getElementById('staffRank').value = 'جندي'; document.getElementById('staffAccessCode').value = generateStaffCode(); document.getElementById('staffStatus').value = 'active'; document.getElementById('staffFormTitle').innerText = 'إضافة مستخدم جديد'; document.getElementById('cancelStaffBtn').style.display = 'none';
+            // ===== ✅ إضافة: إخفاء حقل المحافظة =====
+            document.getElementById('staffManagedGovGroup').style.display = 'none';
+            document.getElementById('staffManagedGov').value = '';
         };
         window.deleteStaff = async (id) => { if (confirm('هل أنت متأكد من حذف هذا المستخدم نهائياً؟')) { await deleteDoc(doc(db, "users", id)); showToast('تم الحذف'); } };
-        document.getElementById('searchStaff').addEventListener('input', (e) => { const term = e.target.value.toLowerCase(); renderStaffTable(allStaffData.filter(s => (s.fullName && s.fullName.includes(term)) || (s.employeeId && s.employeeId.includes(term)) || (s.role === 'supervisor' ? 'مشرف' : 'عمليات').includes(term))); });
+        document.getElementById('searchStaff').addEventListener('input', (e) => { 
+            const term = e.target.value.toLowerCase(); 
+            renderStaffTable(allStaffData.filter(s => 
+                (s.fullName && s.fullName.includes(term)) || 
+                (s.employeeId && s.employeeId.includes(term)) || 
+                (s.role === 'supervisor' ? 'مشرف' : s.role === 'governorate_supervisor' ? 'مشرف محافظة' : 'عمليات').includes(term) ||
+                (s.managedGovernorate && s.managedGovernorate.includes(term))
+            )); 
+        });
 
         async function loadSettingsFromDB() {
             const docSnap = await getDoc(doc(db, "settings", "systemConfig"));
@@ -986,6 +1056,8 @@
             const editEmpGov = document.getElementById('editEmpGov'); if(editEmpGov) { editEmpGov.innerHTML = ''; globalSettings.governorates.forEach(g => editEmpGov.innerHTML += `<option value="${g}">${g}</option>`); }
             const filterCertGov = document.getElementById('filterCertGov'); if(filterCertGov) { filterCertGov.innerHTML = '<option value="">الكل</option>'; globalSettings.governorates.forEach(g => filterCertGov.innerHTML += `<option value="${g}">${g}</option>`); }
             const filterGovName = document.getElementById('filterGovName'); if(filterGovName) { filterGovName.innerHTML = '<option value="">-- كل المحافظات --</option>'; globalSettings.governorates.forEach(g => filterGovName.innerHTML += `<option value="${g}">${g}</option>`); }
+            // ===== ✅ إضافة: تعبئة قائمة المحافظات المُدارة =====
+            const staffManagedGov = document.getElementById('staffManagedGov'); if(staffManagedGov) { const currentVal = staffManagedGov.value; staffManagedGov.innerHTML = ''; globalSettings.governorates.forEach(g => staffManagedGov.innerHTML += `<option value="${g}">${g}</option>`); if (currentVal) staffManagedGov.value = currentVal; }
         }
 
         window.renderSettings = () => {
@@ -1019,6 +1091,11 @@
                 snapshot.forEach((docSnap) => { allUsersDict[docSnap.id] = docSnap.data(); allEmployeesData.push({ id: docSnap.id, ...docSnap.data() }); });
                 renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee')); renderDashboardStats();
                 if (document.getElementById('eventsReports').classList.contains('active')) { renderHistParticipantsList(document.getElementById('histParticipantSearch').value || ''); }
+                // ===== ✅ إضافة: تحديث قائمة المشرفين تلقائياً =====
+                if (allStaffData.length > 0 || document.getElementById('staff').classList.contains('active')) {
+                    allStaffData = allEmployeesData.filter(u => u.role === 'supervisor' || u.role === 'governorate_supervisor' || u.role === 'operations');
+                    renderStaffTable(allStaffData);
+                }
             });
             onSnapshot(collection(db, "certificates"), (snapshot) => {
                 allCertificatesData = []; snapshot.forEach((docSnap) => allCertificatesData.push({ id: docSnap.id, ...docSnap.data() }));
@@ -1072,7 +1149,6 @@
         function calculateExpiry() { const issue = document.getElementById('certIssueDate').value; const duration = parseInt(document.getElementById('certDuration').value); if (issue && duration) { const date = new Date(issue); date.setMonth(date.getMonth() + duration); document.getElementById('certExpiryDate').value = date.toISOString().split('T')[0]; } }
         document.getElementById('certIssueDate').addEventListener('input', calculateExpiry); document.getElementById('certDuration').addEventListener('input', calculateExpiry);
         
-        // منع التكرار والتجديد التلقائي
         document.getElementById('addCertForm').addEventListener('submit', async (e) => { 
             e.preventDefault(); 
             const docId = document.getElementById('certEmpDocId').value; 
@@ -1238,7 +1314,7 @@
                 let typeColor = '#1565c0'; if (ev.type === 'مؤتمر') typeColor = '#6f42c1'; if (ev.type === 'ورشة عمل') typeColor = '#c5a059';
                 const isHistorical = ev.isHistorical ? '<span class="historical-badge">📜 سابق</span>' : '';
                 const namesList = assignedIds.map(id => { const emp = allUsersDict[id]; return emp ? emp.fullName : id; }).join('، ');
-                tbody.innerHTML += `<tr><td><span style="background:${typeColor}20; padding:4px 8px; border-radius:4px; color:${typeColor}; font-weight:bold; border:1px solid ${typeColor}40;">${ev.type || '-'}</span></td><td><strong>${ev.title || '-'}</strong> ${isHistorical}</td><td>${ev.startDate || '-'} إلى ${ev.endDate || '-'}</td><td>${ev.location || '-'}</td><td>${ev.organizer || '-'}</td><td style="max-width:350px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${namesList || '-'}</td><td><strong>${assignedIds.length}</strong></td><td style="color:var(--success); font-weight:bold;">${receivedCount}</td><td style="color:${pendingCount > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${pendingCount}</td></tr>`;
+                tbody.innerHTML += `<tr><td><span style="background:${typeColor}20; padding:4px 8px; border-radius:4px; color:${typeColor}; font-weight:bold; border:1px solid ${typeColor}40;">${ev.type}</span></td><td><strong>${ev.title}</strong> ${isHistorical}</td><td>${ev.startDate} إلى ${ev.endDate}</td><td>${ev.location}</td><td>${ev.organizer}</td><td style="max-width:350px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${namesList || '-'}</td><td><strong>${assignedIds.length}</strong></td><td style="color:var(--success); font-weight:bold;">${receivedCount}</td><td style="color:${pendingCount > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:bold;">${pendingCount}</td></tr>`;
             });
             tbody.innerHTML += `<tr style="background:#f0f0f0; font-weight:bold; border-top:2px solid var(--primary-green);"><td colspan="6" style="text-align:center;">الإجمالي</td><td>${totalAssigned}</td><td style="color:var(--success);">${totalReceived}</td><td style="color:var(--danger);">${totalPending}</td></tr>`;
             document.getElementById('eventsReportTotal').innerText = filteredEventsReport.length; document.getElementById('eventsReportAssigned').innerText = totalAssigned; document.getElementById('eventsReportReceived').innerText = totalReceived; document.getElementById('eventsReportPending').innerText = totalPending;
@@ -1251,54 +1327,56 @@
             });
             const ws = XLSX.utils.json_to_sheet(dataToExport); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "المؤتمرات والورش"); XLSX.writeFile(wb, `تقرير_المؤتمرات_${new Date().toISOString().split('T')[0]}.xlsx`); showToast('تم تصدير الملف بنجاح');
         };
-        window.exportGovReportToExcel = () => { const table = document.getElementById('govReportsTable'); const wb = XLSX.utils.table_to_book(table, {sheet: "المحافظات"}); XLSX.writeFile(wb, `تقرير_المحافظات_${new Date().toISOString().split('T')[0]}.xlsx`); showToast('تم تصدير الملف'); };
 
-        function renderGovReports() {
-            const selectedGov = document.getElementById('filterGovName').value; const today = new Date(); const govStats = {};
-            globalSettings.governorates.forEach(g => { govStats[g] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 }; });
-            if(!govStats['غير محدد']) govStats['غير محدد'] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 };
-            const employeesOnly = allEmployeesData.filter(u => !u.role || u.role === 'employee');
-            employeesOnly.forEach(emp => { const gov = emp.governorate || 'غير محدد'; if (!govStats[gov]) govStats[gov] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 }; govStats[gov].employees++; });
-            allCertificatesData.forEach(cert => {
-                const emp = allUsersDict[cert.userId]; if (!emp) return;
-                const gov = emp.governorate || 'غير محدد'; if (!govStats[gov]) govStats[gov] = { employees: 0, valid: 0, warning: 0, expired: 0, total: 0 };
-                const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24));
-                govStats[gov].total++; if (diffDays < 0) govStats[gov].expired++; else if (diffDays <= 90) govStats[gov].warning++; else govStats[gov].valid++;
-            });
-            let totalEmp = 0, totalValid = 0, totalWarn = 0, totalExp = 0; const tbody = document.getElementById('govReportsTableBody'); tbody.innerHTML = '';
-            let govsToShow = Object.keys(govStats).sort(); if (selectedGov) { govsToShow = [selectedGov]; }
-            govsToShow.forEach(gov => {
-                const s = govStats[gov]; totalEmp += s.employees; totalValid += s.valid; totalWarn += s.warning; totalExp += s.expired;
-                tbody.innerHTML += `<tr><td><strong>${gov}</strong></td><td>${s.employees}</td><td style="color:var(--success); font-weight:bold;">${s.valid}</td><td style="color:var(--warning); font-weight:bold;">${s.warning}</td><td style="color:var(--danger); font-weight:bold;">${s.expired}</td><td><strong>${s.total}</strong></td></tr>`;
-            });
-            tbody.innerHTML += `<tr style="background:#f0f0f0; font-weight:bold; border-top:2px solid var(--primary-green);"><td>الإجمالي</td><td>${totalEmp}</td><td style="color:var(--success);">${totalValid}</td><td style="color:var(--warning);">${totalWarn}</td><td style="color:var(--danger);">${totalExp}</td><td>${totalValid+totalWarn+totalExp}</td></tr>`;
-            document.getElementById('govTotalEmployees').innerText = totalEmp; document.getElementById('govTotalValid').innerText = totalValid; document.getElementById('govTotalWarning').innerText = totalWarn; document.getElementById('govTotalExpired').innerText = totalExp;
+        window.renderGovReports = () => {
+            const selectedGov = document.getElementById('filterGovName').value;
+            const employees = allEmployeesData.filter(u => (!u.role || u.role === 'employee'));
+            const governorates = globalSettings.governorates || [];
+            const stats = {}; governorates.forEach(g => { stats[g] = { totalEmps: 0, valid: 0, warning: 0, expired: 0, totalCerts: 0 }; });
+            const today = new Date();
+            employees.forEach(emp => { const gov = emp.governorate || 'غير محدد'; if (!stats[gov]) stats[gov] = { totalEmps: 0, valid: 0, warning: 0, expired: 0, totalCerts: 0 }; stats[gov].totalEmps++; });
+            allCertificatesData.forEach(cert => { const emp = allUsersDict[cert.userId]; if (!emp) return; const gov = emp.governorate || 'غير محدد'; if (!stats[gov]) stats[gov] = { totalEmps: 0, valid: 0, warning: 0, expired: 0, totalCerts: 0 }; stats[gov].totalCerts++; const diffDays = Math.ceil((new Date(cert.expiryDate) - today) / (1000 * 60 * 60 * 24)); if (diffDays < 0) stats[gov].expired++; else if (diffDays <= 90) stats[gov].warning++; else stats[gov].valid++; });
+            let totalEmployees = 0, totalValid = 0, totalWarning = 0, totalExpired = 0;
+            Object.keys(stats).forEach(gov => { if (selectedGov && gov !== selectedGov) return; totalEmployees += stats[gov].totalEmps; totalValid += stats[gov].valid; totalWarning += stats[gov].warning; totalExpired += stats[gov].expired; });
+            document.getElementById('govTotalEmployees').innerText = totalEmployees; document.getElementById('govTotalValid').innerText = totalValid; document.getElementById('govTotalWarning').innerText = totalWarning; document.getElementById('govTotalExpired').innerText = totalExpired;
+            const tbody = document.getElementById('govReportsTableBody'); tbody.innerHTML = '';
+            Object.keys(stats).forEach(gov => { if (selectedGov && gov !== selectedGov) return; const s = stats[gov]; tbody.innerHTML += `<tr><td><strong>${gov}</strong></td><td>${s.totalEmps}</td><td style="color: var(--success); font-weight: bold;">${s.valid}</td><td style="color: var(--warning); font-weight: bold;">${s.warning}</td><td style="color: var(--danger); font-weight: bold;">${s.expired}</td><td>${s.totalCerts}</td></tr>`; });
+            renderGovCharts(stats, selectedGov);
+        };
+        function renderGovCharts(stats, selectedGov) {
+            const labels = Object.keys(stats).filter(g => !selectedGov || g === selectedGov);
+            const empData = labels.map(g => stats[g].totalEmps); const validData = labels.map(g => stats[g].valid); const warningData = labels.map(g => stats[g].warning); const expiredData = labels.map(g => stats[g].expired);
             if (govEmpChartInstance) govEmpChartInstance.destroy();
-            govEmpChartInstance = new Chart(document.getElementById('govEmployeesChart'), { type: 'bar', data: { labels: govsToShow, datasets: [{ label: 'عدد المسعفين', data: govsToShow.map(g => govStats[g].employees), backgroundColor: '#1565c0', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+            const ctx1 = document.getElementById('govEmployeesChart').getContext('2d');
+            govEmpChartInstance = new Chart(ctx1, { type: 'bar', data: { labels, datasets: [{ label: 'عدد المسعفين', data: empData, backgroundColor: '#1565c0' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
             if (govCertsChartInstance) govCertsChartInstance.destroy();
-            govCertsChartInstance = new Chart(document.getElementById('govCertsChart'), { type: 'bar', data: { labels: govsToShow, datasets: [{ label: 'سارية', data: govsToShow.map(g => govStats[g].valid), backgroundColor: '#2e7d32' }, { label: 'تنتهي قريباً', data: govsToShow.map(g => govStats[g].warning), backgroundColor: '#ef6c00' }, { label: 'منتهية', data: govsToShow.map(g => govStats[g].expired), backgroundColor: '#d32f2f' }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: 'top' } }, scales: { x: { stacked: false }, y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+            const ctx2 = document.getElementById('govCertsChart').getContext('2d');
+            govCertsChartInstance = new Chart(ctx2, { type: 'bar', data: { labels, datasets: [{ label: 'سارية', data: validData, backgroundColor: '#2e7d32' }, { label: 'تنتهي قريباً', data: warningData, backgroundColor: '#ef6c00' }, { label: 'منتهية', data: expiredData, backgroundColor: '#d32f2f' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } } });
         }
+        window.exportGovReportToExcel = () => {
+            const table = document.getElementById('govReportsTable'); const wb = XLSX.utils.table_to_book(table, { sheet: "المحافظات" }); XLSX.writeFile(wb, `تقرير_المحافظات_${new Date().toISOString().split('T')[0]}.xlsx`);
+        };
 
-        function populateReportFilters() {
-            const filterType = document.getElementById('filterCertType'); filterType.innerHTML = '<option value="">كل الأنواع</option>';
-            globalSettings.courseTypes.forEach(type => { filterType.innerHTML += `<option value="${type.name}">${type.name}</option>`; });
-        }
+        window.populateReportFilters = () => {
+            const filterType = document.getElementById('filterCertType'); if(!filterType) return; filterType.innerHTML = '<option value="">الكل</option>'; globalSettings.courseTypes.forEach(type => filterType.innerHTML += `<option value="${type.name}">${type.name}</option>`);
+        };
         window.applyFilters = () => {
-            const filterType = document.getElementById('filterCertType').value; const filterStatus = document.getElementById('filterCertStatus').value; const filterGov = document.getElementById('filterCertGov').value; const searchTerm = document.getElementById('filterSearch').value.toLowerCase(); const tbody = document.getElementById('reportTableBody'); tbody.innerHTML = '';
-            const today = new Date(); let filteredData = allCertificatesData;
+            const filterType = document.getElementById('filterCertType').value; const filterStatus = document.getElementById('filterCertStatus').value; const filterGov = document.getElementById('filterCertGov').value; const searchTerm = document.getElementById('filterSearch').value.toLowerCase();
+            const tbody = document.getElementById('reportTableBody'); tbody.innerHTML = ''; const today = new Date();
+            let filteredData = allCertificatesData;
             if (filterType) filteredData = filteredData.filter(c => c.type === filterType);
             if (filterGov) filteredData = filteredData.filter(c => { const emp = allUsersDict[c.userId]; return emp && emp.governorate === filterGov; });
-            if (filterStatus) { filteredData = filteredData.filter(c => { const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24)); if (filterStatus === 'valid') return diffDays > 90; if (filterStatus === 'warning') return diffDays >= 0 && diffDays <= 90; if (filterStatus === 'expired') return diffDays < 0; return true; }); }
-            if (searchTerm) { filteredData = filteredData.filter(c => { const emp = allUsersDict[c.userId] || { fullName: '', employeeId: '' }; return (emp.fullName && emp.fullName.toLowerCase().includes(searchTerm)) || (emp.employeeId && emp.employeeId.includes(searchTerm)); }); }
+            if (filterStatus) filteredData = filteredData.filter(c => { const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24)); if (filterStatus === 'valid') return diffDays > 90; if (filterStatus === 'warning') return diffDays >= 0 && diffDays <= 90; if (filterStatus === 'expired') return diffDays < 0; return true; });
+            if (searchTerm) filteredData = filteredData.filter(c => { const emp = allUsersDict[c.userId] || { fullName: '', employeeId: '' }; return (emp.fullName && emp.fullName.toLowerCase().includes(searchTerm)) || (emp.employeeId && emp.employeeId.includes(searchTerm)); });
             if (filteredData.length === 0) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>'; return; }
             filteredData.forEach(c => {
                 const emp = allUsersDict[c.userId]; const empName = emp ? emp.fullName : 'مسعف محذوف أو غير مسجل'; const empId = emp ? emp.employeeId : '-'; const empRank = emp ? emp.rank : '-'; const empGov = emp ? (emp.governorate || '-') : '-';
                 const diffDays = Math.ceil((new Date(c.expiryDate) - today) / (1000 * 60 * 60 * 24));
                 let statusBadge = `<span class="status-badge bg-success">سارية</span>`; if (diffDays < 0) statusBadge = `<span class="status-badge bg-danger">منتهية</span>`; else if (diffDays <= 90) statusBadge = `<span class="status-badge bg-warning">تنتهي قريباً</span>`;
-                tbody.innerHTML += `<tr><td><strong>${empName}</strong></td><td>${empId}</td><td>${empRank}</td><td>${empGov}</td><td>${c.type || 'شهادة غير مسماة'}</td><td>${c.issueDate}</td><td>${c.expiryDate}</td><td>${statusBadge}</td></tr>`;
+                tbody.innerHTML += `<tr><td><strong>${empName}</strong></td><td>${empId}</td><td>${empRank}</td><td>${empGov}</td><td>${c.type || 'شهادة غير مسماة'}</td><td>${c.issueDate || '-'}</td><td>${c.expiryDate || '-'}</td><td>${statusBadge}</td></tr>`;
             });
         };
-        window.exportToExcel = () => { const table = document.getElementById('reportTable'); const wb = XLSX.utils.table_to_book(table, {sheet: "التقارير"}); XLSX.writeFile(wb, `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.xlsx`); };
+        window.exportToExcel = () => { const table = document.getElementById('reportTable'); const wb = XLSX.utils.table_to_book(table, { sheet: "التقارير" }); XLSX.writeFile(wb, `تقرير_الشهادات_${new Date().toISOString().split('T')[0]}.xlsx`); };
     </script>
 </body>
 </html>
