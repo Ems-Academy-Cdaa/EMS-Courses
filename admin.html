@@ -161,7 +161,7 @@
         #installPwaBtn:hover { background: #2a3a2a; transform: translateY(-2px); }
 
         @media print {
-            @page { margin: 10mm; size: A4 landscape; }
+            @page { margin: 15mm 10mm 20mm 10mm; size: A4 landscape; }
             body > *:not(#printWrapper) { display: none !important; }
             #printWrapper { display: block !important; }
             #printWrapper .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
@@ -200,7 +200,8 @@
     </div>
 
     <aside class="sidebar">
-        <div class="sidebar-header"><img src="logo.png" alt="الشعار" onerror="this.style.display='none'"><h2>الإدارة العليا</h2></div>
+        <!-- ✅ التعديل 1: تغيير "الإدارة العليا" إلى "الإدارة العامة للإسعاف" -->
+        <div class="sidebar-header"><img src="logo.png" alt="الشعار" onerror="this.style.display='none'"><h2>الإدارة العامة للإسعاف</h2></div>
         <div class="sidebar-menu">
             <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
             <div class="menu-item" onclick="switchTab('courses', this)"><span>📚</span> إدارة الدورات</div>
@@ -661,8 +662,7 @@
             </div>
         </div>
     </main>
-
-    <div class="modal-overlay" id="assignModal">
+        <div class="modal-overlay" id="assignModal">
         <div class="modal-content" style="max-width: 800px;">
             <div class="modal-header">
                 <h3 id="assignModalTitle">اختيار المسعفين المكلفين</h3>
@@ -784,6 +784,7 @@
             updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
         };
 
+        // ===== ✅ دالة الطباعة المعدّلة بالكامل =====
         window.printReport = (reportTitle) => {
             let sourceId = 'printArea';
             if (document.getElementById('eventsReports').classList.contains('active')) sourceId = 'printAreaEvents';
@@ -793,11 +794,46 @@
             const sourceEl = document.getElementById(sourceId);
             if (!sourceEl) { alert('لم يتم العثور على محتوى للطباعة'); return; }
 
+            // ✅ التعديل 4: تحويل الرسومات البيانية (Canvas) إلى صور PNG قبل الطباعة
+            const originalCanvases = sourceEl.querySelectorAll('canvas');
+            const canvasDataURLs = [];
+            originalCanvases.forEach((canvas, idx) => {
+                try {
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = canvas.width;
+                    tempCanvas.height = canvas.height;
+                    const ctx = tempCanvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                    ctx.drawImage(canvas, 0, 0);
+                    canvasDataURLs.push({ index: idx, dataURL: tempCanvas.toDataURL('image/png') });
+                } catch (e) {
+                    console.warn('فشل تحويل Canvas:', e);
+                }
+            });
+
             const clone = sourceEl.cloneNode(true);
+
+            // ✅ استبدال Canvas في النسخة بـ <img>
+            const clonedCanvases = clone.querySelectorAll('canvas');
+            clonedCanvases.forEach((c, idx) => {
+                const data = canvasDataURLs.find(x => x.index === idx);
+                if (data) {
+                    const img = document.createElement('img');
+                    img.src = data.dataURL;
+                    img.style.maxWidth = '100%';
+                    img.style.maxHeight = '250px';
+                    img.style.display = 'block';
+                    img.style.margin = '10px auto';
+                    c.replaceWith(img);
+                }
+            });
+
             clone.querySelectorAll('.btn-print, .btn-export, .btn-export-pdf, .filters-grid, .search-bar, button').forEach(el => el.remove());
 
             const logoUrl = globalSettings.logoUrl || 'logo.png';
-            const stampUrl = globalSettings.stampUrl || logoUrl;
+            const printDate = new Date().toLocaleDateString('ar-OM');
+            const printTime = new Date().toLocaleTimeString('ar-OM', { hour12: false });
             
             const printHTML = `
                 <!DOCTYPE html>
@@ -806,7 +842,7 @@
                     <meta charset="UTF-8">
                     <title>${reportTitle}</title>
                     <style>
-                        @page { margin: 10mm; size: A4 landscape; }
+                        @page { margin: 15mm 10mm 20mm 10mm; size: A4 landscape; }
                         * { box-sizing: border-box; margin: 0; padding: 0; }
                         body { font-family: 'Tajawal', Arial, sans-serif; padding: 15px; background: white; color: black; }
                         .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
@@ -819,11 +855,34 @@
                         th, td { padding: 6px; font-size: 11px; border: 1px solid #999; text-align: right; white-space: nowrap; color: black; }
                         th { background: #eee; font-weight: bold; }
                         .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
-                        .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; display: inline-block; }
                         .dash-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
                         .dash-card { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; text-align: center; }
                         .dash-card h3 { font-size: 12px; color: #666; margin-bottom: 5px; }
                         .dash-card .number { font-size: 22px; font-weight: 800; }
+                        img { max-width: 100%; height: auto; }
+                        /* ✅ التعديل 3: اسم الشخص + التاريخ + الوقت أسفل كل صفحة */
+                        @media print {
+                            body::before {
+                                content: "طُبع بواسطة: ${currentUserName}";
+                                position: fixed;
+                                top: 5mm;
+                                right: 10mm;
+                                font-size: 10px;
+                                color: #666;
+                                font-family: 'Tajawal', sans-serif;
+                            }
+                            body::after {
+                                content: "التاريخ: ${printDate} - ${printTime}";
+                                position: fixed;
+                                bottom: 5mm;
+                                left: 0;
+                                right: 0;
+                                text-align: center;
+                                font-size: 10px;
+                                color: #666;
+                                font-family: 'Tajawal', sans-serif;
+                            }
+                        }
                     </style>
                 </head>
                 <body>
@@ -833,15 +892,13 @@
                         <h2>الإدارة العامة للإسعاف</h2>
                         <div class="report-type">${reportTitle}</div>
                         <div class="report-meta">
-                            <span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span>
+                            <span>التاريخ: ${printDate}</span>
                             <span>طُبع بواسطة: ${currentUserName}</span>
                         </div>
                     </div>
                     ${clone.innerHTML}
                     <div class="print-footer-official">
-                        <img src="${stampUrl}" class="stamp-print" onerror="this.style.display='none'">
-                        <div>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف</div>
-                        <div>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>
+                        <div style="font-size:11px; color:#555;">تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف</div>
                     </div>
                 </body>
                 </html>`;
@@ -861,11 +918,11 @@
         window.exportToPDF = async (containerId, filename) => {
             const element = document.getElementById(containerId);
             if (!element) return showToast('لا يوجد محتوى للتصدير', true);
-            const logoUrl = globalSettings.logoUrl || 'logo.png'; const stampUrl = globalSettings.stampUrl || logoUrl;
+            const logoUrl = globalSettings.logoUrl || 'logo.png';
             await new Promise((resolve) => { const img1 = new Image(); img1.crossOrigin = 'anonymous'; img1.onload = img1.onerror = resolve; img1.src = logoUrl; setTimeout(resolve, 2000); });
             const clone = element.cloneNode(true); clone.querySelectorAll('button, .filters-grid, .search-bar').forEach(b => b.remove());
             const headerHTML = `<div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;"><img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'"><div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div><div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف</div><div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}</div><div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;"><span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span><span>طُبع بواسطة: ${currentUserName}</span></div></div>`;
-            const footerHTML = `<div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #999; font-size:10px; color:#555;"><img src="${stampUrl}" style="height:60px; margin-bottom:4px;" onerror="this.style.display='none'"><br>تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف<br>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>`;
+            const footerHTML = `<div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #999; font-size:10px; color:#555;">تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف<br>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>`;
             const wrapper = document.createElement('div'); wrapper.style.background = 'white'; wrapper.style.padding = '15px'; wrapper.style.width = '100%'; wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
             const opt = { margin: [8, 8, 8, 8], filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, allowTaint: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }, pagebreak: { mode: ['avoid-all', 'css', 'legacy'] } };
             html2pdf().set(opt).from(wrapper).save(); showToast('تم تصدير PDF');
@@ -978,14 +1035,12 @@
             }; reader.readAsArrayBuffer(file);
         };
 
-        // ===== ✅ إضافة: دالة إظهار/إخفاء حقل المحافظة المُدارة =====
         window.toggleStaffManagedGov = () => {
             const role = document.getElementById('staffRole').value;
             const group = document.getElementById('staffManagedGovGroup');
             const sel = document.getElementById('staffManagedGov');
             if (role === 'governorate_supervisor') {
                 group.style.display = 'flex';
-                // تعبئة قائمة المحافظات
                 if (sel.options.length === 0) {
                     sel.innerHTML = '';
                     (globalSettings.governorates || []).forEach(g => {
@@ -1007,7 +1062,6 @@
             const tbody = document.getElementById('staffTableBody'); if (!tbody) return; tbody.innerHTML = '';
             if (dataArray.length === 0) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا توجد حسابات.</td></tr>'; return; }
             dataArray.forEach(staff => {
-                // ===== ✅ إضافة: تمييز مشرف المحافظة =====
                 let roleBadge = '';
                 if (staff.role === 'supervisor') {
                     roleBadge = '<span style="background:#17a2b8; color:white; padding:4px 8px; border-radius:4px; font-weight:bold;">مشرف عام</span>';
@@ -1021,28 +1075,17 @@
         }
         document.getElementById('saveStaffBtn').addEventListener('click', async () => {
             const editId = document.getElementById('editStaffId').value; const role = document.getElementById('staffRole').value; const empId = document.getElementById('staffEmpId').value.trim(); const fullName = document.getElementById('staffFullName').value.trim(); const phone = document.getElementById('staffPhone').value.trim(); const rank = document.getElementById('staffRank').value; const accessCode = document.getElementById('staffAccessCode').value; const status = document.getElementById('staffStatus').value;
-            // ===== ✅ إضافة: قراءة المحافظة المُدارة =====
             const managedGov = (role === 'governorate_supervisor') ? document.getElementById('staffManagedGov').value : '';
-            
             if (!role || !empId || !fullName) return showToast('يرجى تعبئة الحقول', true);
-            // ===== ✅ إضافة: التحقق من وجود محافظة =====
             if (role === 'governorate_supervisor' && !managedGov) return showToast('يرجى اختيار المحافظة المُدارة', true);
-            
             try {
                 if (editId) { 
-                    await updateDoc(doc(db, "users", editId), { 
-                        role, employeeId: empId, fullName, phone, rank, accessCode, status,
-                        managedGovernorate: managedGov
-                    }); 
+                    await updateDoc(doc(db, "users", editId), { role, employeeId: empId, fullName, phone, rank, accessCode, status, managedGovernorate: managedGov }); 
                     showToast('تم تعديل المستخدم'); 
                 } 
                 else { 
                     if (allUsersDict[empId]) return showToast('هذا الرقم مسجل مسبقاً!', true); 
-                    await setDoc(doc(db, "users", empId), { 
-                        role, employeeId: empId, fullName, phone, rank, accessCode, status,
-                        managedGovernorate: managedGov,
-                        createdAt: serverTimestamp() 
-                    }); 
+                    await setDoc(doc(db, "users", empId), { role, employeeId: empId, fullName, phone, rank, accessCode, status, managedGovernorate: managedGov, createdAt: serverTimestamp() }); 
                     showToast(`تم إنشاء الحساب. الكود: ${accessCode}`); 
                 }
                 resetStaffForm();
@@ -1051,16 +1094,12 @@
         window.editStaff = (id) => {
             const staff = allStaffData.find(s => s.id === id); if (!staff) return;
             document.getElementById('editStaffId').value = staff.id; document.getElementById('staffRole').value = staff.role; document.getElementById('staffEmpId').value = staff.employeeId; document.getElementById('staffFullName').value = staff.fullName; document.getElementById('staffPhone').value = staff.phone || ''; document.getElementById('staffRank').value = staff.rank; document.getElementById('staffAccessCode').value = staff.accessCode; document.getElementById('staffStatus').value = staff.status || 'active'; 
-            // ===== ✅ إضافة: تعبئة المحافظة المُدارة =====
             toggleStaffManagedGov();
-            if (staff.role === 'governorate_supervisor') {
-                document.getElementById('staffManagedGov').value = staff.managedGovernorate || '';
-            }
+            if (staff.role === 'governorate_supervisor') document.getElementById('staffManagedGov').value = staff.managedGovernorate || '';
             document.getElementById('staffFormTitle').innerText = 'تعديل بيانات المستخدم'; document.getElementById('cancelStaffBtn').style.display = 'flex'; window.scrollTo({ top: 0, behavior: 'smooth' });
         };
         window.resetStaffForm = () => {
             document.getElementById('editStaffId').value = ''; document.getElementById('staffRole').value = ''; document.getElementById('staffEmpId').value = ''; document.getElementById('staffFullName').value = ''; document.getElementById('staffPhone').value = ''; document.getElementById('staffRank').value = 'جندي'; document.getElementById('staffAccessCode').value = generateStaffCode(); document.getElementById('staffStatus').value = 'active'; document.getElementById('staffFormTitle').innerText = 'إضافة مستخدم جديد'; document.getElementById('cancelStaffBtn').style.display = 'none';
-            // ===== ✅ إضافة: إخفاء حقل المحافظة =====
             document.getElementById('staffManagedGovGroup').style.display = 'none';
             document.getElementById('staffManagedGov').value = '';
         };
@@ -1092,7 +1131,6 @@
             const editEmpGov = document.getElementById('editEmpGov'); if(editEmpGov) { editEmpGov.innerHTML = ''; globalSettings.governorates.forEach(g => editEmpGov.innerHTML += `<option value="${g}">${g}</option>`); }
             const filterCertGov = document.getElementById('filterCertGov'); if(filterCertGov) { filterCertGov.innerHTML = '<option value="">الكل</option>'; globalSettings.governorates.forEach(g => filterCertGov.innerHTML += `<option value="${g}">${g}</option>`); }
             const filterGovName = document.getElementById('filterGovName'); if(filterGovName) { filterGovName.innerHTML = '<option value="">-- كل المحافظات --</option>'; globalSettings.governorates.forEach(g => filterGovName.innerHTML += `<option value="${g}">${g}</option>`); }
-            // ===== ✅ إضافة: تعبئة قائمة المحافظات المُدارة =====
             const staffManagedGov = document.getElementById('staffManagedGov'); if(staffManagedGov) { const currentVal = staffManagedGov.value; staffManagedGov.innerHTML = ''; globalSettings.governorates.forEach(g => staffManagedGov.innerHTML += `<option value="${g}">${g}</option>`); if (currentVal) staffManagedGov.value = currentVal; }
         }
 
@@ -1127,7 +1165,6 @@
                 snapshot.forEach((docSnap) => { allUsersDict[docSnap.id] = docSnap.data(); allEmployeesData.push({ id: docSnap.id, ...docSnap.data() }); });
                 renderEmployeesTable(allEmployeesData.filter(u => !u.role || u.role === 'employee')); renderDashboardStats();
                 if (document.getElementById('eventsReports').classList.contains('active')) { renderHistParticipantsList(document.getElementById('histParticipantSearch').value || ''); }
-                // ===== ✅ إضافة: تحديث قائمة المشرفين تلقائياً =====
                 if (allStaffData.length > 0 || document.getElementById('staff').classList.contains('active')) {
                     allStaffData = allEmployeesData.filter(u => u.role === 'supervisor' || u.role === 'governorate_supervisor' || u.role === 'operations');
                     renderStaffTable(allStaffData);
