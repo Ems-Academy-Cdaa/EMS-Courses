@@ -161,7 +161,7 @@
         #installPwaBtn:hover { background: #2a3a2a; transform: translateY(-2px); }
 
         @media print {
-            @page { margin: 15mm 10mm 20mm 10mm; size: A4 landscape; }
+            @page { margin: 0; size: A4 landscape; }
             body > *:not(#printWrapper) { display: none !important; }
             #printWrapper { display: block !important; }
             #printWrapper .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
@@ -170,8 +170,6 @@
             #printWrapper .print-header-official h2 { font-size: 17px; margin: 3px 0; color: #333; font-weight: 600; }
             #printWrapper .print-header-official .report-type { margin-top: 10px; padding-top: 8px; border-top: 1px solid #666; font-size: 19px; font-weight: 800; color: #000; }
             #printWrapper .print-header-official .report-meta { margin-top: 8px; font-size: 12px; color: #444; display: flex; justify-content: space-around; }
-            #printWrapper .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
-            #printWrapper .print-footer-official .stamp-print { height: 65px; width: auto; margin-bottom: 4px; display: inline-block; }
             #printWrapper table { width: 100%; border-collapse: collapse; }
             #printWrapper th, #printWrapper td { padding: 6px !important; font-size: 11px !important; border: 1px solid #999 !important; color: black !important; white-space: nowrap !important; }
             #printWrapper th { background: #eee !important; }
@@ -200,7 +198,6 @@
     </div>
 
     <aside class="sidebar">
-        <!-- ✅ التعديل 1: تغيير "الإدارة العليا" إلى "الإدارة العامة للإسعاف" -->
         <div class="sidebar-header"><img src="logo.png" alt="الشعار" onerror="this.style.display='none'"><h2>الإدارة العامة للإسعاف</h2></div>
         <div class="sidebar-menu">
             <div class="menu-item active" onclick="switchTab('dashboard', this)"><span>📊</span> الرئيسية</div>
@@ -784,7 +781,7 @@
             updatePassword(auth.currentUser, newPass).then(() => showToast('تم تغيير كلمة المرور!')).catch(e => showToast('خطأ: ' + e.message, true));
         };
 
-        // ===== ✅ دالة الطباعة المعدّلة بالكامل =====
+        // ===== ✅ دالة الطباعة النهائية - بدون تذييل + بدون رابط الموقع =====
         window.printReport = (reportTitle) => {
             let sourceId = 'printArea';
             if (document.getElementById('eventsReports').classList.contains('active')) sourceId = 'printAreaEvents';
@@ -794,7 +791,7 @@
             const sourceEl = document.getElementById(sourceId);
             if (!sourceEl) { alert('لم يتم العثور على محتوى للطباعة'); return; }
 
-            // ✅ التعديل 4: تحويل الرسومات البيانية (Canvas) إلى صور PNG قبل الطباعة
+            // ✅ تحويل الرسومات البيانية (Canvas) إلى صور PNG قبل الطباعة
             const originalCanvases = sourceEl.querySelectorAll('canvas');
             const canvasDataURLs = [];
             originalCanvases.forEach((canvas, idx) => {
@@ -842,9 +839,15 @@
                     <meta charset="UTF-8">
                     <title>${reportTitle}</title>
                     <style>
-                        @page { margin: 15mm 10mm 20mm 10mm; size: A4 landscape; }
+                        /* ✅ margin: 0 يُخفي Header/Footer الافتراضي (رابط الموقع) */
+                        @page { margin: 0; size: A4 landscape; }
                         * { box-sizing: border-box; margin: 0; padding: 0; }
-                        body { font-family: 'Tajawal', Arial, sans-serif; padding: 15px; background: white; color: black; }
+                        body { 
+                            font-family: 'Tajawal', Arial, sans-serif; 
+                            padding: 12mm 10mm 18mm 10mm; 
+                            background: white; 
+                            color: black; 
+                        }
                         .print-header-official { text-align: center; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 3px double #000; }
                         .print-header-official .logo-print { height: 130px; width: auto; margin: 0 auto 8px; display: block; object-fit: contain; }
                         .print-header-official h1 { font-size: 24px; margin: 6px 0; color: #000; font-weight: 800; }
@@ -854,18 +857,18 @@
                         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
                         th, td { padding: 6px; font-size: 11px; border: 1px solid #999; text-align: right; white-space: nowrap; color: black; }
                         th { background: #eee; font-weight: bold; }
-                        .print-footer-official { margin-top: 20px; text-align: center; font-size: 10px; color: #555; border-top: 1px solid #999; padding-top: 8px; }
                         .dash-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
                         .dash-card { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; text-align: center; }
                         .dash-card h3 { font-size: 12px; color: #666; margin-bottom: 5px; }
                         .dash-card .number { font-size: 22px; font-weight: 800; }
                         img { max-width: 100%; height: auto; }
-                        /* ✅ التعديل 3: اسم الشخص + التاريخ + الوقت أسفل كل صفحة */
+                        
+                        /* ✅ اسم الشخص + التاريخ + الوقت أسفل كل صفحة */
                         @media print {
                             body::before {
                                 content: "طُبع بواسطة: ${currentUserName}";
                                 position: fixed;
-                                top: 5mm;
+                                top: 3mm;
                                 right: 10mm;
                                 font-size: 10px;
                                 color: #666;
@@ -874,7 +877,7 @@
                             body::after {
                                 content: "التاريخ: ${printDate} - ${printTime}";
                                 position: fixed;
-                                bottom: 5mm;
+                                bottom: 3mm;
                                 left: 0;
                                 right: 0;
                                 text-align: center;
@@ -897,9 +900,7 @@
                         </div>
                     </div>
                     ${clone.innerHTML}
-                    <div class="print-footer-official">
-                        <div style="font-size:11px; color:#555;">تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف</div>
-                    </div>
+                    <!-- ✅ لا يوجد تذييل (تم حذفه بالكامل) -->
                 </body>
                 </html>`;
 
@@ -922,8 +923,7 @@
             await new Promise((resolve) => { const img1 = new Image(); img1.crossOrigin = 'anonymous'; img1.onload = img1.onerror = resolve; img1.src = logoUrl; setTimeout(resolve, 2000); });
             const clone = element.cloneNode(true); clone.querySelectorAll('button, .filters-grid, .search-bar').forEach(b => b.remove());
             const headerHTML = `<div style="text-align:center; padding-bottom:12px; margin-bottom:15px; border-bottom:3px double #000;"><img src="${logoUrl}" style="height:110px; width:auto; margin:0 auto 8px; display:block;" onerror="this.style.display='none'"><div style="font-size:22px; font-weight:800; color:#000;">هيئة الدفاع المدني والإسعاف</div><div style="font-size:16px; font-weight:600; color:#333; margin-top:3px;">الإدارة العامة للإسعاف</div><div style="font-size:18px; font-weight:700; margin-top:10px; padding-top:8px; border-top:1px solid #666;">${filename.replace(/_/g, ' ')}</div><div style="font-size:12px; color:#444; margin-top:6px; display:flex; justify-content:space-around;"><span>التاريخ: ${new Date().toLocaleDateString('ar-OM')}</span><span>طُبع بواسطة: ${currentUserName}</span></div></div>`;
-            const footerHTML = `<div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #999; font-size:10px; color:#555;">تم استخراج هذا التقرير آلياً من نظام إدارة التدريب - هيئة الدفاع المدني والإسعاف<br>تاريخ الاستخراج: ${new Date().toLocaleString('ar-OM')}</div>`;
-            const wrapper = document.createElement('div'); wrapper.style.background = 'white'; wrapper.style.padding = '15px'; wrapper.style.width = '100%'; wrapper.innerHTML = headerHTML + clone.innerHTML + footerHTML;
+            const wrapper = document.createElement('div'); wrapper.style.background = 'white'; wrapper.style.padding = '15px'; wrapper.style.width = '100%'; wrapper.innerHTML = headerHTML + clone.innerHTML;
             const opt = { margin: [8, 8, 8, 8], filename: `${filename}_${new Date().toISOString().split('T')[0]}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, allowTaint: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }, pagebreak: { mode: ['avoid-all', 'css', 'legacy'] } };
             html2pdf().set(opt).from(wrapper).save(); showToast('تم تصدير PDF');
         };
